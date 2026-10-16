@@ -1,7 +1,7 @@
 # Projeto Integrador Final: Condomínio Inteligente
 
 **Grupo:** Workflow<br>
-**Repositório (Front):** [condominio-inteligente-pi-frontend](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-frontend)
+**Repositório (Front):** [condominio-inteligente-pi-frontend](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-frontend) <br>
 **Repositório (Back):** [condominio-inteligente-pi-frontend](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-frontend)
 
 **Aplicação multiplataforma** para gestão de condomínios, desenvolvida para Android, Desktop e Web. O frontend permite que moradores e responsáveis pela administração utilizem, em diferentes plataformas, os recursos fornecidos pela API do projeto, como gestão de usuários, apartamentos, visitantes, reservas, áreas comuns, encomendas, ocorrências, cobranças, pagamentos e despesas.
