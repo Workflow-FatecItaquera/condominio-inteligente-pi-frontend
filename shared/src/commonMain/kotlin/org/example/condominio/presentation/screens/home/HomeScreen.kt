@@ -68,7 +68,7 @@ fun HomeScreen(
             Spacer(Modifier.height(5.dp))
 
             Text(
-                text = "Selecione Usuário, Ocorrência ou Encomenda para continuar.",
+                text = "Selecione o Módulo para continuar",
                 fontSize = 13.sp,
                 color = CorTextoSecundario
             )
