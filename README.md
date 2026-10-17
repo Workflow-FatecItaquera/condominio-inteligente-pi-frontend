@@ -73,47 +73,47 @@ Além disso:
 
 <br>
 
-### Como executar:
+### Como rodar o frontend
 
-Abra o terminal na raiz da pasta clonada e utilize o comando correspondente à plataforma desejada.
-
-#### Android
-
-Para gerar a versão de desenvolvimento do aplicativo Android:
-
-```sh
-.\gradlew.bat :androidApp:assembleDebug
-```
-
-Para instalar e executar o aplicativo, selecione a configuração do módulo `androidApp` no Android Studio e escolha um emulador ou dispositivo conectado.
+Abra o PowerShell na raiz da pasta clonada e siga as instruções da plataforma desejada.
 
 #### Desktop
+
+1. Execute o seguinte comando:
 
 ```sh
 .\gradlew.bat :desktopApp:run
 ```
 
-Para executar com atualização automática durante o desenvolvimento:
-
-```sh
-.\gradlew.bat :desktopApp:hotRun --auto
-```
+2. Aguarde a janela da aplicação abrir.
 
 #### Web
 
-Para navegadores modernos, utilizando Kotlin/Wasm:
-
-```sh
-.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
-```
-
-Como alternativa para navegadores sem suporte adequado a Wasm:
+1. Execute o seguinte comando:
 
 ```sh
 .\gradlew.bat :webApp:jsBrowserDevelopmentRun
 ```
 
-O Gradle iniciará o servidor de desenvolvimento e informará o endereço local da aplicação no terminal.
+2. Aguarde o navegador abrir. O endereço local da aplicação também será informado no terminal.
+
+#### Android
+
+1. Abra um emulador no Android Studio ou conecte um dispositivo Android ao computador com a depuração USB habilitada.
+
+2. Compile o APK usando o seguinte comando:
+
+```sh
+.\gradlew.bat :androidApp:assembleDebug
+```
+
+3. Instale o APK no emulador ou dispositivo conectado:
+
+```sh
+.\gradlew.bat :androidApp:installDebug
+```
+
+4. Procure o aplicativo recém-instalado no dispositivo e execute-o.
 
 <br>
 
