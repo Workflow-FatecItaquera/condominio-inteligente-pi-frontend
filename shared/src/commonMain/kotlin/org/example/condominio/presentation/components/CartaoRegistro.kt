@@ -28,7 +28,9 @@ fun CartaoRegistro(
     icone: String,
     abrir: () -> Unit,
     editar: (() -> Unit)? = null,
-    excluir: (() -> Unit)? = null
+    excluir: (() -> Unit)? = null,
+    /** Substitui o ícone quando o registro tem fotografia. */
+    foto: (@Composable () -> Unit)? = null
 ) {
     val forma = RoundedCornerShape(14.dp)
     Column(
@@ -37,7 +39,7 @@ fun CartaoRegistro(
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icone(icone)
+            if (foto != null) foto() else Icone(icone)
             Column(Modifier.weight(1f)) {
                 Text(titulo, fontWeight = FontWeight.SemiBold, color = CorTexto)
                 if (grupo.isNotBlank()) Text(grupo, color = CorTerracota, fontSize = 12.sp)

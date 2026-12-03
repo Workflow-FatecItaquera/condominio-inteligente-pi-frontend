@@ -15,17 +15,27 @@ private fun situacaoDoCondominio(status: String?) = when (status) {
     else -> "Suspenso"
 }
 
+private fun situacaoDaFoto(temFoto: Boolean, referenciaAntiga: String?) =
+    if (temFoto) "Fotografia enviada" else referenciaAntiga.textoOuTraco()
+
+/** Fotografia dos registros que a têm: referência (nula quando não há) e nome para o espaço reservado. */
+fun Entidade.fotografia(): Pair<String?, String>? = when (this) {
+    is Visitante -> referenciaDaFoto to nome
+    is Visita -> visitante.referenciaDaFoto to nome
+    else -> null
+}
+
 fun Entidade.ficha(): Ficha = when (this) {
     is Condominio -> Ficha(nome, cidade, listOf("Endereço" to "$rua, $numero", "Bairro" to bairro, "Cidade" to cidade, "CNPJ" to cnpj, "UF" to uf.textoOuTraco(), "CEP" to cep.textoOuTraco(), "Descrição" to descricao.textoOuTraco(), "Situação" to situacaoDoCondominio(statusVerificacao), "Foto" to foto.textoOuTraco()))
     is Apartamento -> Ficha("Bloco $bloco · Apto $numero", bloco, listOf("Andar" to andar, "Interfone" to interfone.textoOuTraco(), "Número" to numero.toString()), listOf(Vinculo(CONDOMINIOS, condominioId)))
     is AreaComum -> Ficha(nome, tipo, listOf("Tipo" to tipo, "Capacidade" to "$capacidade pessoas", "Foto" to foto.textoOuTraco()), listOf(Vinculo(CONDOMINIOS, condominioId)))
     is Reserva -> Ficha(motivo, inicio?.date.dataFormatada(), listOf("Início" to inicio.dataHoraFormatada(), "Término" to fim.dataHoraFormatada(), "Recorrência" to recorrencia.textoOuTraco()), listOf(Vinculo(AREAS, areaComumId), Vinculo(USUARIOS, usuarioId)))
-    is Visitante -> Ficha(nome, situacao, listOf("Documento" to documento, "Telefone" to telefone.textoOuTraco(), "E-mail" to email.textoOuTraco(), "Cadastro" to dataRegistro.dataHoraFormatada(), "Foto" to foto.textoOuTraco()))
+    is Visitante -> Ficha(nome, situacao, listOf("Documento" to documento, "Telefone" to telefone.textoOuTraco(), "E-mail" to email.textoOuTraco(), "Cadastro" to dataRegistro.dataHoraFormatada(), "Foto" to situacaoDaFoto(temFoto, foto)))
     is Visita -> Ficha(nome, statusDaVisita(status), listOfNotNull(
         "Unidade" to unidade, "Início" to inicioPrevisto.instanteFormatado(), "Válida até" to fimPrevisto.instanteFormatado(),
         "Autorizada por" to autorizadoPor, "Documento" to visitante.documento, codigo?.let { "Código de entrada" to it },
         entradaEm?.let { "Entrada" to it.instanteFormatado() }, saidaEm?.let { "Saída" to it.instanteFormatado() },
-        motivo?.let { "Motivo" to it }, "Foto" to visitante.foto.textoOuTraco()
+        motivo?.let { "Motivo" to it }, "Foto" to situacaoDaFoto(visitante.temFoto, visitante.foto)
     ), listOf(Vinculo(VISITANTES, visitante.id), Vinculo(APARTAMENTOS, apartamentoId)))
     is Encomenda -> Ficha(descricao, status, listOf("Código" to codigo, "Recebida em" to recebidaEm.dataHoraFormatada(), "Retirada em" to retiradaEm.dataHoraFormatada()), listOf(Vinculo(APARTAMENTOS, apartamentoId)))
     is Ocorrencia -> Ficha(descricao, status, listOf("Categoria" to categoria, "Situação" to status, "Abertura" to criadaEm.dataHoraFormatada()), listOf(Vinculo(CONDOMINIOS, condominioId)))

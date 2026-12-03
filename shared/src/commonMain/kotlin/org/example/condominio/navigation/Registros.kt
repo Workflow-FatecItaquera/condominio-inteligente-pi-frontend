@@ -75,7 +75,8 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
             CartaoRegistro(
                 ficha.titulo, ficha.grupo, ficha.campos.take(3), s.icone, { abrir(detalhe(s, id)) },
                 editar = if (cat.podeEditar(s, item)) ({ abrir(formulario(s, id)) }) else null,
-                excluir = if (cat.podeExcluir(s, item)) ({ excluindo = id to ficha.titulo }) else null
+                excluir = if (cat.podeExcluir(s, item)) ({ excluindo = id to ficha.titulo }) else null,
+                foto = item.fotografia()?.let { (referencia, nome) -> { FotoDoVisitante(referencia, nome, Modifier.size(48.dp)) } }
             )
         }
     }
@@ -108,6 +109,7 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
     val ficha = item.ficha()
     Pagina {
         Cabecalho(ficha.titulo, ficha.grupo, s.titulo)
+        item.fotografia()?.let { (referencia, nome) -> FotoDoVisitante(referencia, nome, Modifier.size(180.dp)) }
         Painel(Modifier.fillMaxWidth()) {
             Text("Registro #$id", color = CorTerracota, fontWeight = FontWeight.Bold)
             ficha.campos.forEach { (nome, valor) ->

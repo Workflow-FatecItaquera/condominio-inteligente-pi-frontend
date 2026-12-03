@@ -9,6 +9,7 @@ import org.example.condominio.data.repository.RepositorioRemotoCobranca
 import org.example.condominio.data.repository.RepositorioRemotoCondominio
 import org.example.condominio.data.repository.RepositorioRemotoDespesa
 import org.example.condominio.data.repository.RepositorioRemotoEncomenda
+import org.example.condominio.data.repository.RepositorioRemotoImagem
 import org.example.condominio.data.repository.RepositorioRemotoOcorrencia
 import org.example.condominio.data.repository.RepositorioRemotoPagamento
 import org.example.condominio.data.repository.RepositorioRemotoReserva
@@ -38,6 +39,7 @@ class AppContainer : ViewModel() {
     val despesas = RepositorioRemotoDespesa(api)
     val ocorrencias = RepositorioRemotoOcorrencia(api)
     val encomendas = RepositorioRemotoEncomenda(api)
+    val imagens = RepositorioRemotoImagem(api, sessao)
 
     override fun onCleared() {
         api.fechar()

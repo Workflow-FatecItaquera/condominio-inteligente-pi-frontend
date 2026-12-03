@@ -7,12 +7,15 @@ import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 import org.example.condominio.data.remote.mensagemAmigavel
+import org.example.condominio.data.repository.RepositorioRemotoImagem
 import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.domain.model.Visitante
 import org.example.condominio.domain.model.VisitanteDados
 
 /** ViewModel do CRUD de visitante: estado da listagem (na base) e dos campos do formulário. */
-class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : CrudViewModel<Visitante>() {
+class VisitanteViewModel(
+    private val repositorio: RepositorioRemotoVisitante, imagens: RepositorioRemotoImagem
+) : CrudViewModel<Visitante>() {
 
     override suspend fun buscar() = repositorio.listar()
 
@@ -23,7 +26,9 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
     var documento by mutableStateOf("")
     var telefone by mutableStateOf("")
     var email by mutableStateOf("")
+    /** Campo textual antigo: preservado nos registros que já o têm. */
     var foto by mutableStateOf("")
+    val fotografia = EdicaoDeFoto(imagens)
 
     // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
@@ -43,6 +48,7 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
     /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
+        fotografia.abrir(null)
         idEmEdicao = null
     }
 
@@ -55,6 +61,7 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
         telefone = item.telefone.orEmpty()
         email = item.email.orEmpty()
         foto = item.foto.orEmpty()
+        fotografia.abrir(item.referenciaDaFoto)
     }
 
     fun limparCampos() {
@@ -63,9 +70,13 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
         telefone = ""
         email = ""
         foto = ""
+        fotografia.limpar()
     }
 
-    /** POST (novo) ou PUT (edição). */
+    /**
+     * POST (novo) ou PUT (edição) e, em seguida, a fotografia pendente, que precisa do identificador.
+     * Se só a fotografia falhar, o formulário passa a editar o registro já gravado, para nova tentativa.
+     */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val erro = validar()
@@ -81,7 +92,23 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
         viewModelScope.launch {
             try {
                 val id = idEmEdicao
-                if (id == null) repositorio.criar(dados) else repositorio.atualizar(id, dados)
+                val gravado = if (id == null) checkNotNull(repositorio.criar(dados).id)
+                    else id.also { repositorio.atualizar(it, dados) }
+                idEmEdicao = gravado
+                if (fotografia.pendente) {
+                    val removendo = fotografia.remover
+                    try {
+                        fotografia.aplicar(repositorio.rotaDaFoto(gravado))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        mensagem = (if (id == null) "O visitante foi cadastrado" else "Os dados foram gravados") +
+                            ", mas a fotografia não foi " + (if (removendo) "removida" else "gravada") + ". " +
+                            e.mensagemAmigavel() + " Toque em Gravar para tentar novamente."
+                        atualizarLista()
+                        return@launch
+                    }
+                }
                 limparCampos()
                 idEmEdicao = null
                 aoConcluir()

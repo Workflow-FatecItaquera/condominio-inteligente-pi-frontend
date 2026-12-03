@@ -3,6 +3,7 @@ package org.example.condominio.presentation.screens.visita
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.example.condominio.data.session.Papel
@@ -37,8 +38,13 @@ fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
         if (!vm.carregandoEsperadas && vm.erroEsperadas == null && vm.esperadas.isEmpty())
             Text("Ninguém é esperado neste dia.", color = CorTextoSecundario)
         vm.esperadas.forEach { v ->
-            Linha(v.nome, "Unidade ${v.unidade} · ${statusDaVisita(v.status)} · até ${v.fimPrevisto.instanteFormatado()} · autorizado por ${v.autorizadoPor}", "pass") {
-                abrirVisita(v.id)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FotoDoVisitante(v.referenciaDaFoto ?: v.foto, v.nome, Modifier.size(52.dp))
+                Box(Modifier.weight(1f)) {
+                    Linha(v.nome, "Unidade ${v.unidade} · ${statusDaVisita(v.status)} · até ${v.fimPrevisto.instanteFormatado()} · autorizado por ${v.autorizadoPor}", "pass") {
+                        abrirVisita(v.id)
+                    }
+                }
             }
         }
     }

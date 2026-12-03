@@ -25,13 +25,17 @@ class RepositorioRemotoVisitante(private val api: ApiClient, private val condomi
     suspend fun buscarPorId(id: Long): Visitante =
         api.conversor.decodeFromString(Visitante.serializer(), api.enviar(HttpMethod.Get, "$caminho/$id").bodyAsText())
 
-    /** POST: cria um novo registro. */
-    suspend fun criar(dados: VisitanteDados) {
-        api.enviar(HttpMethod.Post, caminho) {
+    /** POST: cria um novo registro e o devolve, para enviar em seguida a fotografia. */
+    suspend fun criar(dados: VisitanteDados): Visitante {
+        val resposta = api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)
             setBody(dados)
         }
+        return api.conversor.decodeFromString(Visitante.serializer(), resposta.bodyAsText())
     }
+
+    /** Rota da fotografia do visitante no condomínio em uso. */
+    fun rotaDaFoto(id: Long) = "$caminho/$id/foto"
 
     /** PUT: atualiza o registro com o id informado. */
     suspend fun atualizar(id: Long, dados: VisitanteDados) {

@@ -81,7 +81,7 @@ class Catalogo(
 private fun criarModelo(s: Servico, app: AppContainer): CrudViewModel<out Entidade> = when (s) {
     AREAS -> AreaComumViewModel(app.areasComuns)
     RESERVAS -> ReservaViewModel(app.reservas)
-    VISITANTES -> VisitanteViewModel(app.visitantes)
+    VISITANTES -> VisitanteViewModel(app.visitantes, app.imagens)
     VISITAS -> VisitaViewModel(app.visitas)
     ENCOMENDAS -> EncomendaViewModel(app.encomendas)
     OCORRENCIAS -> OcorrenciaViewModel(app.ocorrencias)

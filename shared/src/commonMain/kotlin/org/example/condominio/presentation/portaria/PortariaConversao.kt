@@ -101,7 +101,7 @@ fun ComandoDispositivo.paraHistorico(): EventoPortaria {
 }
 
 fun VisitaEsperada.paraPortaria() = VisitanteEsperado(
-    id = id, nome = nome, foto = foto, apartamento = unidade, autorizadoPor = autorizadoPor,
+    id = id, nome = nome, foto = referenciaDaFoto ?: foto, apartamento = unidade, autorizadoPor = autorizadoPor,
     inicio = inicioPrevisto.noFusoLocal(), fim = fimPrevisto.noFusoLocal(), status = status,
     situacao = statusDaVisita(status), entrada = entradaEm.noFusoLocal(), saida = saidaEm.noFusoLocal()
 )

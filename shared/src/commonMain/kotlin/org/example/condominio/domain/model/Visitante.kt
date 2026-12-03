@@ -18,8 +18,14 @@ data class Visitante(
     val dataRegistro: LocalDateTime? = null,
     val situacao: String = "Cadastrado",
     val visitaAtualId: Long? = null,
-    val podeEditar: Boolean = false
-) : Entidade
+    val podeEditar: Boolean = false,
+    /** Fotografia guardada no servidor; os bytes saem de [fotoUrl] com o token da sessão. */
+    val temFoto: Boolean = false,
+    val fotoUrl: String? = null,
+    val fotoVersao: String? = null
+) : Entidade {
+    val referenciaDaFoto get() = referenciaDeFoto(fotoUrl, fotoVersao)
+}
 
 /** Corpo do cadastro e da edição: condomínio e autoria vêm da rota e da sessão. */
 @Serializable

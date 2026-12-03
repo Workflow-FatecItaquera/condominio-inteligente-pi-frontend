@@ -7,8 +7,13 @@ data class PessoaDaVisita(
     val id: Long = 0,
     val nome: String = "",
     val documento: String = "",
-    val foto: String? = null
-)
+    val foto: String? = null,
+    val temFoto: Boolean = false,
+    val fotoUrl: String? = null,
+    val fotoVersao: String? = null
+) {
+    val referenciaDaFoto get() = referenciaDeFoto(fotoUrl, fotoVersao)
+}
 
 /** Autorização de entrada de um visitante em uma unidade. Datas em ISO-8601 UTC. */
 @Serializable
@@ -43,8 +48,13 @@ data class VisitaEsperada(
     val fimPrevisto: String = "",
     val status: String = "",
     val entradaEm: String? = null,
-    val saidaEm: String? = null
-)
+    val saidaEm: String? = null,
+    val temFoto: Boolean = false,
+    val fotoUrl: String? = null,
+    val fotoVersao: String? = null
+) {
+    val referenciaDaFoto get() = referenciaDeFoto(fotoUrl, fotoVersao)
+}
 
 @Serializable
 data class NovaVisita(

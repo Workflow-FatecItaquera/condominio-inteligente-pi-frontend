@@ -8,6 +8,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.layout.safeDrawingPadding
 import org.example.condominio.presentation.components.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.condominio.di.AppContainer
@@ -23,7 +25,12 @@ fun App(plataforma: Plataforma = Plataforma.DESKTOP) {
             color = CorFundo
         ) {
             val container = viewModel { AppContainer() }
-            CompositionLocalProvider(LocalPlataforma provides plataforma) { NavegacaoCondominio(container) }
+            val carregador = remember(container) { carregadorDeFoto(container.imagens) }
+            // As fotografias guardadas na memória valem só para a sessão e o condomínio atuais.
+            LaunchedEffect(container.sessao.token, container.sessao.condominio) { container.imagens.conferirContexto() }
+            CompositionLocalProvider(LocalPlataforma provides plataforma, LocalCarregadorDeFoto provides carregador) {
+                NavegacaoCondominio(container)
+            }
         }
     }
 }
