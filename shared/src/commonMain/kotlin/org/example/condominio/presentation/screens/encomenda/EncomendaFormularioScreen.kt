@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.encomenda
 
+import org.example.condominio.presentation.components.AcoesDoFormulario
 import org.example.condominio.presentation.components.CampoVinculo
 import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.components.CampoData
@@ -32,7 +33,6 @@ import org.example.condominio.presentation.viewmodel.EncomendaViewModel
 /** Tela de formulário (cadastro e edição) de encomenda. */
 @Composable
 fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
-    var confirmarCancelar by remember { mutableStateOf(false) }
     val edicao = viewModel.editando
 
     TelaBase(
@@ -55,32 +55,8 @@ fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Uni
                 { viewModel.status = it },
                 "Selecione"
             )
-            BotaoPrimario(
-                if (viewModel.carregando) "Salvando…" else "Salvar",
-                aoClicar = { viewModel.gravar(aoConcluir = aoGravar) },
-                habilitado = !viewModel.carregando
-            )
-            Text(
-                "← Voltar",
-                fontSize = 13.sp,
-                color = CorTextoSecundario,
-                modifier = Modifier.clickable { confirmarCancelar = true }.padding(vertical = 6.dp)
-            )
+            AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
-    }
-
-    if (confirmarCancelar) {
-        ConfirmarDialogo(
-            titulo = "Descartar preenchimento?",
-            mensagem = "Os campos preenchidos nesta tela serão descartados.",
-            aoCancelar = { confirmarCancelar = false },
-            aoConfirmar = {
-                confirmarCancelar = false
-                aoVoltar()
-            },
-            textoConfirmar = "Descartar",
-            perigo = true
-        )
     }
 
     viewModel.mensagem?.let { texto ->

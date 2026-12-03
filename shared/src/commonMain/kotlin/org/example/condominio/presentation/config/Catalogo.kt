@@ -1,75 +1,107 @@
 package org.example.condominio.presentation.config
 
 import androidx.compose.runtime.*
-import kotlin.coroutines.cancellation.CancellationException
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import org.example.condominio.data.remote.mensagemAmigavel
+import kotlinx.serialization.json.JsonObject
 import org.example.condominio.data.session.Papel
 import org.example.condominio.di.AppContainer
 import org.example.condominio.domain.model.*
+import org.example.condominio.portal.*
 import org.example.condominio.presentation.config.Servico.*
+import org.example.condominio.presentation.viewmodel.*
 
 data class Colecao(val itens: List<Entidade> = emptyList(), val carregando: Boolean = true, val erro: String? = null)
 
-class Catalogo(val app: AppContainer, val papel: Papel) {
-    val servicos = Servico.entries.filter { it.acesso(papel).consultar }
-    private val colecoes = mutableStateMapOf<Servico, Colecao>()
-    private val versoes = mutableMapOf<Servico, Int>()
+/**
+ * Cadastros que a sessão alcança no condomínio em uso. O menu enviado pelo servidor decide o que
+ * aparece e quais ícones são desenhados; cada operação continua autorizada pela API.
+ */
+class Catalogo(
+    val app: AppContainer,
+    val papel: Papel,
+    private val modelos: Map<Servico, CrudViewModel<out Entidade>>,
+    private val portal: Portal
+) {
+    private fun modulo(s: Servico): JsonObject? = portal.modulo(s.id)
 
-    operator fun get(s: Servico) = colecoes[s] ?: Colecao()
+    val servicos get() = Servico.entries.filter { modulo(it) != null }
+
+    fun acesso(s: Servico): Acesso {
+        val m = modulo(s) ?: return Acesso(false, false, false, false)
+        return Acesso(true, m.texto("criar") == "true", m.texto("editar") == "true", m.texto("excluir") == "true")
+    }
+
+    operator fun get(s: Servico): Colecao {
+        val vm = modelos.getValue(s)
+        return Colecao(vm.itens, vm.carregandoLista, vm.erroLista)
+    }
+
+    /** O único ViewModel do CRUD: guarda a listagem e os campos do formulário. */
+    @Suppress("UNCHECKED_CAST")
+    fun <V : CrudViewModel<out Entidade>> modelo(s: Servico) = modelos.getValue(s) as V
+
     fun item(s: Servico, id: Long?) = this[s].itens.firstOrNull { it.id == id }
+
+    val euId: Long? get() = portal.me.id()
+
     val eu get() = this[USUARIOS].itens.filterIsInstance<Usuario>().firstOrNull {
         it.email.equals(app.sessao.conta?.email, ignoreCase = true)
     }
 
-    suspend fun carregarTudo() = coroutineScope { servicos.forEach { launch { carregar(it) } } }
+    /** Unidades do condomínio em uso às quais a própria pessoa está vinculada. */
+    val minhasUnidades: Set<Long>
+        get() = portal.me.lista("vinculos")
+            .filter { it.texto("status") == "Aprovado" && it.id("condominioId") == app.sessao.condominio }
+            .mapNotNull { it.id("apartamentoId") }.toSet()
+
+    fun podeEditar(s: Servico, item: Entidade) = acesso(s).editar && alteravel(item)
+
+    fun podeExcluir(s: Servico, item: Entidade) = acesso(s).excluir && alteravel(item)
+
+    private fun alteravel(item: Entidade) = when (item) {
+        is Visitante -> item.podeEditar
+        is Reserva -> papel != Papel.MORADOR || item.usuarioId == euId
+        is Usuario -> papel == Papel.ADMIN || item.id == euId
+        else -> true
+    }
 
     suspend fun carregar(s: Servico) {
-        if (s !in servicos) return
-        val versao = (versoes[s] ?: 0) + 1
-        versoes[s] = versao
-        colecoes[s] = this[s].copy(carregando = true, erro = null)
-        val resultado = try {
-            val itens = when (s) {
-                AREAS -> app.areasComuns.listar()
-                RESERVAS -> app.reservas.listar()
-                VISITANTES -> app.visitantes.listar()
-                ENCOMENDAS -> app.encomendas.listar()
-                OCORRENCIAS -> app.ocorrencias.listar()
-                COBRANCAS -> app.cobrancas.listar()
-                PAGAMENTOS -> app.pagamentos.listar()
-                DESPESAS -> app.despesas.listar()
-                USUARIOS -> app.usuarios.listar()
-                APARTAMENTOS -> app.apartamentos.listar()
-                CONDOMINIOS -> app.condominios.listar()
-            }
-            Colecao(itens, false)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            this[s].copy(carregando = false, erro = e.mensagemAmigavel())
-        }
-        if (versoes[s] == versao) colecoes[s] = resultado
+        if (modulo(s) != null) modelos.getValue(s).recarregar()
     }
 
-    suspend fun excluir(s: Servico, id: Long) {
-        require(s.acesso(papel).excluir)
-        when (s) {
-            AREAS -> app.areasComuns.excluir(id)
-            RESERVAS -> app.reservas.excluir(id)
-            VISITANTES -> app.visitantes.excluir(id)
-            ENCOMENDAS -> app.encomendas.excluir(id)
-            OCORRENCIAS -> app.ocorrencias.excluir(id)
-            COBRANCAS -> app.cobrancas.excluir(id)
-            PAGAMENTOS -> app.pagamentos.excluir(id)
-            DESPESAS -> app.despesas.excluir(id)
-            USUARIOS -> app.usuarios.excluir(id)
-            APARTAMENTOS -> app.apartamentos.excluir(id)
-            CONDOMINIOS -> app.condominios.excluir(id)
-        }
-        carregar(s)
+    suspend fun carregarCom(s: Servico) = coroutineScope { (listOf(s) + s.dependencias).forEach { launch { carregar(it) } } }
+
+    suspend fun carregarTudo() = coroutineScope { servicos.forEach { launch { carregar(it) } } }
+
+    suspend fun excluir(s: Servico, id: Long) = modelos.getValue(s).excluir(id)
+}
+
+private fun criarModelo(s: Servico, app: AppContainer): CrudViewModel<out Entidade> = when (s) {
+    AREAS -> AreaComumViewModel(app.areasComuns)
+    RESERVAS -> ReservaViewModel(app.reservas)
+    VISITANTES -> VisitanteViewModel(app.visitantes)
+    VISITAS -> VisitaViewModel(app.visitas)
+    ENCOMENDAS -> EncomendaViewModel(app.encomendas)
+    OCORRENCIAS -> OcorrenciaViewModel(app.ocorrencias)
+    COBRANCAS -> CobrancaViewModel(app.cobrancas)
+    PAGAMENTOS -> PagamentoViewModel(app.pagamentos)
+    DESPESAS -> DespesaViewModel(app.despesas)
+    USUARIOS -> UsuarioViewModel(app.usuarios)
+    APARTAMENTOS -> ApartamentoViewModel(app.apartamentos)
+    CONDOMINIOS -> CondominioViewModel(app.condominios)
+}
+
+/** Os ViewModels são separados por sessão, condomínio e perfil: nada de um contexto aparece em outro. */
+@Composable
+fun lembrarCatalogo(app: AppContainer, portal: Portal): Catalogo {
+    val sessao = app.sessao
+    val contexto = "${sessao.token.hashCode()}-${sessao.condominio}-${sessao.papel}"
+    val modelos = Servico.entries.associateWith { s ->
+        key(s) { viewModel<CrudViewModel<out Entidade>>(key = "$contexto-${s.id}") { criarModelo(s, app) } }
     }
+    return remember(contexto) { Catalogo(app, sessao.papel ?: Papel.MORADOR, modelos, portal) }
 }
 
 val LocalCatalogo = staticCompositionLocalOf<Catalogo> { error("Entre para acessar os serviços.") }

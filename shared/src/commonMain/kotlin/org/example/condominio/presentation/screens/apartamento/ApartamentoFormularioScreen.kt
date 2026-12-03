@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.apartamento
 
+import org.example.condominio.presentation.components.AcoesDoFormulario
 import org.example.condominio.presentation.components.CampoVinculo
 import org.example.condominio.presentation.config.Servico
 import androidx.compose.foundation.clickable
@@ -30,7 +31,6 @@ import org.example.condominio.presentation.viewmodel.ApartamentoViewModel
 /** Tela de formulário (cadastro e edição) de apartamento. */
 @Composable
 fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
-    var confirmarCancelar by remember { mutableStateOf(false) }
     val edicao = viewModel.editando
 
     TelaBase(
@@ -46,32 +46,8 @@ fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () ->
             CampoTexto("Número", viewModel.numero, { viewModel.numero = it.filter(Char::isDigit) }, "Informe o número")
             CampoTexto("Andar", viewModel.andar, { viewModel.andar = it }, "")
             CampoTexto("Interfone", viewModel.interfone, { viewModel.interfone = it }, "Opcional")
-            BotaoPrimario(
-                if (viewModel.carregando) "Salvando…" else "Salvar",
-                aoClicar = { viewModel.gravar(aoConcluir = aoGravar) },
-                habilitado = !viewModel.carregando
-            )
-            Text(
-                "← Voltar",
-                fontSize = 13.sp,
-                color = CorTextoSecundario,
-                modifier = Modifier.clickable { confirmarCancelar = true }.padding(vertical = 6.dp)
-            )
+            AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
-    }
-
-    if (confirmarCancelar) {
-        ConfirmarDialogo(
-            titulo = "Descartar preenchimento?",
-            mensagem = "Os campos preenchidos nesta tela serão descartados.",
-            aoCancelar = { confirmarCancelar = false },
-            aoConfirmar = {
-                confirmarCancelar = false
-                aoVoltar()
-            },
-            textoConfirmar = "Descartar",
-            perigo = true
-        )
     }
 
     viewModel.mensagem?.let { texto ->

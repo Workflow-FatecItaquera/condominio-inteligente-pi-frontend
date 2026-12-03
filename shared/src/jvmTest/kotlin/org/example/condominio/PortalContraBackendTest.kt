@@ -14,6 +14,8 @@ import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.data.remote.RegistroRequest
 import org.example.condominio.data.session.Papel
 import org.example.condominio.di.AppContainer
+import org.example.condominio.domain.model.NovaVisita
+import org.example.condominio.domain.model.VisitanteDados
 import org.example.condominio.portal.Portal
 import org.example.condominio.portal.id
 import org.example.condominio.portal.lista
@@ -55,6 +57,9 @@ class PortalContraBackendTest {
     /** Toda lista que o menu oferece precisa abrir, e o primeiro item precisa ter detalhe. */
     private suspend fun Portal.percorrerMenu() {
         for (modulo in modulos()) {
+            // Cadastros com telas próprias usam o repositório de cada entidade.
+            if (modulo == "visitantes") { app.visitantes.listar(); continue }
+            if (modulo == "visitas") { app.visitas.listar(); continue }
             val primeiro = listar(modulo).firstOrNull() ?: continue
             val detalhe = get(rota(modulo) + "/" + primeiro.texto("id")).jsonObject
             assertTrue(detalhe.texto("tituloExibicao").isNotBlank(), modulo)
@@ -62,6 +67,41 @@ class PortalContraBackendTest {
         get("/api/indicadores" + filtro())
         get("/api/notificacoes?pagina=0")
         get("/api/aprovacoes" + filtro())
+    }
+
+    @Test
+    fun moradorAutorizaVisitaEPortariaRegistraEntradaESaida() = runBlocking {
+        if (url == null || senha == null) return@runBlocking
+        ApiConfig.baseUrl = url
+        val morador = entrar("morador@lumen.test")
+        assertTrue(morador.modulos().containsAll(listOf("visitantes", "visitas")))
+        val unidade = morador.me.lista("vinculos")
+            .first { it.texto("status") == "Aprovado" && it.id("condominioId") == morador.app.sessao.condominio }
+            .id("apartamentoId")!!
+
+        val documento = "E2E${Random.nextInt(100_000, 999_999)}"
+        morador.app.visitantes.criar(VisitanteDados("Visita de teste", documento))
+        val visitante = morador.app.visitantes.listar().single { it.documento == documento }
+        assertTrue(visitante.podeEditar)
+        val id = visitante.id!!
+        morador.app.visitantes.atualizar(id, VisitanteDados("Visita atualizada", documento, "11999990000"))
+        assertEquals("Visita atualizada", morador.app.visitantes.buscarPorId(id).nome)
+        val visita = morador.app.visitas.autorizar(NovaVisita(id, unidade))
+        val codigo = assertNotNull(visita.codigo)
+
+        val porteiro = entrar("porteiro@lumen.test")
+        assertEquals(morador.app.sessao.condominio, porteiro.app.sessao.condominio)
+        assertTrue(porteiro.app.visitas.esperadas("").any { it.id == visita.id })
+        assertNull(porteiro.app.visitas.listar().first { it.id == visita.id }.codigo)
+        assertEquals("ENTRADA_REGISTRADA", porteiro.app.visitas.validarCodigo(codigo).status)
+        assertEquals("FINALIZADA", porteiro.app.visitas.registrarSaida(visita.id!!).status)
+
+        val segunda = morador.app.visitas.autorizar(NovaVisita(id, unidade))
+        assertEquals("CANCELADA", morador.app.visitas.cancelar(segunda.id!!, "Reagendada").status)
+        morador.app.visitantes.excluir(id)
+        assertTrue(morador.app.visitantes.listar().none { it.id == id })
+
+        assertTrue(entrar("admin@condominio.com").modulos().none { it == "visitantes" || it == "visitas" })
     }
 
     @Test

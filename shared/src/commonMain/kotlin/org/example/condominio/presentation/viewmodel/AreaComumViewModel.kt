@@ -3,7 +3,6 @@ package org.example.condominio.presentation.viewmodel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
@@ -14,7 +13,11 @@ import org.example.condominio.domain.model.AreaComum
 /**
  * ViewModel do CRUD de área comum: guarda os campos do formulário e grava as alterações na API.
  */
-class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : ViewModel() {
+class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : CrudViewModel<AreaComum>() {
+
+    override suspend fun buscar() = repositorio.listar()
+
+    override suspend fun remover(id: Long) = repositorio.excluir(id)
 
     // ----- Estado dos campos do formulário -----
     var condominioId by mutableStateOf("")

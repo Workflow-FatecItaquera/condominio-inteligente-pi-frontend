@@ -17,7 +17,6 @@ object ApiConfig {
     const val CAMINHO_USUARIOS = "/api/usuarios"
     const val CAMINHO_CONDOMINIOS = "/api/condominios"
     const val CAMINHO_APARTAMENTOS = "/api/apartamentos"
-    const val CAMINHO_VISITANTES = "/api/visitantes"
     const val CAMINHO_RESERVAS = "/api/reservas"
     const val CAMINHO_AREAS_COMUNS = "/api/areascomuns"
     const val CAMINHO_PAGAMENTOS = "/api/pagamentos"
@@ -25,4 +24,10 @@ object ApiConfig {
     const val CAMINHO_DESPESAS = "/api/despesas"
     const val CAMINHO_OCORRENCIAS = "/api/ocorrencias"
     const val CAMINHO_ENCOMENDAS = "/api/encomendas"
+
+    /** Rotas privadas aninhadas: o condomínio vai no caminho e o servidor confere o vínculo. */
+    fun doCondominio(condominioId: Long?, recurso: String): String {
+        val cid = condominioId ?: throw ApiException("Escolha um condomínio em uso.")
+        return "/api/condominios/$cid/$recurso"
+    }
 }

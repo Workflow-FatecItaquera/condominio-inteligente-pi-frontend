@@ -3,30 +3,27 @@ package org.example.condominio.presentation.viewmodel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.domain.model.Visitante
-import org.example.condominio.util.paraDataHoraOuNull
-import org.example.condominio.util.paraTextoIso
+import org.example.condominio.domain.model.VisitanteDados
 
-/**
- * ViewModel do CRUD de visitante: guarda os campos do formulário e grava as alterações na API.
- */
-class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : ViewModel() {
+/** ViewModel do CRUD de visitante: estado da listagem (na base) e dos campos do formulário. */
+class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : CrudViewModel<Visitante>() {
+
+    override suspend fun buscar() = repositorio.listar()
+
+    override suspend fun remover(id: Long) = repositorio.excluir(id)
 
     // ----- Estado dos campos do formulário -----
     var nome by mutableStateOf("")
-    var email by mutableStateOf("")
     var documento by mutableStateOf("")
     var telefone by mutableStateOf("")
-    var visitaAutorizada by mutableStateOf(false)
-    var ultimaVisita by mutableStateOf("")
+    var email by mutableStateOf("")
     var foto by mutableStateOf("")
-    var dataRegistro by mutableStateOf("")
 
     // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
@@ -53,44 +50,40 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
     fun editar(item: Visitante) {
         limparCampos()
         idEmEdicao = item.id
-        nome = item.nome.orEmpty()
-        email = item.email.orEmpty()
-        documento = item.documento.orEmpty()
+        nome = item.nome
+        documento = item.documento
         telefone = item.telefone.orEmpty()
-        visitaAutorizada = item.visitaAutorizada
-        ultimaVisita = item.ultimaVisita?.paraTextoIso().orEmpty()
+        email = item.email.orEmpty()
         foto = item.foto.orEmpty()
-        dataRegistro = item.dataRegistro?.paraTextoIso().orEmpty()
     }
 
     fun limparCampos() {
         nome = ""
-        email = ""
         documento = ""
         telefone = ""
-        visitaAutorizada = false
-        ultimaVisita = ""
+        email = ""
         foto = ""
     }
 
     /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
-        val edicao = idEmEdicao != null
-        val erro = validar(edicao)
+        val erro = validar()
         if (erro != null) {
             mensagem = erro
             return
         }
-        val entidade = montarEntidade(edicao)
+        val dados = VisitanteDados(
+            nome.trim(), documento.trim(), telefone.trim().ifBlank { null },
+            email.trim().ifBlank { null }, foto.trim().ifBlank { null }
+        )
+        carregando = true
         viewModelScope.launch {
-            carregando = true
             try {
                 val id = idEmEdicao
-                if (id == null) repositorio.criar(entidade) else repositorio.atualizar(id, entidade)
+                if (id == null) repositorio.criar(dados) else repositorio.atualizar(id, dados)
                 limparCampos()
                 idEmEdicao = null
-                carregando = false
                 aoConcluir()
             } catch (e: CancellationException) {
                 throw e
@@ -102,21 +95,12 @@ class VisitanteViewModel(private val repositorio: RepositorioRemotoVisitante) : 
         }
     }
 
-    private fun validar(edicao: Boolean): String? {
-        if (nome.isBlank()) return "Informe Nome."
-        if (documento.isBlank()) return "Informe Documento."
-        if (ultimaVisita.isNotBlank() && ultimaVisita.paraDataHoraOuNull() == null) return "Informe Data e hora da última visita no formato AAAA-MM-DDTHH:mm:ss."
-        return null
+    private fun validar(): String? = when {
+        nome.trim().length !in 3..100 -> "Informe o nome com 3 a 100 caracteres."
+        documento.trim().length !in 5..20 -> "Informe o documento com 5 a 20 caracteres."
+        telefone.isNotBlank() && telefone.trim().length !in 8..20 -> "O telefone precisa ter de 8 a 20 caracteres."
+        email.isNotBlank() && '@' !in email -> "Informe um e-mail válido."
+        foto.trim().length > 255 -> "A referência da foto aceita até 255 caracteres."
+        else -> null
     }
-
-    private fun montarEntidade(edicao: Boolean): Visitante = Visitante(
-        id = idEmEdicao,
-        nome = nome.trim(),
-        email = email.trim().ifBlank { null },
-        documento = documento.trim(),
-        telefone = telefone.trim().ifBlank { null },
-        visitaAutorizada = visitaAutorizada,
-        ultimaVisita = ultimaVisita.paraDataHoraOuNull(),
-        foto = foto.trim().ifBlank { null }
-    )
 }

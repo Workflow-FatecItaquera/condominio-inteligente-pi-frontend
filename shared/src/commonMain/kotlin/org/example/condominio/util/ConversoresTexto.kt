@@ -2,6 +2,10 @@ package org.example.condominio.util
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -33,6 +37,17 @@ fun String.paraDataHoraOuNull(): LocalDateTime? {
 fun LocalDateTime.paraTextoIso(): String {
     val texto = toString()
     return if (texto.length == 16) "$texto:00" else texto
+}
+
+/** Data e hora digitadas no fuso do aparelho, convertidas para o instante ISO-8601 UTC que a API recebe. */
+fun String.paraInstanteUtcOuNull(): String? =
+    paraDataHoraOuNull()?.toInstant(TimeZone.currentSystemDefault())?.toString()
+
+/** Instante ISO-8601 da API exibido no fuso do aparelho. */
+@OptIn(kotlin.time.ExperimentalTime::class)
+fun String?.instanteFormatado(): String {
+    val instante = this?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return this.textoOuTraco()
+    return instante.toLocalDateTime(TimeZone.currentSystemDefault()).dataHoraFormatada()
 }
 
 // ---------- Valores -> texto exibido nos cards ----------

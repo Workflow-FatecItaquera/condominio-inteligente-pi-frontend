@@ -23,7 +23,6 @@ fun AtividadesScreen(abrir: (Destino) -> Unit) {
                 item.recebidaEm?.let { Atividade(it, "Encomenda recebida", item.descricao, d) },
                 item.retiradaEm?.let { Atividade(it, "Encomenda retirada", item.descricao, d) })
             is Ocorrencia -> listOfNotNull(item.criadaEm?.let { Atividade(it, "Ocorrência registrada", item.descricao, d) })
-            is Visitante -> listOfNotNull(item.ultimaVisita?.let { Atividade(it, "Visita registrada", item.nome, d) })
             else -> emptyList()
         }
     } }.sortedByDescending { it.quando }

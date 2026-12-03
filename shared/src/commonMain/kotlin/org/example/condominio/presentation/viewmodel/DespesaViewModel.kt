@@ -3,7 +3,6 @@ package org.example.condominio.presentation.viewmodel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
@@ -16,7 +15,11 @@ import org.example.condominio.util.paraDecimalOuNull
 /**
  * ViewModel do CRUD de despesa: guarda os campos do formulário e grava as alterações na API.
  */
-class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : ViewModel() {
+class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : CrudViewModel<Despesa>() {
+
+    override suspend fun buscar() = repositorio.listar()
+
+    override suspend fun remover(id: Long) = repositorio.excluir(id)
 
     // ----- Estado dos campos do formulário -----
     var condominioId by mutableStateOf("")

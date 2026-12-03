@@ -28,7 +28,8 @@ fun Predios(modifier: Modifier) {
 
 @Composable
 fun Icone(nome: String, cor: Color = CorTerracota, modifier: Modifier = Modifier.size(22.dp)) {
-    Icon(icones.getValue(nome), contentDescription = null, modifier = modifier, tint = cor)
+    // O nome vem do menu do servidor: um ícone desconhecido não pode derrubar a tela.
+    Icon(icones[nome] ?: icones.getValue("grid"), contentDescription = null, modifier = modifier, tint = cor)
 }
 
 @Composable

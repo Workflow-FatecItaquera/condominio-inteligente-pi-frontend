@@ -1,129 +1,122 @@
 package org.example.condominio.navigation
 
-import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
-import org.example.condominio.presentation.config.LocalCatalogo
-import org.example.condominio.presentation.config.Servico.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import org.example.condominio.data.session.Papel
 import org.example.condominio.domain.model.*
 import org.example.condominio.presentation.components.*
-import org.example.condominio.presentation.viewmodel.*
+import org.example.condominio.presentation.config.LocalCatalogo
+import org.example.condominio.presentation.config.Servico.*
+import org.example.condominio.presentation.screens.apartamento.ApartamentoFormularioScreen
 import org.example.condominio.presentation.screens.areacomum.AreaComumFormularioScreen
-import org.example.condominio.presentation.screens.reserva.ReservaFormularioScreen
-import org.example.condominio.presentation.screens.visitante.VisitanteFormularioScreen
+import org.example.condominio.presentation.screens.cobranca.CobrancaFormularioScreen
+import org.example.condominio.presentation.screens.condominio.CondominioFormularioScreen
+import org.example.condominio.presentation.screens.despesa.DespesaFormularioScreen
 import org.example.condominio.presentation.screens.encomenda.EncomendaFormularioScreen
 import org.example.condominio.presentation.screens.ocorrencia.OcorrenciaFormularioScreen
-import org.example.condominio.presentation.screens.cobranca.CobrancaFormularioScreen
 import org.example.condominio.presentation.screens.pagamento.PagamentoFormularioScreen
-import org.example.condominio.presentation.screens.despesa.DespesaFormularioScreen
+import org.example.condominio.presentation.screens.reserva.ReservaFormularioScreen
 import org.example.condominio.presentation.screens.usuario.UsuarioFormularioScreen
-import org.example.condominio.presentation.screens.apartamento.ApartamentoFormularioScreen
-import org.example.condominio.presentation.screens.condominio.CondominioFormularioScreen
+import org.example.condominio.presentation.screens.visita.VisitaFormularioScreen
+import org.example.condominio.presentation.screens.visitante.VisitanteFormularioScreen
+import org.example.condominio.presentation.viewmodel.*
 
+/** Segundo nível de navegação: o formulário de um CRUD, de onde se volta para a listagem. */
 @Composable
 fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
     val cat = LocalCatalogo.current
     val s = d.servico ?: return
-    val item = cat.item(s,d.id)
+    val item = cat.item(s, d.id)
     if (d.id != null && item == null) {
         Pagina { Cabecalho(cat[s].erro ?: if (cat[s].carregando) "Carregando…" else "Registro indisponível"); BotaoSecundario("Voltar", voltar) }
         return
     }
+    // Preenche os campos uma única vez: girar a tela não apaga o que foi digitado.
+    var preparado by rememberSaveable(d.servicoId, d.id, d.areaId, d.inicio) { mutableStateOf(false) }
+    val concluir = { cat.modelo<CrudViewModel<out Entidade>>(s).atualizarLista(); salvo() }
+    @Composable
+    fun preparar(acao: () -> Unit) {
+        LaunchedEffect(d) { if (!preparado) { acao(); preparado = true } }
+    }
     when (s) {
         AREAS -> {
-            val vm = viewModel { AreaComumViewModel(cat.app.areasComuns).apply {
-                if (item is AreaComum) editar(item) else {
-                    novo()
-                }
-            } }
-            AreaComumFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<AreaComumViewModel>(s)
+            preparar { if (item is AreaComum) vm.editar(item) else { vm.novo(); vm.condominioId = cat.app.sessao.condominio?.toString().orEmpty() } }
+            AreaComumFormularioScreen(vm, voltar, concluir)
         }
         RESERVAS -> {
-            val vm = viewModel { ReservaViewModel(cat.app.reservas).apply {
-                if (item is Reserva) editar(item) else {
-                    novo()
-                    d.areaId?.let { areaComumId = it.toString() }
-                    inicio = d.inicio.orEmpty()
-                    fim = d.fim.orEmpty()
-                    usuarioId = cat.eu?.id?.toString().orEmpty()
+            val vm = cat.modelo<ReservaViewModel>(s)
+            preparar {
+                if (item is Reserva) vm.editar(item) else {
+                    vm.novo()
+                    d.areaId?.let { vm.areaComumId = it.toString() }
+                    vm.inicio = d.inicio.orEmpty()
+                    vm.fim = d.fim.orEmpty()
+                    vm.usuarioId = cat.euId?.toString().orEmpty()
                 }
-            } }
-            ReservaFormularioScreen(vm, voltar, salvo)
+            }
+            ReservaFormularioScreen(vm, voltar, concluir)
         }
         VISITANTES -> {
-            val vm = viewModel { VisitanteViewModel(cat.app.visitantes).apply {
-                if (item is Visitante) editar(item) else {
-                    novo()
-                }
-            } }
-            VisitanteFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<VisitanteViewModel>(s)
+            preparar { if (item is Visitante) vm.editar(item) else vm.novo() }
+            VisitanteFormularioScreen(vm, voltar, concluir)
+        }
+        VISITAS -> {
+            val vm = cat.modelo<VisitaViewModel>(s)
+            val unidadeUnica = cat.minhasUnidades.singleOrNull()
+            preparar {
+                vm.novo()
+                d.areaId?.let { vm.visitanteId = it.toString() }
+                if (cat.papel == Papel.MORADOR) vm.apartamentoId = unidadeUnica?.toString().orEmpty()
+            }
+            VisitaFormularioScreen(vm, voltar, concluir)
         }
         ENCOMENDAS -> {
-            val vm = viewModel { EncomendaViewModel(cat.app.encomendas).apply {
-                if (item is Encomenda) editar(item) else {
-                    novo()
-                    status = "Recebida"
-                    recebidaEm = agora().toString()
-                }
-            } }
-            EncomendaFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<EncomendaViewModel>(s)
+            preparar { if (item is Encomenda) vm.editar(item) else { vm.novo(); vm.status = "Na portaria"; vm.recebidaEm = agora().toString() } }
+            EncomendaFormularioScreen(vm, voltar, concluir)
         }
         OCORRENCIAS -> {
-            val vm = viewModel { OcorrenciaViewModel(cat.app.ocorrencias).apply {
-                if (item is Ocorrencia) editar(item) else {
-                    novo()
-                    status = "Aberta"
+            val vm = cat.modelo<OcorrenciaViewModel>(s)
+            preparar {
+                if (item is Ocorrencia) vm.editar(item) else {
+                    vm.novo()
+                    vm.status = "Aberta"
+                    vm.condominioId = cat.app.sessao.condominio?.toString().orEmpty()
                 }
-            } }
-            OcorrenciaFormularioScreen(vm, voltar, salvo)
+            }
+            OcorrenciaFormularioScreen(vm, voltar, concluir)
         }
         COBRANCAS -> {
-            val vm = viewModel { CobrancaViewModel(cat.app.cobrancas).apply {
-                if (item is Cobranca) editar(item) else {
-                    novo()
-                }
-            } }
-            CobrancaFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<CobrancaViewModel>(s)
+            preparar { if (item is Cobranca) vm.editar(item) else vm.novo() }
+            CobrancaFormularioScreen(vm, voltar, concluir)
         }
         PAGAMENTOS -> {
-            val vm = viewModel { PagamentoViewModel(cat.app.pagamentos).apply {
-                if (item is Pagamento) editar(item) else {
-                    novo()
-                    confirmadoPorId = cat.eu?.id?.toString().orEmpty()
-                }
-            } }
-            PagamentoFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<PagamentoViewModel>(s)
+            preparar { if (item is Pagamento) vm.editar(item) else { vm.novo(); vm.confirmadoPorId = cat.euId?.toString().orEmpty() } }
+            PagamentoFormularioScreen(vm, voltar, concluir)
         }
         DESPESAS -> {
-            val vm = viewModel { DespesaViewModel(cat.app.despesas).apply {
-                if (item is Despesa) editar(item) else {
-                    novo()
-                }
-            } }
-            DespesaFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<DespesaViewModel>(s)
+            preparar { if (item is Despesa) vm.editar(item) else { vm.novo(); vm.condominioId = cat.app.sessao.condominio?.toString().orEmpty() } }
+            DespesaFormularioScreen(vm, voltar, concluir)
         }
         USUARIOS -> {
-            val vm = viewModel { UsuarioViewModel(cat.app.usuarios).apply {
-                if (item is Usuario) editar(item) else {
-                    novo()
-                }
-            } }
-            UsuarioFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<UsuarioViewModel>(s)
+            preparar { if (item is Usuario) vm.editar(item) else vm.novo() }
+            UsuarioFormularioScreen(vm, voltar, concluir)
         }
         APARTAMENTOS -> {
-            val vm = viewModel { ApartamentoViewModel(cat.app.apartamentos).apply {
-                if (item is Apartamento) editar(item) else {
-                    novo()
-                }
-            } }
-            ApartamentoFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<ApartamentoViewModel>(s)
+            preparar { if (item is Apartamento) vm.editar(item) else { vm.novo(); vm.condominioId = cat.app.sessao.condominio?.toString().orEmpty() } }
+            ApartamentoFormularioScreen(vm, voltar, concluir)
         }
         CONDOMINIOS -> {
-            val vm = viewModel { CondominioViewModel(cat.app.condominios).apply {
-                if (item is Condominio) editar(item) else {
-                    novo()
-                }
-            } }
-            CondominioFormularioScreen(vm, voltar, salvo)
+            val vm = cat.modelo<CondominioViewModel>(s)
+            preparar { if (item is Condominio) vm.editar(item) else vm.novo() }
+            CondominioFormularioScreen(vm, voltar, concluir)
         }
     }
 }

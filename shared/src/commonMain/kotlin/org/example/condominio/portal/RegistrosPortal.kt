@@ -96,28 +96,41 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
         }}
         if(k=="areascomuns" && p.modulo("reservas")?.texto("criar")=="true")BotaoPrimario("Consultar agenda e reservar",{ir(Destino(AGENDA,"reservas",areaId=d.id))})
         if(k=="cobrancas" && obj.texto("status")!="Paga" && p.modulo("pagamentos")?.texto("criar")=="true")BotaoPrimario("Informar pagamento",{ir(Destino(FORMULARIO,"pagamentos",areaId=d.id))})
-        var acao by remember { mutableStateOf<String?>(null) }
-        obj.strings("acoes").forEach { id->BotaoSecundario(nome(id),{acao=id}) }
-        if(obj.texto("podeEditar")=="true")BotaoSecundario("Editar registro",{ir(Destino(FORMULARIO,k,d.id))})
-        if(obj.texto("podeExcluir")=="true")TextButton(onClick={acao="arquivar"}){Text("Arquivar registro",color=CorVermelho)}
-        acao?.let { op->
-            var valor by remember(op){mutableStateOf("")}
-            AlertDialog(onDismissRequest={acao=null},title={Text(nome(op))},text={
-                Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text(obj.texto("tituloExibicao"))
-                    when(op){
-                        "atender","resolver" -> CampoTexto("Resposta da administração",valor,{valor=it},if(op=="resolver")"Obrigatória" else "Opcional")
-                        "recusar","encerrar" -> if(k in listOf("vinculos","membros"))CampoTexto("Motivo",valor,{valor=it},"Opcional")
-                        "entrada" -> CampoTexto("Código apresentado pelo visitante",valor,{valor=it})
-                        "autorizar" -> CampoData("Válida até (padrão de 24h)",valor,{valor=it},true)
-                    }
-                }
-            },confirmButton={Enviar("Confirmar",when(op){"entrada" -> valor.isNotBlank();"resolver" -> valor.isNotBlank() || obj.texto("resposta").isNotBlank();else -> true}){
-                if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf(when(op){"entrada"->"codigo";"autorizar"->"validade";else->"resposta"} to valor))
-                acao=null;p.confirmar(if(op=="arquivar")"Registro arquivado." else "Situação atualizada.");if(op=="arquivar")voltar()
-            }},dismissButton={TextButton(onClick={acao=null}){Text("Cancelar")}})
-        }
+        AcoesDoRegistro(k,d.id,obj,{ir(Destino(FORMULARIO,k,d.id))},voltar)
     }}
+}
+
+/** Ações que o servidor oferece para o registro, além de editar e arquivar quando a tela pede. */
+@Composable
+fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arquivado:(()->Unit)?=null){
+    val p=LocalPortal.current;val path=rota(k)+"/$id"
+    var acao by remember { mutableStateOf<String?>(null) }
+    obj.strings("acoes").forEach { id->BotaoSecundario(nome(id),{acao=id}) }
+    if(editar!=null && obj.texto("podeEditar")=="true")BotaoSecundario("Editar registro",editar)
+    if(arquivado!=null && obj.texto("podeExcluir")=="true")TextButton(onClick={acao="arquivar"}){Text("Arquivar registro",color=CorVermelho)}
+    acao?.let { op->
+        var valor by remember(op){mutableStateOf("")}
+        AlertDialog(onDismissRequest={acao=null},title={Text(nome(op))},text={
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(obj.texto("tituloExibicao"))
+                when(op){
+                    "atender","resolver" -> CampoTexto("Resposta da administração",valor,{valor=it},if(op=="resolver")"Obrigatória" else "Opcional")
+                    "recusar","encerrar" -> if(k in listOf("vinculos","membros"))CampoTexto("Motivo",valor,{valor=it},"Opcional")
+                    "entrada" -> CampoTexto("Código apresentado pelo visitante",valor,{valor=it})
+                    "autorizar" -> CampoData("Válida até (padrão de 24h)",valor,{valor=it},true)
+                }
+            }
+        },confirmButton={Enviar("Confirmar",when(op){"entrada" -> valor.isNotBlank();"resolver" -> valor.isNotBlank() || obj.texto("resposta").isNotBlank();else -> true}){
+            if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf(when(op){"entrada"->"codigo";"autorizar"->"validade";else->"resposta"} to valor))
+            acao=null;p.confirmar(if(op=="arquivar")"Registro arquivado." else "Situação atualizada.");if(op=="arquivar")arquivado?.invoke()
+        }},dismissButton={TextButton(onClick={acao=null}){Text("Cancelar")}})
+    }
+}
+
+/** Para as telas de CRUD: busca no portal somente as ações de fluxo do registro. */
+@Composable
+fun AcoesDoServidor(k:String,id:Long){
+    Remoto(rota(k)+"/$id"){v->Column(verticalArrangement=Arrangement.spacedBy(8.dp)){AcoesDoRegistro(k,id,v.jsonObject)}}
 }
 
 @Composable

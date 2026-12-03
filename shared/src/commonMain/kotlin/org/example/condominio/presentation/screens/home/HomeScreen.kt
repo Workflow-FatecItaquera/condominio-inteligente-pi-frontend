@@ -56,7 +56,7 @@ fun HomeScreen(abrir: (Destino) -> Unit) {
                 dados.carregando -> "…"
                 else -> dados.itens.count {
                     when (it) {
-                        is Visitante -> it.visitaAutorizada
+                        is Visitante -> it.situacao == "Autorizado"
                         is Encomenda -> it.retiradaEm == null && !it.status.equals("Retirada", true)
                         is Ocorrencia -> !it.status.equals("Resolvida", true)
                         else -> true

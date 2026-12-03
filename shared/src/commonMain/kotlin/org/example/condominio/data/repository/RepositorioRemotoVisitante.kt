@@ -8,35 +8,40 @@ import io.ktor.http.contentType
 import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.domain.model.Visitante
+import org.example.condominio.domain.model.VisitanteDados
 
-/** Acessa os endpoints REST de visitante (GET, POST, PUT e DELETE). */
-class RepositorioRemotoVisitante(private val api: ApiClient) {
+/** Acessa os endpoints REST de visitante do condomínio em uso (GET, POST, PUT e DELETE). */
+class RepositorioRemotoVisitante(private val api: ApiClient, private val condominio: () -> Long?) {
 
-    private val caminho = ApiConfig.CAMINHO_VISITANTES
+    private val caminho get() = ApiConfig.doCondominio(condominio(), "visitantes")
 
-    /** GET: lista todos os registros. */
+    /** GET: lista os visitantes que a sessão alcança. */
     suspend fun listar(): List<Visitante> {
         val resposta = api.enviar(HttpMethod.Get, caminho)
         return api.decodificarLista(resposta.bodyAsText(), Visitante.serializer())
     }
 
+    /** GET por id. */
+    suspend fun buscarPorId(id: Long): Visitante =
+        api.conversor.decodeFromString(Visitante.serializer(), api.enviar(HttpMethod.Get, "$caminho/$id").bodyAsText())
+
     /** POST: cria um novo registro. */
-    suspend fun criar(visitante: Visitante) {
+    suspend fun criar(dados: VisitanteDados) {
         api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)
-            setBody(visitante)
+            setBody(dados)
         }
     }
 
     /** PUT: atualiza o registro com o id informado. */
-    suspend fun atualizar(id: Long, visitante: Visitante) {
+    suspend fun atualizar(id: Long, dados: VisitanteDados) {
         api.enviar(HttpMethod.Put, "$caminho/$id") {
             contentType(ContentType.Application.Json)
-            setBody(visitante)
+            setBody(dados)
         }
     }
 
-    /** DELETE: remove o registro com o id informado. */
+    /** DELETE: arquiva o registro com o id informado. */
     suspend fun excluir(id: Long) {
         api.enviar(HttpMethod.Delete, "$caminho/$id")
     }

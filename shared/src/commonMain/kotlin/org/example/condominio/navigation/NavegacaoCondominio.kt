@@ -10,6 +10,11 @@ import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.di.AppContainer
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.portal.*
+import org.example.condominio.presentation.config.Catalogo
+import org.example.condominio.presentation.config.Servico
+import org.example.condominio.presentation.config.Servico.*
+import org.example.condominio.presentation.config.LocalCatalogo
+import org.example.condominio.presentation.config.lembrarCatalogo
 import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.screens.auth.*
 import org.example.condominio.presentation.viewmodel.AuthViewModel
@@ -49,6 +54,7 @@ private fun SessaoCondominio(container: AppContainer) {
             return
         }
     }
+    val catalogo = if (autenticado) lembrarCatalogo(container, portal) else null
     CompositionLocalProvider(LocalPortal provides portal) {
         val telas:@Composable ()->Unit = {
             NavDisplay(backStack=pilha,onBack=::voltar,entryProvider=entryProvider { entry<Destino> { d ->
@@ -63,23 +69,44 @@ private fun SessaoCondominio(container: AppContainer) {
                         // O site público ainda não tem backend: todas as plataformas começam nas boas-vindas.
                         else -> BoasVindas({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))},{ir(Destino(INTRO))})
                     }
-                }else when(d.pagina){
+                }else if(d.pagina==CREDENCIAL) TelaDeCadastro(catalogo!!,lista(VISITAS),::ir,::voltar)
+                else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)
+                else when(d.pagina){
                     REGRAS -> RegrasPortal(::ir)
                     INICIO -> InicioPortal(::ir)
                     SERVICOS -> ServicosPortal(::ir)
                     LISTA -> ListaPortal(d,::ir)
                     DETALHE -> DetalhePortal(d,::ir,::voltar)
                     FORMULARIO -> FormularioPortal(d,::voltar)
-                    AGENDA -> AgendaPortal(d,::ir)
                     PERFIL -> PerfilPortal(::ir)
                     PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar)
                     SEGURANCA -> SenhaPortal()
-                    APROVACOES,ATIVIDADES,HISTORICO,PERMISSOES,CREDENCIAL,FINANCAS -> GestaoPortal(d,::ir)
+                    APROVACOES,ATIVIDADES,HISTORICO,PERMISSOES,FINANCAS -> GestaoPortal(d,::ir)
                     SITE_PUBLICO -> SiteTela({ir(Destino(INICIO))},{ir(Destino(INICIO))})
                     else -> InicioPortal(::ir)
                 }
             } })
         }
         if(autenticado)Moldura(atual,::ir,::voltar,conteudo=telas) else telas()
+    }
+}
+
+/** Cadastros com telas próprias (repositório, ViewModel, formulário e listagem). */
+private val CADASTROS: Set<Servico> = setOf(VISITANTES, VISITAS)
+
+/** Primeiro nível: troca de cadastro pelo menu. Segundo nível: listagem, detalhe e formulário. */
+@Composable
+private fun TelaDeCadastro(catalogo: Catalogo, d: Destino, ir: (Destino) -> Unit, voltar: () -> Unit) {
+    val s = d.servico ?: return
+    val portal = LocalPortal.current
+    // Também recarrega depois de uma ação de fluxo, que muda a versão do portal.
+    LaunchedEffect(s, d.pagina, portal.versao) { catalogo.carregarCom(s) }
+    CompositionLocalProvider(LocalCatalogo provides catalogo, LocalServico provides s) {
+        when (d.pagina) {
+            DETALHE -> DetalheScreen(s, d.id, ir, voltar)
+            FORMULARIO -> FormularioModulo(d, voltar) { portal.confirmar("Registro gravado."); voltar() }
+            AGENDA -> AgendaScreen(d.areaId, ir)
+            else -> ListaScreen(s, ir)
+        }
     }
 }

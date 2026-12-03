@@ -13,6 +13,7 @@ import org.example.condominio.data.repository.RepositorioRemotoOcorrencia
 import org.example.condominio.data.repository.RepositorioRemotoPagamento
 import org.example.condominio.data.repository.RepositorioRemotoReserva
 import org.example.condominio.data.repository.RepositorioRemotoUsuario
+import org.example.condominio.data.repository.RepositorioRemotoVisita
 import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.data.session.SessaoAuth
 
@@ -28,7 +29,8 @@ class AppContainer : ViewModel() {
     val usuarios = RepositorioRemotoUsuario(api)
     val condominios = RepositorioRemotoCondominio(api)
     val apartamentos = RepositorioRemotoApartamento(api)
-    val visitantes = RepositorioRemotoVisitante(api)
+    val visitantes = RepositorioRemotoVisitante(api) { sessao.condominio }
+    val visitas = RepositorioRemotoVisita(api) { sessao.condominio }
     val reservas = RepositorioRemotoReserva(api)
     val areasComuns = RepositorioRemotoAreaComum(api)
     val pagamentos = RepositorioRemotoPagamento(api)
