@@ -27,22 +27,35 @@ fun PerfilPortal(ir:(Destino)->Unit){
             Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel,"foto" to foto,"avisosAtivos" to avisos.toString()));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
         }
+        SeletorCondominioAtivo()
         if(s.conta?.papeis.orEmpty().size>1)CampoSelecao("Perfil em uso",p.papel?.name.orEmpty(),s.conta!!.papeis.map { it.name to it.titulo },{s.selecionar(Papel.valueOf(it))})
-        if(p.papel==Papel.MORADOR)Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
+        if(p.papel!=Papel.ADMIN)Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
         Linha("Segurança","Alterar minha senha","lock"){ir(Destino(SEGURANCA))}
         BotaoSecundario("Sair da conta",s::encerrar)
     }
 }
 
 @Composable
-fun VinculoPortal(voltar:()->Unit){
-    val p=LocalPortal.current;var cond by remember{mutableStateOf("")};var unidade by remember(cond){mutableStateOf("")}
+fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit){
+    val p=LocalPortal.current;var funcao by remember{mutableStateOf("MORADOR")};var busca by remember{mutableStateOf("")}
+    var cond by remember{mutableStateOf("")};var unidade by remember(cond){mutableStateOf("")}
+    val meus=p.me.lista("vinculos");val morador=funcao=="MORADOR"
     Pagina{
-        Cabecalho("Vínculo residencial","Escolha o condomínio e a unidade para solicitar acesso.","Primeiro acesso")
-        p.me.lista("vinculos").forEach { Secao(it.texto("unidade"));Text(it.texto("condominio")+" · "+it.texto("status")) }
-        Remoto("/api/primeiro-acesso/condominios"){d->CampoSelecao("Condomínio",cond,d.objetos().map{it.texto("id") to it.texto("nome")},{cond=it})}
-        if(cond.isNotBlank())Remoto("/api/primeiro-acesso/condominios/$cond/apartamentos"){d->CampoSelecao("Apartamento",unidade,d.objetos().filterNot { item -> p.me.lista("vinculos").any { it.texto("apartamentoId")==item.texto("id") && it.texto("status") in listOf("Aguardando","Aprovado") } }.map { it.texto("id") to it.texto("nome") },{unidade=it})}
-        Enviar("Solicitar vínculo",unidade.isNotBlank()){p.enviar(HttpMethod.Post,"/api/vinculos",mapOf("apartamentoId" to unidade));p.confirmar("Solicitação enviada ao síndico.");voltar()}
+        Cabecalho("Participar de um condomínio","Peça acesso como morador ou porteiro. O síndico analisa cada pedido.","Primeiro acesso")
+        meus.forEach { Secao(it.texto("unidade").ifBlank { "Portaria" });Text(it.texto("condominio")+" · "+it.texto("status")) }
+        CampoSelecao("Participar como",funcao,listOf("MORADOR" to "Morador","PORTARIA" to "Porteiro"),{funcao=it;unidade=""})
+        CampoTexto("Buscar condomínio",busca,{busca=it;cond=""},"Nome, bairro ou cidade")
+        Remoto("/api/primeiro-acesso/condominios?q=${busca.url()}"){d->
+            val achados=d.objetos()
+            if(achados.isEmpty())Text("Nenhum condomínio verificado encontrado.")
+            else CampoSelecao("Condomínio",cond,achados.map{it.texto("id") to listOf(it.texto("nome"),it.texto("bairro"),it.texto("cidade")).filter(String::isNotBlank).joinToString(" · ")},{cond=it})
+        }
+        if(morador && cond.isNotBlank())Remoto("/api/primeiro-acesso/condominios/$cond/apartamentos"){d->CampoSelecao("Apartamento",unidade,d.objetos().filterNot { item -> meus.any { it.texto("apartamentoId")==item.texto("id") && it.texto("status") in listOf("Aguardando","Aprovado") } }.map { it.texto("id") to it.texto("nome") },{unidade=it})}
+        Enviar("Enviar pedido",if(morador)unidade.isNotBlank() else cond.isNotBlank()){
+            p.enviar(HttpMethod.Post,"/api/vinculos",if(morador)mapOf("apartamentoId" to unidade) else mapOf("condominioId" to cond,"papel" to funcao))
+            p.confirmar("Solicitação enviada ao síndico.");voltar()
+        }
+        if(p.modulo("condominios")?.texto("criar")=="true")BotaoSecundario("Não encontrou? Cadastrar meu condomínio",{ir(Destino(FORMULARIO,"condominios"))})
     }
 }
 
@@ -79,7 +92,7 @@ fun AgendaPortal(d:Destino,ir:(Destino)->Unit){
     var data by remember{mutableStateOf(agora().date.toString())}
     Pagina{
         Cabecalho("Agenda dos espaços","Consulte os horários disponíveis antes de reservar.","Reservas")
-        SeletorRemoto("Área comum","/api/areascomuns",area,{area=it})
+        SeletorRemoto("Área comum",rota("areascomuns"),area,{area=it})
         CampoData("Dia da reserva",data,{data=it})
         if(area.isNotBlank() && runCatching{kotlinx.datetime.LocalDate.parse(data)}.isSuccess)
             Remoto("/api/areascomuns/$area/disponibilidade?data=${data.url()}"){dado->

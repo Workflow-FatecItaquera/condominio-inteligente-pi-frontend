@@ -34,10 +34,14 @@ class SessaoAuth {
         private set
     var papel by mutableStateOf<Papel?>(null)
         private set
+    /** Condomínio em uso. Os papéis disponíveis sempre se referem a ele. */
+    var condominio by mutableStateOf<Long?>(null)
+        private set
     val autenticado get() = token != null
 
     fun iniciar(novoToken: String, nome: String? = null) {
         val identidade = contaDoToken(novoToken).copy(nome = nome)
+        condominio = null
         conta = identidade
         papel = identidade.papeis.first()
         token = novoToken
@@ -47,7 +51,18 @@ class SessaoAuth {
         if (novo in conta?.papeis.orEmpty()) papel = novo
     }
 
+    /** Troca de condomínio: os papéis anteriores deixam de valer. Quem decide o acesso é o servidor. */
+    fun usarCondominio(id: Long?, papeis: List<Papel>) {
+        val atual = conta ?: return
+        val validos = Papel.entries.reversed().filter { it in papeis }.ifEmpty { listOf(Papel.MORADOR) }
+        val trocou = id != condominio
+        condominio = id
+        if (validos != atual.papeis) conta = atual.copy(papeis = validos)
+        if (trocou || papel !in validos) papel = validos.first()
+    }
+
     fun encerrar() {
+        condominio = null
         token = null
         conta = null
         papel = null

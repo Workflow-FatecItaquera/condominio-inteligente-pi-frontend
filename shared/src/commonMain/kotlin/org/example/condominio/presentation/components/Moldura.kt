@@ -67,6 +67,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                 principais.forEach { LinkMenu(it, ativo(it), true, abrir) }
                 Spacer(Modifier.height(12.dp))
                 Legenda(perfil, CorAreia)
+                cat.condominioAtivo?.let { Text(it.texto("nome"), color = CorFundo, fontSize = 13.sp) }
                 if(plataforma==Plataforma.DESKTOP) {
                     CompositionLocalProvider(LocalRotulo provides CorFundo) {
                         CampoTexto("Localizar serviço",busca,{busca=it},"Nome do serviço")

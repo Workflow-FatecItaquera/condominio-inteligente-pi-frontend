@@ -11,6 +11,7 @@ import io.ktor.client.statement.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 import org.example.condominio.data.remote.*
+import org.example.condominio.data.session.Papel
 import org.example.condominio.di.AppContainer
 import org.example.condominio.presentation.components.*
 
@@ -39,8 +40,31 @@ class Portal(val app:AppContainer) {
         return if(resp.isBlank()) JsonNull else Json.parseToJsonElement(resp)
     }
     suspend fun get(path:String)=enviar(HttpMethod.Get,path)
-    suspend fun carregar() { val identidade=get("/api/usuarios/me").jsonObject; val modulos=get("/api/menu").objetos(); me=identidade;menu=modulos }
+    val condominios get()=me.lista("condominios")
+    val condominioAtivo get()=condominios.firstOrNull { it.id()==app.sessao.condominio }
+    fun papeisEm(condominio:JsonObject?,identidade:JsonObject=me):List<Papel> =
+        condominio?.strings("papeis").orEmpty().mapNotNull { nome->Papel.entries.find { it.name==nome } }+
+            listOfNotNull(Papel.ADMIN.takeIf { identidade.texto("papelGlobal")=="ADMIN" })
+    fun usarCondominio(id:Long) { condominios.firstOrNull { it.id()==id }?.let { app.sessao.usarCondominio(id,papeisEm(it)) } }
+    private var carregado=false
+    suspend fun carregar() {
+        val identidade=get("/api/usuarios/me").jsonObject
+        val sessao=app.sessao
+        val disponiveis=identidade.lista("condominios")
+        val ativo=disponiveis.firstOrNull { it.id()==sessao.condominio } ?: disponiveis.firstOrNull()
+        sessao.usarCondominio(ativo?.id(),papeisEm(ativo,identidade))
+        val perfil=sessao.papel
+        val admin=perfil==Papel.ADMIN
+        val parametros=listOfNotNull(ativo?.id()?.takeUnless { admin }?.let { "condominioId=$it" },perfil?.let { "perfil=${it.name}" })
+        val modulos=get("/api/menu"+parametros.joinToString("&").let { if(it.isEmpty())"" else "?$it" }).objetos()
+        // O administrador escolhe o filtro na tela; os demais ficam presos ao condomínio em uso.
+        if(!admin) cond=ativo?.id() else if(!carregado) cond=null
+        carregado=true
+        me=identidade;menu=modulos
+    }
 }
+/** Rota dos recursos genéricos do portal. */
+fun rota(recurso:String)="/api/portal/$recurso"
 val LocalPortal=staticCompositionLocalOf<Portal> { error("Portal indisponível") }
 
 @Composable
@@ -79,9 +103,12 @@ val nomes=mapOf("condominioId" to "Condomínio","apartamentoId" to "Apartamento"
     "papeis" to "Perfil","slug" to "Endereço da página","conteudo" to "Conteúdo","publico" to "Público","credencial" to "Código da credencial","dataRegistro" to "Cadastro",
     "especie" to "Espécie","cnpj" to "CNPJ","cpf" to "CPF","email" to "E-mail","active" to "Ativo","ultimaVisita" to "Última visita","criadaEm" to "Abertura",
     "indisponibilizar" to "Indisponibilizar","saida" to "Registrar saída","entrada" to "Validar e registrar entrada","retirar" to "Confirmar retirada","conferir" to "Conferir pagamento",
-    "aprovar" to "Aprovar","recusar" to "Recusar","despublicar" to "Retirar de publicação","validade" to "Validade da autorização")
+    "aprovar" to "Aprovar","recusar" to "Recusar","suspender" to "Suspender","reativar" to "Reativar","encerrar" to "Encerrar",
+    "atender" to "Atender","resolver" to "Resolver","vinculoId" to "Membro","responsavelFinanceiro" to "Responsável financeiro",
+    "usuario" to "Pessoa","uf" to "UF","cep" to "CEP","codigo" to "Código","motivo" to "Motivo","unidades" to "Unidades","despublicar" to "Retirar de publicação","validade" to "Validade da autorização")
 fun nome(k:String)=nomes[k] ?: k.replaceFirstChar { it.uppercase() }
 fun apresentar(k:String,v:String):String=when {
+    k=="tipo" && v=="PROPRIETARIO" -> "Proprietário";k=="tipo" && v=="LOCATARIO" -> "Locatário";k=="tipo" && v=="DEPENDENTE" -> "Dependente"
     v=="true" -> "Sim";v=="false" -> "Não"
     (k=="valor" || k in listOf("Saldo a receber","Total cobrado","Total recebido","Despesas pagas")) -> v.toDoubleOrNull().moeda()
     k=="papeis" -> v.split(",").joinToString(", ") { perfil -> org.example.condominio.data.session.Papel.entries.find { it.name==perfil.trim() }?.titulo ?: perfil }

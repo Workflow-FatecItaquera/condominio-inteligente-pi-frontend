@@ -17,7 +17,7 @@ import org.example.condominio.presentation.viewmodel.AuthViewModel
 @Composable
 fun NavegacaoCondominio(container:AppContainer) {
     val sessao=container.sessao
-    key(sessao.token,sessao.papel) {
+    key(sessao.token,sessao.condominio,sessao.papel) {
         SessaoCondominio(container)
     }
 }
@@ -60,8 +60,8 @@ private fun SessaoCondominio(container: AppContainer) {
                         RECUPERAR -> RecuperarTela {ir(Destino(LOGIN))}
                         INTRO -> Introducao({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
                         SITE_PUBLICO -> SiteTela({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
-                        else -> if(LocalPlataforma.current==Plataforma.WEB) SiteTela({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
-                                else BoasVindas({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))},{ir(Destino(INTRO))})
+                        // O site público ainda não tem backend: todas as plataformas começam nas boas-vindas.
+                        else -> BoasVindas({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))},{ir(Destino(INTRO))})
                     }
                 }else when(d.pagina){
                     REGRAS -> RegrasPortal(::ir)
@@ -72,7 +72,7 @@ private fun SessaoCondominio(container: AppContainer) {
                     FORMULARIO -> FormularioPortal(d,::voltar)
                     AGENDA -> AgendaPortal(d,::ir)
                     PERFIL -> PerfilPortal(::ir)
-                    PRIMEIRO_ACESSO -> VinculoPortal(::voltar)
+                    PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar)
                     SEGURANCA -> SenhaPortal()
                     APROVACOES,ATIVIDADES,HISTORICO,PERMISSOES,CREDENCIAL,FINANCAS -> GestaoPortal(d,::ir)
                     SITE_PUBLICO -> SiteTela({ir(Destino(INICIO))},{ir(Destino(INICIO))})
