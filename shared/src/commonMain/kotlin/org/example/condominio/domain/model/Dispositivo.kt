@@ -87,5 +87,45 @@ data class PedidoDeComando(val visitaId: Long? = null)
 @Serializable
 data class ConfiguracaoDoDispositivo(val nome: String, val localizacao: String? = null, val areaComumId: Long? = null)
 
+/** Ativação pelo síndico. O código é conferido no servidor e nunca é devolvido. */
+@Serializable
+data class AtivacaoDeDispositivo(
+    val identificadorExterno: String,
+    val codigoAtivacao: String,
+    val nome: String? = null,
+    val localizacao: String? = null
+)
+
+/** Registro de um equipamento pela plataforma. */
+@Serializable
+data class RegistroDeDispositivo(
+    val identificadorExterno: String,
+    val numeroSerie: String,
+    val codigoAtivacao: String,
+    val nome: String? = null
+)
+
+@Serializable
+data class LiberacaoDeDispositivo(val codigoAtivacao: String)
+
+@Serializable
+data class RecebimentoMqtt(
+    val habilitado: Boolean = false,
+    val conectado: Boolean = false,
+    val broker: String = "",
+    val topico: String = "",
+    val inscrito: Boolean = false,
+    val mensagensRecebidas: Long = 0,
+    val mensagensRecusadas: Long = 0,
+    val ultimaRecusa: String? = null,
+    val ultimaRecusaEm: String? = null
+)
+
+@Serializable
+data class EnvioDeComandos(val transporte: String = "", val disponivel: Boolean = false, val bloqueio: String? = null)
+
+@Serializable
+data class DiagnosticoIot(val recebimento: RecebimentoMqtt = RecebimentoMqtt(), val envio: EnvioDeComandos = EnvioDeComandos())
+
 @Serializable
 data class Paginado<T>(val content: List<T> = emptyList(), val total: Long = 0)

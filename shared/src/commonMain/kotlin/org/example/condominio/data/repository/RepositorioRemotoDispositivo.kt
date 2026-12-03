@@ -38,12 +38,53 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
         "$caminho/$id", Dispositivo.serializer(), HttpMethod.Put, corpo(configuracao, ConfiguracaoDoDispositivo.serializer())
     )
 
-    private fun <T> corpo(valor: T, serializador: KSerializer<T>): HttpRequestBuilder.() -> Unit = {
-        setBody(TextContent(api.conversor.encodeToString(serializador, valor), ContentType.Application.Json))
-    }
+    // ----- Gestão pelo síndico -----
+
+    suspend fun ativar(ativacao: AtivacaoDeDispositivo): Dispositivo = ler(
+        "$caminho/ativar", Dispositivo.serializer(), HttpMethod.Post, corpo(ativacao, AtivacaoDeDispositivo.serializer())
+    )
+
+    suspend fun desativar(id: Long): Dispositivo = ler("$caminho/$id/desativar", Dispositivo.serializer(), HttpMethod.Post)
+
+    /** Catálogo de produtos. Não há venda. */
+    suspend fun produtos(): List<ProdutoIot> =
+        api.decodificarLista(api.enviar(HttpMethod.Get, "/api/produtos-iot").bodyAsText(), ProdutoIot.serializer())
+
+    private fun <T> corpo(valor: T, serializador: KSerializer<T>) = api.corpoJson(valor, serializador)
 
     private suspend fun <T> ler(
         rota: String, serializador: KSerializer<T>, metodo: HttpMethod = HttpMethod.Get,
         bloco: HttpRequestBuilder.() -> Unit = {}
-    ): T = api.conversor.decodeFromString(serializador, api.enviar(metodo, rota, bloco).bodyAsText())
+    ): T = api.ler(rota, serializador, metodo, bloco)
 }
+
+/** Rotas exclusivas do administrador global: autorização e diagnóstico, sem operar condomínios. */
+class RepositorioRemotoPlataformaIot(private val api: ApiClient) {
+
+    private val caminho = "/admin/dispositivos"
+
+    /** [status] nulo traz todos, inclusive os pendentes vistos apenas no MQTT. */
+    suspend fun listar(status: String? = null): List<Dispositivo> = api.decodificarLista(
+        api.enviar(HttpMethod.Get, caminho + (status?.let { "?status=$it" } ?: "")).bodyAsText(), Dispositivo.serializer()
+    )
+
+    suspend fun registrar(registro: RegistroDeDispositivo): Dispositivo = api.ler(
+        caminho, Dispositivo.serializer(), HttpMethod.Post, api.corpoJson(registro, RegistroDeDispositivo.serializer())
+    )
+
+    suspend fun liberar(id: Long, codigo: String): Dispositivo = api.ler(
+        "$caminho/$id/liberar", Dispositivo.serializer(), HttpMethod.Post,
+        api.corpoJson(LiberacaoDeDispositivo(codigo), LiberacaoDeDispositivo.serializer())
+    )
+
+    suspend fun diagnostico(): DiagnosticoIot = api.ler("$caminho/diagnostico", DiagnosticoIot.serializer())
+}
+
+private fun <T> ApiClient.corpoJson(valor: T, serializador: KSerializer<T>): HttpRequestBuilder.() -> Unit = {
+    setBody(TextContent(conversor.encodeToString(serializador, valor), ContentType.Application.Json))
+}
+
+private suspend fun <T> ApiClient.ler(
+    rota: String, serializador: KSerializer<T>, metodo: HttpMethod = HttpMethod.Get,
+    bloco: HttpRequestBuilder.() -> Unit = {}
+): T = conversor.decodeFromString(serializador, enviar(metodo, rota, bloco).bodyAsText())

@@ -45,6 +45,9 @@ class Portal(val app:AppContainer) {
     /** Portaria ou síndico do condomínio em uso, já verificado. O servidor confere de novo cada operação. */
     val acessaPortaria get()=condominioAtivo?.let { c->c.texto("statusVerificacao")!="PENDENTE" &&
         papeisEm(c).any { it==Papel.PORTARIA || it==Papel.SINDICO } } == true
+    /** Ativar e configurar equipamentos é do síndico do condomínio em uso. */
+    val gerenciaEquipamentos get()=condominioAtivo?.let { c->c.texto("statusVerificacao")!="PENDENTE" && Papel.SINDICO in papeisEm(c) } == true
+    val administraPlataforma get()=me.texto("papelGlobal")=="ADMIN"
     fun papeisEm(condominio:JsonObject?,identidade:JsonObject=me):List<Papel> =
         condominio?.strings("papeis").orEmpty().mapNotNull { nome->Papel.entries.find { it.name==nome } }+
             listOfNotNull(Papel.ADMIN.takeIf { identidade.texto("papelGlobal")=="ADMIN" })

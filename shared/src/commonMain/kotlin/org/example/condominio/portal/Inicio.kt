@@ -30,6 +30,7 @@ fun InicioPortal(ir:(Destino)->Unit){
             else -> Destaque("Administração","Tudo sob o seu cuidado.","Consultar condomínios"){ir(Destino(LISTA,"condominios"))}
         }
         if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
+        LinhasDeEquipamentos(ir)
         if(p.papel==MORADOR && p.condominios.isEmpty()) {
             Linha("Cadastrar meu condomínio","Você passa a ser o síndico; a plataforma verifica o cadastro","building"){ir(Destino(FORMULARIO,"condominios"))}
             Linha("Atualizar situação","Consultar a decisão sobre o pedido","link"){p.versao++}
@@ -51,6 +52,13 @@ fun InicioPortal(ir:(Destino)->Unit){
         if(p.me.texto("avisosAtivos")!="false")Linha("Notificações","Atividades recentes do seu perfil","bell"){ir(Destino(ATIVIDADES))}
         BotaoSecundario("Ver todos os serviços",{ir(Destino(SERVICOS))})
     }
+}
+
+@Composable
+private fun LinhasDeEquipamentos(ir:(Destino)->Unit){
+    val p=LocalPortal.current
+    if(p.gerenciaEquipamentos)Linha("Equipamentos","Ativar e configurar o Lumen Access","camera"){ir(Destino(EQUIPAMENTOS))}
+    if(p.administraPlataforma)Linha("Equipamentos da plataforma","Registrar, liberar e diagnosticar","camera"){ir(Destino(PLATAFORMA_IOT))}
 }
 
 /** Quem participa de mais de um condomínio escolhe qual está usando. */
@@ -78,6 +86,7 @@ fun ServicosPortal(ir:(Destino)->Unit){
         Cabecalho("Central de serviços",categoria=p.papel?.titulo)
         if(p.papel==ADMIN)FiltroCondominio()
         if(p.acessaPortaria)Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
+        LinhasDeEquipamentos(ir)
         grupos.forEach { (titulo,ids)->val itens=ids.mapNotNull(p::modulo)
             if(itens.isNotEmpty()){Secao(titulo);Grade(itens){m->Atalho(m.texto("titulo"),m.texto("icone"),{ir(Destino(LISTA,m.texto("id")))})}}
         }

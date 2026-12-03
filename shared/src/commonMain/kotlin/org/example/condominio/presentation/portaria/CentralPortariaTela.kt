@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.condominio.data.repository.RepositorioRemotoDispositivo
 import org.example.condominio.data.repository.RepositorioRemotoVisita
 import org.example.condominio.data.session.Papel
+import org.example.condominio.navigation.Destino
+import org.example.condominio.navigation.PaginaLume
 import org.example.condominio.portal.LocalPortal
 import org.example.condominio.portal.SeletorCondominioAtivo
 import org.example.condominio.presentation.components.*
@@ -14,7 +16,7 @@ import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
 /** Liga a central ao condomínio em uso. A atualização periódica só existe enquanto esta tela está visível. */
 @Composable
-fun CentralPortariaTela() {
+fun CentralPortariaTela(ir: (Destino) -> Unit) {
     val portal = LocalPortal.current
     val app = portal.app
     val condominio = app.sessao.condominio
@@ -48,7 +50,8 @@ fun CentralPortariaTela() {
             registrarEntrada = vm::registrarEntrada,
             registrarSaida = vm::registrarSaida,
             recusar = vm::recusar,
-            dispensarAvisoDeVisita = vm::dispensarAvisoDeVisita
+            dispensarAvisoDeVisita = vm::dispensarAvisoDeVisita,
+            gerenciarEquipamentos = if (portal.gerenciaEquipamentos) ({ ir(Destino(PaginaLume.EQUIPAMENTOS)) }) else null
         ),
         contexto = { SeletorCondominioAtivo() }
     )
