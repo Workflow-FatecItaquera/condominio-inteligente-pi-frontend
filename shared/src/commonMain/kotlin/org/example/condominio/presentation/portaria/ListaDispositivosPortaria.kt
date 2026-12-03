@@ -39,7 +39,6 @@ fun ListaDispositivosPortaria(
     aoGerenciar: (() -> Unit)? = null
 ) {
     Painel(modifier.fillMaxWidth()) {
-        Legenda("Portaria")
         Secao("Equipamentos")
         ConteudoCarga(dispositivos, aoTentarNovamente) { lista ->
             var busca by rememberSaveable { mutableStateOf("") }
@@ -62,6 +61,11 @@ fun ListaDispositivosPortaria(
 }
 
 @Composable
+private fun Detalhe(texto: String) {
+    Text(texto, color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
 private fun LinhaDispositivo(d: DispositivoPortaria, selecionado: Boolean, aoClicar: () -> Unit) {
     val forma = RoundedCornerShape(14.dp)
     Row(
@@ -71,20 +75,18 @@ private fun LinhaDispositivo(d: DispositivoPortaria, selecionado: Boolean, aoCli
             .pointerHoverIcon(PointerIcon.Hand)
             .semantics { selected = selecionado }
             .clickable(onClickLabel = "Selecionar equipamento ${d.nome}", onClick = aoClicar)
-            .padding(12.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(Modifier.size(38.dp).background(FundoNeutro, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) { Icone("camera") }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(d.nome, fontWeight = FontWeight.SemiBold, color = CorTexto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(d.localizacaoExibida, color = CorTextoSecundario, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(d.deviceId, color = CorTextoSecundario, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                d.ultimaMovimentacao?.let { "Movimento recebido ${it.recebidaEm.comSegundos()}" } ?: "Sem movimentação recebida",
-                color = CorTextoSecundario, fontSize = 12.sp, maxLines = 2
-            )
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(d.nome, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = CorTexto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Situacao(d.situacao.rotulo)
+            }
+            Detalhe(d.localizacaoExibida)
+            Detalhe(d.deviceId)
+            Detalhe(d.ultimaMovimentacao?.let { "Movimento: ${it.recebidaEm.comSegundos()}" } ?: "Sem movimentação")
         }
-        Situacao(d.situacao.rotulo)
     }
 }

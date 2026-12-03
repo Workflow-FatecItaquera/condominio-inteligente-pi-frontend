@@ -35,13 +35,16 @@ fun CentralPortariaConteudo(
     estado: EstadoCentralPortaria,
     acoes: AcoesCentralPortaria,
     modifier: Modifier = Modifier,
+    /** Nome do condomínio em uso, exibido ao lado do título. */
+    condominio: String = "",
+    /** Controle extra do topo, como a troca de condomínio. */
     contexto: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val largura = maxWidth
         val margem = if (largura < 600.dp) 14.dp else 20.dp
         if (largura >= DUAS_COLUNAS) Column(Modifier.fillMaxSize().padding(margem), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Topo(estado, acoes, contexto)
+            Topo(estado, acoes, condominio, contexto)
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (largura >= TRES_COLUNAS) {
                     Coluna(Modifier.width(300.dp)) { Equipamentos(estado, acoes) }
@@ -56,7 +59,7 @@ fun CentralPortariaConteudo(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margem),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Topo(estado, acoes, contexto)
+            Topo(estado, acoes, condominio, contexto)
             var escolhida by rememberSaveable { mutableStateOf(Aba.PORTAO.name) }
             val aba = Aba.valueOf(escolhida)
             val equipamentos = estado.dispositivos.valorOuNull.orEmpty()
@@ -84,13 +87,13 @@ private fun Coluna(modifier: Modifier, conteudo: @Composable ColumnScope.() -> U
 }
 
 @Composable
-private fun Topo(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, contexto: @Composable () -> Unit) {
+private fun Topo(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, condominio: String, contexto: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Legenda("Portaria")
-                Text("Central de portaria", color = CorTexto, fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-.8).sp)
-                estado.atualizadoEm?.let { Text("Atualização automática · última às $it", color = CorTextoSecundario, fontSize = 12.sp) }
+                Text("Central de portaria", color = CorTexto, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-.6).sp)
+                val linha = listOfNotNull(condominio.ifBlank { null }, estado.atualizadoEm?.let { "atualizado às $it" })
+                if (linha.isNotEmpty()) Text(linha.joinToString(" · "), color = CorTextoSecundario, fontSize = 12.sp)
             }
             IconButton(onClick = acoes.atualizar) { Icon(icones.getValue("refresh"), "Atualizar dados da portaria", tint = CorTerracota) }
         }
@@ -130,8 +133,15 @@ private fun Operacao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria)
         d, estado.salvandoNome, estado.erroNome,
         acoes.renomear?.let { renomear -> { nome: String -> renomear(d.id, nome) } }
     )
-    CameraDemonstrativa(d.ultimaMovimentacao)
-    PainelAberturaPortao(d, estado, acoes)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= 600.dp) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CameraDemonstrativa(Modifier.weight(1f))
+            PainelAberturaPortao(d, estado, acoes, Modifier.weight(1f))
+        } else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            CameraDemonstrativa()
+            PainelAberturaPortao(d, estado, acoes)
+        }
+    }
     PainelMovimentacaoPortaria(d.ultimaMovimentacao)
 }
 

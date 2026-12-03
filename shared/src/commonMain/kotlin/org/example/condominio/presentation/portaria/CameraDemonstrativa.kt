@@ -26,12 +26,12 @@ import org.example.condominio.presentation.components.*
  * como demonstração e sem relação com o que o equipamento detectou.
  */
 @Composable
-fun CameraDemonstrativa(movimentacao: MovimentacaoDetectada?, modifier: Modifier = Modifier) {
+fun CameraDemonstrativa(modifier: Modifier = Modifier) {
     Painel(modifier.fillMaxWidth()) {
         Secao("Câmera")
         val forma = RoundedCornerShape(14.dp)
         Box(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(forma).border(1.dp, CorBorda, forma)
+            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(forma).border(1.dp, CorBorda, forma)
                 .semantics { contentDescription = "Imagem demonstrativa de uma entrada. Não é uma captura do equipamento." }
         ) {
             Canvas(Modifier.fillMaxSize()) {
@@ -55,13 +55,8 @@ fun CameraDemonstrativa(movimentacao: MovimentacaoDetectada?, modifier: Modifier
             )
         }
         Text(
-            "Ilustração local: não foi capturada pelo equipamento. Neste protótipo o LED amarelo representa a fotografia.",
-            color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 17.sp
-        )
-        if (movimentacao != null) Text(
-            if (movimentacao.cameraAcionada) "Na última movimentação o equipamento indicou o acionamento da câmera (LED)."
-            else "Na última movimentação não houve acionamento da câmera.",
-            color = CorTexto, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+            "Ilustração local, não capturada pelo equipamento. O LED amarelo representa a fotografia.",
+            color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 16.sp
         )
     }
 }

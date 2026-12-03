@@ -40,7 +40,6 @@ fun PainelAberturaPortao(
     val candidatas = estado.visitantes.valorOuNull.orEmpty().filter { it.status != "FINALIZADA" }
 
     Painel(modifier.fillMaxWidth()) {
-        Legenda("Portão")
         Secao("Abertura do portão")
         if (acoes.solicitarAbertura != null) {
             if (pode && candidatas.isNotEmpty()) CampoSelecao(

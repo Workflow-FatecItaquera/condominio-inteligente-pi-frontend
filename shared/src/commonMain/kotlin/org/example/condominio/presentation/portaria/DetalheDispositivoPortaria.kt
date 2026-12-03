@@ -38,12 +38,11 @@ fun CabecalhoDispositivoPortaria(
     var rascunho by remember(dispositivo.id) { mutableStateOf(dispositivo.nome) }
     LaunchedEffect(dispositivo.nome) { if (editando && dispositivo.nome == rascunho.trim()) editando = false }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Legenda(dispositivo.produto ?: "Equipamento")
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!editando) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(dispositivo.nome, Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, color = CorTexto,
-                    fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-.8).sp)
+                    fontSize = 22.sp, lineHeight = 26.sp, letterSpacing = (-.6).sp)
                 if (aoRenomear != null) IconButton(onClick = { rascunho = dispositivo.nome; editando = true }) {
                     Icon(icones.getValue("edit"), "Editar nome de ${dispositivo.nome}", tint = CorTerracota)
                 }
@@ -66,7 +65,10 @@ fun CabecalhoDispositivoPortaria(
             Text(dispositivo.localizacaoExibida, Modifier.weight(1f, fill = false), color = CorTextoSecundario, fontSize = 14.sp)
             Situacao(dispositivo.situacao.rotulo)
         }
-        SelectionContainer { Text("deviceId: ${dispositivo.deviceId}", color = CorTextoSecundario, fontSize = 13.sp) }
+        SelectionContainer {
+            Text(listOfNotNull("deviceId: ${dispositivo.deviceId}", dispositivo.produto).joinToString(" · "),
+                color = CorTextoSecundario, fontSize = 12.sp)
+        }
     }
 }
 

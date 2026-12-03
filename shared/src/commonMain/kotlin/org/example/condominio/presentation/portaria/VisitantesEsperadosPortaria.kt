@@ -31,7 +31,6 @@ fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentr
     var codigo by remember { mutableStateOf("") }
     var pendente by remember { mutableStateOf<Pair<VisitanteEsperado, Operacao>?>(null) }
     Painel(modifier.fillMaxWidth()) {
-        Legenda("Controle de acesso")
         Secao("Visitantes esperados hoje")
         CampoTexto("Código apresentado pelo visitante", codigo, { codigo = it })
         BotaoPrimario(

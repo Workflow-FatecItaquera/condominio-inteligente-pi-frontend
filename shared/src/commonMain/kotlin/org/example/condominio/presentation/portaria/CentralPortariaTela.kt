@@ -11,6 +11,7 @@ import org.example.condominio.navigation.Destino
 import org.example.condominio.navigation.PaginaLume
 import org.example.condominio.portal.LocalPortal
 import org.example.condominio.portal.SeletorCondominioAtivo
+import org.example.condominio.portal.texto
 import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
@@ -53,6 +54,7 @@ fun CentralPortariaTela(ir: (Destino) -> Unit) {
             dispensarAvisoDeVisita = vm::dispensarAvisoDeVisita,
             gerenciarEquipamentos = if (portal.gerenciaEquipamentos) ({ ir(Destino(PaginaLume.EQUIPAMENTOS)) }) else null
         ),
-        contexto = { SeletorCondominioAtivo() }
+        condominio = portal.condominioAtivo?.texto("nome").orEmpty().takeIf { portal.condominios.size == 1 }.orEmpty(),
+        contexto = { if (portal.condominios.size > 1) SeletorCondominioAtivo() }
     )
 }
