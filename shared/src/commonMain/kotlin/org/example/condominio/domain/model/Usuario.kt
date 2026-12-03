@@ -22,5 +22,10 @@ data class Usuario(
     @kotlinx.serialization.SerialName("dataRegistro")
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.json.JsonNames("dataCadastro")
-    val dataCadastro: LocalDateTime? = null
-) : Entidade
+    val dataCadastro: LocalDateTime? = null,
+    val temFoto: Boolean = false,
+    val fotoUrl: String? = null,
+    val fotoVersao: String? = null
+) : Entidade {
+    val referenciaDaFoto: String? get() = referenciaDeFoto(fotoUrl, fotoVersao)
+}

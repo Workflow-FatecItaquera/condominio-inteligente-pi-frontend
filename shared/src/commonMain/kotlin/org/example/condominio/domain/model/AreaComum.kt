@@ -9,5 +9,10 @@ data class AreaComum(
     val nome: String = "",
     val tipo: String = "",
     val capacidade: Int = 0,
-    val foto: String? = null
-) : Entidade
+    val foto: String? = null,
+    val temFoto: Boolean = false,
+    val fotoUrl: String? = null,
+    val fotoVersao: String? = null
+) : Entidade {
+    val referenciaDaFoto: String? get() = referenciaDeFoto(fotoUrl, fotoVersao)
+}

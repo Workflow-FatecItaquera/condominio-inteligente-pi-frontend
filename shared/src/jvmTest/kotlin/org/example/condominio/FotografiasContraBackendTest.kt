@@ -21,6 +21,7 @@ import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.data.remote.ApiException
 import org.example.condominio.di.AppContainer
 import org.example.condominio.domain.model.NovaVisita
+import org.example.condominio.domain.model.referenciaDeFoto
 import org.example.condominio.portal.Portal
 import org.example.condominio.portal.id
 import org.example.condominio.portal.lista
@@ -69,6 +70,40 @@ class FotografiasContraBackendTest {
         gravar { concluido.set(true) }
         withTimeout(15_000) { while (!concluido.get() && (mensagem == null || carregando)) delay(50) }
         return concluido.get()
+    }
+
+    @Test
+    fun perfilCondominioEAreaUsamAMesmaGaleriaComAPermissaoDeCadaCadastro() = runBlocking<Unit> {
+        if (url == null || senha == null) return@runBlocking
+        val morador = entrar("morador@lumen.test", "Residencial Aurora")
+        val perfil = imagem("png", 0x336699)
+        morador.app.imagens.enviar("/api/usuarios/me/foto", perfil)
+        morador.carregar()
+        val referencia = assertNotNull(referenciaDeFoto(morador.me.texto("fotoUrl"), morador.me.texto("fotoVersao")))
+        assertContentEquals(perfil.bytes, morador.app.imagens.baixar(referencia))
+
+        val sindico = entrar("sindico@lumen.test", "Residencial Aurora")
+        val doMorador = sindico.app.usuarios.listar().single { it.email == "morador@lumen.test" }
+        assertContentEquals(perfil.bytes, sindico.app.imagens.baixar(assertNotNull(doMorador.referenciaDaFoto)))
+
+        val cid = sindico.app.sessao.condominio!!
+        val area = sindico.app.areasComuns.listar().first { it.condominioId == cid }
+        val foto = imagem("jpeg", 0x669933)
+        val rota = "/api/condominios/$cid/areascomuns/${area.id}/foto"
+        assertEquals(403, assertFailsWith<ApiException> { morador.app.imagens.enviar(rota, foto) }.status)
+        sindico.app.imagens.enviar(rota, foto)
+        sindico.app.imagens.enviar("/api/condominios/$cid/foto", foto)
+        val naLista = morador.app.areasComuns.listar().single { it.id == area.id }
+        assertContentEquals(foto.bytes, morador.app.imagens.baixar(assertNotNull(naLista.referenciaDaFoto)))
+        val condominio = morador.app.condominios.listar().single { it.id == cid }
+        assertContentEquals(foto.bytes, morador.app.imagens.baixar(assertNotNull(condominio.referenciaDaFoto)))
+        val deFora = entrar("sindico.jardim@lumen.test")
+        assertEquals(403, assertFailsWith<ApiException> { deFora.app.imagens.baixar(rota) }.status)
+
+        sindico.app.imagens.remover(rota)
+        sindico.app.imagens.remover("/api/condominios/$cid/foto")
+        morador.app.imagens.remover("/api/usuarios/me/foto")
+        assertNull(morador.app.areasComuns.listar().single { it.id == area.id }.referenciaDaFoto)
     }
 
     @Test

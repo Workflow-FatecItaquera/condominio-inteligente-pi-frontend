@@ -27,6 +27,7 @@ import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.AreaComumViewModel
+import org.example.condominio.portal.FotoDoCadastro
 
 /** Tela de formulário (cadastro e edição) de área comum. */
 @Composable
@@ -45,7 +46,11 @@ fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Uni
             CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "")
             CampoTexto("Tipo", viewModel.tipo, { viewModel.tipo = it }, "")
             CampoTexto("Capacidade", viewModel.capacidade, { viewModel.capacidade = it.filter(Char::isDigit) }, "Informe o número")
-            CampoTexto("Foto (URL)", viewModel.foto, { viewModel.foto = it }, "Opcional")
+            val tinhaReferencia = remember(viewModel.idEmEdicao) { viewModel.foto.isNotBlank() }
+            if (tinhaReferencia) CampoTexto("Referência antiga de foto (texto)", viewModel.foto, { viewModel.foto = it }, "Opcional")
+            val id = viewModel.idEmEdicao
+            if (id == null) Text("Grave o cadastro para depois adicionar a fotografia.", color = CorTextoSecundario)
+            else FotoDoCadastro("/api/condominios/${viewModel.condominioDaFoto}/areascomuns/$id/foto", viewModel.fotoGravada, viewModel.nome, "Fotografia da área") { viewModel.atualizarLista() }
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
     }

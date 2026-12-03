@@ -12,6 +12,7 @@ import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.presentation.components.*
 import org.example.condominio.data.session.Papel
+import org.example.condominio.domain.model.referenciaDeFoto
 
 @Composable
 fun PerfilPortal(ir:(Destino)->Unit){
@@ -22,10 +23,14 @@ fun PerfilPortal(ir:(Destino)->Unit){
     Pagina {
         Cabecalho("Meu perfil",me.texto("email"),p.papel?.titulo)
         Painel(Modifier.fillMaxWidth()){
-            CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false});CampoTexto("Foto (URL)",foto,{foto=it;salvo=false})
+            CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
+            if(me.texto("foto").isNotBlank())CampoTexto("Referência antiga de foto (texto)",foto,{foto=it;salvo=false})
             Row { Checkbox(avisos,{avisos=it;salvo=false});Text("Exibir avisos na tela inicial") }
             Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel,"foto" to foto,"avisosAtivos" to avisos.toString()));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
+        }
+        Painel(Modifier.fillMaxWidth()){
+            FotoDoCadastro("/api/usuarios/me/foto",referenciaDeFoto(me.texto("fotoUrl").ifBlank{null},me.texto("fotoVersao")),me.texto("nome"),"Foto de perfil"){p.versao++}
         }
         SeletorCondominioAtivo()
         if(s.conta?.papeis.orEmpty().size>1)CampoSelecao("Perfil em uso",p.papel?.name.orEmpty(),s.conta!!.papeis.map { it.name to it.titulo },{s.selecionar(Papel.valueOf(it))})
