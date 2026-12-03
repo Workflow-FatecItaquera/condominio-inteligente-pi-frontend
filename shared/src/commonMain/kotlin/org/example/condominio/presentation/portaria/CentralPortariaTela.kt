@@ -45,6 +45,7 @@ fun CentralPortariaTela(ir: (Destino) -> Unit) {
             renomear = if (Papel.SINDICO in papeis) vm::renomear else null,
             solicitarAbertura = if (Papel.PORTARIA in papeis) vm::solicitarAbertura else null,
             escolherVisitaDaAbertura = vm::escolherVisitaDaAbertura,
+            conferir = vm::conferir,
             dispensarComando = vm::dispensarComando,
             carregarMais = vm::carregarMais,
             validarCodigo = vm::validarCodigo,

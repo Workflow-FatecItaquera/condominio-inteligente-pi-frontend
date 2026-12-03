@@ -72,8 +72,13 @@ fun CentralPortariaConteudo(
                 Aba.entries.forEach { Filtro(it.rotulo, it == aba) { escolhida = it.name } }
             }
             when (aba) {
-                Aba.PORTAO -> if (equipamentos.isEmpty()) Equipamentos(estado, acoes) else Operacao(estado, acoes)
-                Aba.VISITANTES -> VisitantesEsperadosPortaria(estado, acoes)
+                Aba.PORTAO -> {
+                    if (equipamentos.isEmpty()) Equipamentos(estado, acoes)
+                    Operacao(estado, acoes)
+                }
+                Aba.VISITANTES -> VisitantesEsperadosPortaria(estado, acoes, aoComparar = {
+                    acoes.conferir(it); escolhida = Aba.PORTAO.name
+                })
                 Aba.HISTORICO -> if (estado.selecionado == null) Equipamentos(estado, acoes) else Historico(estado, acoes)
                 Aba.EQUIPAMENTO -> { Equipamentos(estado, acoes); Ficha(estado) }
             }
@@ -116,11 +121,13 @@ private fun Equipamentos(estado: EstadoCentralPortaria, acoes: AcoesCentralPorta
         aoGerenciar = acoes.gerenciarEquipamentos)
 }
 
-/** Equipamento selecionado: identificação, câmera demonstrativa, abertura e última movimentação. */
+/** Equipamento selecionado: identificação, comparação com a câmera demonstrativa, abertura e última movimentação. */
 @Composable
 private fun Operacao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria) {
     val d = estado.selecionado
     if (d == null) {
+        // Conferir quem chegou não depende de haver equipamento.
+        ComparacaoVisualPortaria(estado, acoes)
         Painel(Modifier.fillMaxWidth()) {
             EstadoVazio(
                 if (estado.dispositivos.valorOuNull?.isEmpty() == true) "Sem equipamentos, não há câmera nem abertura a operar."
@@ -133,15 +140,8 @@ private fun Operacao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria)
         d, estado.salvandoNome, estado.erroNome,
         acoes.renomear?.let { renomear -> { nome: String -> renomear(d.id, nome) } }
     )
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= 600.dp) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CameraDemonstrativa(Modifier.weight(1f))
-            PainelAberturaPortao(d, estado, acoes, Modifier.weight(1f))
-        } else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            CameraDemonstrativa()
-            PainelAberturaPortao(d, estado, acoes)
-        }
-    }
+    ComparacaoVisualPortaria(estado, acoes)
+    PainelAberturaPortao(d, estado, acoes)
     PainelMovimentacaoPortaria(d.ultimaMovimentacao)
 }
 

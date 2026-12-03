@@ -23,11 +23,17 @@ import org.example.condominio.util.dataHoraFormatada
 private enum class Operacao(val titulo: String) { ENTRADA("Registrar entrada"), SAIDA("Registrar saída"), RECUSA("Recusar entrada") }
 
 /** "dd/MM HH:mm" */
-private fun LocalDateTime?.diaEHora(): String = if (this == null) "—" else dataHoraFormatada().let { it.take(5) + " " + it.takeLast(5) }
+internal fun LocalDateTime?.diaEHora(): String = if (this == null) "—" else dataHoraFormatada().let { it.take(5) + " " + it.takeLast(5) }
 
 /** Visitantes esperados hoje, com validação de código e registro de entrada, saída e recusa. */
 @Composable
-fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, modifier: Modifier = Modifier) {
+fun VisitantesEsperadosPortaria(
+    estado: EstadoCentralPortaria,
+    acoes: AcoesCentralPortaria,
+    modifier: Modifier = Modifier,
+    /** Em telas com abas, leva também até a comparação. */
+    aoComparar: (visitaId: Long) -> Unit = acoes.conferir
+) {
     var codigo by remember { mutableStateOf("") }
     var pendente by remember { mutableStateOf<Pair<VisitanteEsperado, Operacao>?>(null) }
     Painel(modifier.fillMaxWidth()) {
@@ -42,7 +48,7 @@ fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentr
             else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${lista.size} ${if (lista.size == 1) "visita prevista" else "visitas previstas"}", color = CorTextoSecundario, fontSize = 13.sp)
                 lista.sortedWith(compareBy<VisitanteEsperado> { it.status == "FINALIZADA" }.thenBy { it.inicio }).forEach { v ->
-                    CartaoVisitante(v, !estado.registrandoVisita) { pendente = v to it }
+                    CartaoVisitante(v, !estado.registrandoVisita, v.id == estado.visitaEmConferencia, { aoComparar(v.id) }) { pendente = v to it }
                 }
             }
         }
@@ -79,10 +85,13 @@ fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentr
 }
 
 @Composable
-private fun CartaoVisitante(v: VisitanteEsperado, habilitado: Boolean, aoEscolher: (Operacao) -> Unit) {
+private fun CartaoVisitante(
+    v: VisitanteEsperado, habilitado: Boolean, emComparacao: Boolean, aoComparar: () -> Unit, aoEscolher: (Operacao) -> Unit
+) {
     val forma = RoundedCornerShape(14.dp)
     Column(
-        Modifier.fillMaxWidth().clip(forma).background(CorCampo).border(1.dp, CorBorda, forma).padding(10.dp),
+        Modifier.fillMaxWidth().clip(forma).background(CorCampo)
+            .border(if (emComparacao) 2.dp else 1.dp, if (emComparacao) CorTerracota else CorBorda, forma).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -98,6 +107,8 @@ private fun CartaoVisitante(v: VisitanteEsperado, habilitado: Boolean, aoEscolhe
                 Situacao(v.situacao)
             }
         }
+        if (v.status != "FINALIZADA")
+            BotaoSecundario(if (emComparacao) "Em comparação" else "Comparar com a câmera", aoComparar, Modifier.fillMaxWidth())
         if (v.status == "AUTORIZADA") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BotaoPrimario("Entrada", { aoEscolher(Operacao.ENTRADA) }, habilitado, Modifier.weight(1f))
             BotaoSecundario("Recusar", { if (habilitado) aoEscolher(Operacao.RECUSA) }, Modifier.weight(1f))

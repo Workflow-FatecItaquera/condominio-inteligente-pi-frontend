@@ -153,6 +153,8 @@ data class EstadoCentralPortaria(
     val comando: ComandoAbertura = ComandoAbertura.Ocioso,
     /** Visita escolhida para acompanhar o próximo pedido de abertura (opcional). */
     val visitaDaAbertura: Long? = null,
+    /** Visita cuja fotografia está em comparação visual com a câmera demonstrativa. Só existe na tela. */
+    val visitaEmConferencia: Long? = null,
     /** Falha da última atualização automática; os dados exibidos são os anteriores. */
     val falhaDeAtualizacao: String? = null,
     val atualizadoEm: String? = null,
@@ -172,6 +174,8 @@ class AcoesCentralPortaria(
     /** Chamada somente depois que o operador confirma o diálogo. */
     val solicitarAbertura: ((dispositivoId: Long) -> Unit)? = null,
     val escolherVisitaDaAbertura: (visitaId: Long?) -> Unit = {},
+    /** Escolhe o visitante da comparação visual; não envia nada ao servidor. */
+    val conferir: (visitaId: Long?) -> Unit = {},
     val dispensarComando: () -> Unit = {},
     val carregarMais: (GrupoEvento) -> Unit = {},
     val validarCodigo: (codigo: String) -> Unit = {},

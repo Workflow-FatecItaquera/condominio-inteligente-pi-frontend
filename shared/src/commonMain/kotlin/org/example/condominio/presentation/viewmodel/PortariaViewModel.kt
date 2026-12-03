@@ -103,7 +103,10 @@ class PortariaViewModel(
         val convertidos = lista.map { it.paraPortaria() }
         estado = estado.copy(
             visitantes = Carga.Dados(convertidos),
-            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { escolhida -> convertidos.any { it.id == escolhida } }
+            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { escolhida -> convertidos.any { it.id == escolhida } },
+            visitaEmConferencia = estado.visitaEmConferencia?.takeIf { escolhida ->
+                convertidos.any { it.id == escolhida && it.status != "FINALIZADA" }
+            }
         )
     }, { mensagem -> if (estado.visitantes !is Carga.Dados) estado = estado.copy(visitantes = Carga.Falha(mensagem)) })
 
@@ -120,6 +123,12 @@ class PortariaViewModel(
         if (tamanho(grupo) >= MAXIMO) return
         paginas[grupo] = (paginas[grupo] ?: 1) + 1
         viewModelScope.launch { atualizarSelecionado() }
+    }
+
+    // ----- Comparação visual manual: apenas escolhe o que a tela mostra -----
+
+    fun conferir(visitaId: Long?) {
+        estado = estado.copy(visitaEmConferencia = visitaId)
     }
 
     // ----- Abertura -----

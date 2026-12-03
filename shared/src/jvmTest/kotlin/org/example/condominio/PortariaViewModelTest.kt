@@ -31,6 +31,7 @@ class PortariaViewModelTest {
 
     @Volatile private var fora = false
     @Volatile private var respostaDoComando = 201
+    @Volatile private var esperadas = "[]"
 
     private val dispositivo =
         """{"id":1,"deviceId":"condominio-esp32-01","nome":"Portão","statusAtivacao":"ATIVADO","conectividade":"DESCONHECIDA"}"""
@@ -45,7 +46,7 @@ class PortariaViewModelTest {
             if (respostaDoComando == 201) 201 to """{"id":9,"status":"ENVIADO","simulado":false,"mensagem":"Entregue ao broker."}"""
             else respostaDoComando to """{"id":9,"status":"FALHOU","mensagem":"Motivo informado pelo servidor."}"""
         caminho.endsWith("/comandos") -> 200 to """{"content":[],"total":0}"""
-        caminho.endsWith("/visitas/esperadas") -> 200 to "[]"
+        caminho.endsWith("/visitas/esperadas") -> 200 to esperadas
         else -> 404 to "{}"
     }
 
@@ -118,6 +119,26 @@ class PortariaViewModelTest {
         vm.atualizarTudo()
         assertIs<Carga.Falha>(vm.estado.dispositivos)
         assertIs<Carga.Falha>(vm.estado.visitantes)
+    }
+
+    @Test
+    fun comparacaoVisualSoEscolheOQueAparecaESaiQuandoAVisitaTermina() = runBlocking<Unit> {
+        fun visita(status: String) =
+            """[{"id":7,"nome":"Ana","unidade":"A 101","autorizadoPor":"Morador","inicioPrevisto":"2026-12-03T17:00:00Z","fimPrevisto":"2026-12-04T17:00:00Z","status":"$status"}]"""
+        esperadas = visita("AUTORIZADA")
+        val vm = modelo()
+        vm.atualizarTudo()
+        assertNull(vm.estado.visitaEmConferencia)
+        vm.conferir(7)
+        vm.atualizarTudo()
+        assertEquals(7L, vm.estado.visitaEmConferencia)
+        // Escolher quem comparar não envia nada, não autoriza e não relaciona a visita à abertura.
+        assertNull(vm.estado.visitaDaAbertura)
+        assertEquals(ComandoAbertura.Ocioso, vm.estado.comando)
+        assertTrue(pedidos.all { it.startsWith("GET ") }, pedidos.toString())
+        esperadas = visita("FINALIZADA")
+        vm.atualizarTudo()
+        assertNull(vm.estado.visitaEmConferencia)
     }
 
     @Test

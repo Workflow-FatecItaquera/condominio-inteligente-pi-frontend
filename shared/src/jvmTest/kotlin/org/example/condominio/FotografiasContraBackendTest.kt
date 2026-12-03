@@ -128,6 +128,12 @@ class FotografiasContraBackendTest {
         withTimeout(45_000) {
             while ((central.estado.movimentacoes.valorOuNull?.total ?: 0L) == 0L) { central.atualizarTudo(); delay(500) }
         }
+        central.conferir(visita.id)
+        central.atualizarTudo()
+        val conferido = central.estado.visitantes.valorOuNull!!.single { it.id == central.estado.visitaEmConferencia }
+        assertEquals("Visitante com foto" to "AUTORIZADA", conferido.nome to conferido.status)
+        assertContentEquals(segunda.bytes, porteiro.app.imagens.baixar(assertNotNull(conferido.foto)))
+        assertNotNull(central.estado.selecionado?.ultimaMovimentacao)
         central.escolherVisitaDaAbertura(visita.id)
         central.solicitarAbertura(equipamento)
         withTimeout(15_000) { while (central.estado.comando is ComandoAbertura.Enviando) delay(50) }
