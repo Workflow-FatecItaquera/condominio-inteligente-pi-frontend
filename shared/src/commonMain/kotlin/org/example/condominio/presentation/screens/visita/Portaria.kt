@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.visita
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,7 +33,7 @@ fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
     Painel(Modifier.fillMaxWidth()) {
         Secao("Visitantes esperados")
         CampoData("Dia (vazio mostra hoje)", vm.dataEsperadas, { vm.dataEsperadas = it })
-        TextButton(onClick = vm::consultarEsperadas, enabled = !vm.carregandoEsperadas) { Text("Consultar") }
+        TextButton(onClick = vm::consultarEsperadas, enabled = !vm.carregandoEsperadas, modifier = Modifier.mao(!vm.carregandoEsperadas)) { Text("Consultar") }
         if (vm.carregandoEsperadas) LinearProgressIndicator(Modifier.fillMaxWidth())
         vm.erroEsperadas?.let { Text(it, color = CorVermelho) }
         if (!vm.carregandoEsperadas && vm.erroEsperadas == null && vm.esperadas.isEmpty())
@@ -92,10 +93,9 @@ fun AcoesDaVisita(visita: Visita) {
                             else -> vm.registrarSaida(id)
                         }
                         acao = null
-                    }
-                ) { Text("Confirmar") }
+                    }, modifier = Modifier.mao(texto.isNotBlank() || operacao == "Registrar saída" || operacao == "Cancelar autorização")) { Text("Confirmar") }
             },
-            dismissButton = { TextButton(onClick = { acao = null }) { Text("Voltar") } }
+            dismissButton = { TextButton(onClick = { acao = null }, modifier = Modifier.mao()) { Text("Voltar") } }
         )
     }
     vm.mensagem?.let { MensagemDialogo("Aviso", it, vm::dispensarMensagem) }

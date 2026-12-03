@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -97,10 +98,10 @@ private fun BarraSuperior(logado: Boolean, entrar: () -> Unit, cadastrar: () -> 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Marca()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (logado) Button(onClick = entrar, shape = RoundedCornerShape(13.dp)) { Text("Voltar ao painel") }
+                if (logado) Button(onClick = entrar, shape = RoundedCornerShape(13.dp), modifier = Modifier.mao()) { Text("Voltar ao painel") }
                 else {
-                    TextButton(onClick = entrar) { Text(if (compacto) "Entrar" else "Entrar na minha conta", color = CorTerracota) }
-                    Button(onClick = cadastrar, shape = RoundedCornerShape(13.dp)) { Text(if (compacto) "Criar conta" else "Criar conta grátis") }
+                    TextButton(onClick = entrar, modifier = Modifier.mao()) { Text(if (compacto) "Entrar" else "Entrar na minha conta", color = CorTerracota) }
+                    Button(onClick = cadastrar, shape = RoundedCornerShape(13.dp), modifier = Modifier.mao()) { Text(if (compacto) "Criar conta" else "Criar conta grátis") }
                 }
             }
         }
@@ -212,7 +213,7 @@ private fun Catalogo(aoSolicitar: ((ProdutoLumen) -> Unit)?) {
             Selo("Indisponível atualmente", destaque = false)
             Text(p.situacao, color = CorTextoSecundario, fontSize = 12.sp)
             // Gancho opcional para uma futura lista de interesse; hoje não é exibido.
-            aoSolicitar?.let { cb -> OutlinedButton(onClick = { cb(p) }, shape = RoundedCornerShape(13.dp)) { Text("Avise-me quando chegar", color = CorTerracota) } }
+            aoSolicitar?.let { cb -> OutlinedButton(onClick = { cb(p) }, shape = RoundedCornerShape(13.dp), modifier = Modifier.mao()) { Text("Avise-me quando chegar", color = CorTerracota) } }
         }
     }
 }

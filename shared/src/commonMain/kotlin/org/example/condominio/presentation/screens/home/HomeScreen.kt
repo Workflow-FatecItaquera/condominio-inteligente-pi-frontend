@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.home
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -67,7 +68,7 @@ fun HomeScreen(abrir: (Destino) -> Unit) {
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Secao("Acesso rápido")
-            TextButton(onClick = { abrir(Destino(SERVICOS)) }) { Text("Ver todos") }
+            TextButton(onClick = { abrir(Destino(SERVICOS)) }, modifier = Modifier.mao()) { Text("Ver todos") }
         }
         if (papel == ADMIN || papel == SINDICO) {
             val cobrancas = cat[COBRANCAS]

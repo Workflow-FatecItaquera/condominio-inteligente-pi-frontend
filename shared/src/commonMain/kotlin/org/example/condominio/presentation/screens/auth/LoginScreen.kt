@@ -2,9 +2,7 @@ package org.example.condominio.presentation.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -14,8 +12,8 @@ import org.example.condominio.presentation.components.Expressao
 import org.example.condominio.presentation.components.BotaoPrimario
 import org.example.condominio.presentation.components.BotaoSecundario
 import org.example.condominio.presentation.components.CampoTexto
-import org.example.condominio.presentation.components.MensagemDialogo
-import org.example.condominio.presentation.components.TelaBase
+import org.example.condominio.presentation.components.Aviso
+import org.example.condominio.presentation.components.TipoAviso
 import org.example.condominio.presentation.viewmodel.AuthViewModel
 
 @Composable
@@ -30,24 +28,16 @@ fun LoginScreen(viewModel: AuthViewModel, aoEntrar: () -> Unit, aoCriarConta: ()
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
-            CampoTexto("E-mail", viewModel.emailLogin, { viewModel.emailLogin = it }, "Insira seu e-mail")
-            CampoTexto("Senha", viewModel.senhaLogin, { viewModel.senhaLogin = it }, "Insira sua senha", senha = true)
+            CampoTexto("E-mail", viewModel.emailLogin, { viewModel.emailLogin = it; viewModel.dispensarMensagem() }, "Insira seu e-mail")
+            CampoTexto("Senha", viewModel.senhaLogin, { viewModel.senhaLogin = it; viewModel.dispensarMensagem() }, "Insira sua senha", senha = true)
+            viewModel.mensagem?.let { Aviso(it, TipoAviso.ERRO) }
             BotaoPrimario(
                 if (viewModel.carregando) "Entrando..." else "Entrar",
                 aoClicar = { viewModel.entrar(aoEntrar) },
                 habilitado = !viewModel.carregando
             )
-            BotaoSecundario("Esqueci minha senha", aoClicar = recuperar)
-            Spacer(Modifier.height(3.dp))
             BotaoSecundario("Criar conta", aoClicar = aoCriarConta)
+            LinkDeAcesso("Esqueci minha senha", recuperar)
         }
-    }
-
-    viewModel.mensagem?.let { texto ->
-        MensagemDialogo(
-            titulo = "Não foi possível entrar",
-            mensagem = texto,
-            aoFechar = viewModel::dispensarMensagem
-        )
     }
 }

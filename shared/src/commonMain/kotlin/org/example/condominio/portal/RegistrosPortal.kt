@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,9 +20,9 @@ import org.example.condominio.util.*
 @Composable
 fun Paginador(pagina:Int,mais:Boolean,ir:(Int)->Unit) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-        TextButton(onClick={ir(pagina-1)},enabled=pagina>0){Text("Anterior")}
+        TextButton(onClick={ir(pagina-1)},enabled=pagina>0, modifier = Modifier.mao(pagina>0)){Text("Anterior")}
         Text("Página ${pagina+1}")
-        TextButton(onClick={ir(pagina+1)},enabled=mais){Text("Próxima")}
+        TextButton(onClick={ir(pagina+1)},enabled=mais, modifier = Modifier.mao(mais)){Text("Próxima")}
     }
 }
 
@@ -31,7 +32,7 @@ fun SeletorRemoto(titulo:String,base:String,valor:String,alterar:(String)->Unit,
     val etiqueta=escolhido.second.takeIf { escolhido.first==valor }.orEmpty()
     Column {
         Text(titulo,color=CorTextoSecundario)
-        OutlinedButton(onClick={aberto=true}){Text(etiqueta.ifBlank { if(valor.isBlank()) if(limpar)"Todos" else "Selecionar" else "Registro #$valor" })}
+        OutlinedButton(onClick={aberto=true}, modifier = Modifier.mao()){Text(etiqueta.ifBlank { if(valor.isBlank()) if(limpar)"Todos" else "Selecionar" else "Registro #$valor" })}
     }
     if(aberto){
         var busca by remember { mutableStateOf("") };var pagina by remember { mutableIntStateOf(0) }
@@ -39,16 +40,16 @@ fun SeletorRemoto(titulo:String,base:String,valor:String,alterar:(String)->Unit,
         AlertDialog(onDismissRequest={aberto=false},title={Text(titulo)},text={
             Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 CampoTexto("Buscar",busca,{busca=it;pagina=0})
-                if(limpar)TextButton(onClick={alterar("");escolhido="" to "";aberto=false}){Text("Todos")}
+                if(limpar)TextButton(onClick={alterar("");escolhido="" to "";aberto=false}, modifier = Modifier.mao()){Text("Todos")}
                 val filtro=if(base==rota("condominios"))"" else p.filtro("&")
                 Remoto("$base?pagina=$pagina&tamanho=15&q=${busca.url()}$filtro"){d->
                     val linhas=d.jsonObject.lista("content")
                     if(linhas.isEmpty())Text("Nenhum registro encontrado.")
-                    linhas.forEach { item->val nome=item.texto("tituloExibicao");TextButton(onClick={alterar(item.texto("id"));escolhido=item.texto("id") to nome;aberto=false}){Text("$nome · #${item.texto("id")}")} }
+                    linhas.forEach { item->val nome=item.texto("tituloExibicao");TextButton(onClick={alterar(item.texto("id"));escolhido=item.texto("id") to nome;aberto=false}, modifier = Modifier.mao()){Text("$nome · #${item.texto("id")}")} }
                     Paginador(pagina,(pagina+1)*15<d.jsonObject.texto("total").toLong(),{pagina=it})
                 }
             }
-        },confirmButton={TextButton(onClick={aberto=false}){Text("Fechar")}})
+        },confirmButton={TextButton(onClick={aberto=false}, modifier = Modifier.mao()){Text("Fechar")}})
     }
 }
 
@@ -105,9 +106,9 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
 fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arquivado:(()->Unit)?=null){
     val p=LocalPortal.current;val path=rota(k)+"/$id"
     var acao by remember { mutableStateOf<String?>(null) }
-    obj.strings("acoes").forEach { id->BotaoSecundario(nome(id),{acao=id}) }
+    obj.strings("acoes").forEach { id->if(id in listOf("aprovar","entrada","retirar","conferir","resolver"))BotaoPrimario(nome(id),{acao=id}) else BotaoSecundario(nome(id),{acao=id}) }
     if(editar!=null && obj.texto("podeEditar")=="true")BotaoSecundario("Editar registro",editar)
-    if(arquivado!=null && obj.texto("podeExcluir")=="true")TextButton(onClick={acao="arquivar"}){Text("Arquivar registro",color=CorVermelho)}
+    if(arquivado!=null && obj.texto("podeExcluir")=="true")TextButton(onClick={acao="arquivar"}, modifier = Modifier.mao()){Text("Arquivar registro",color=CorVermelho)}
     acao?.let { op->
         var valor by remember(op){mutableStateOf("")}
         AlertDialog(onDismissRequest={acao=null},title={Text(nome(op))},text={
@@ -123,7 +124,7 @@ fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arq
         },confirmButton={Enviar("Confirmar",when(op){"entrada" -> valor.isNotBlank();"resolver" -> valor.isNotBlank() || obj.texto("resposta").isNotBlank();else -> true}){
             if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf(when(op){"entrada"->"codigo";"autorizar"->"validade";else->"resposta"} to valor))
             acao=null;p.confirmar(if(op=="arquivar")"Registro arquivado." else "Situação atualizada.");if(op=="arquivar")arquivado?.invoke()
-        }},dismissButton={TextButton(onClick={acao=null}){Text("Cancelar")}})
+        }},dismissButton={TextButton(onClick={acao=null}, modifier = Modifier.mao()){Text("Cancelar")}})
     }
 }
 

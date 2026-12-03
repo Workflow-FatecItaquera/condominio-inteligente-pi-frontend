@@ -47,16 +47,22 @@ fun Legenda(texto: String, cor: Color = CorTerracota) {
 
 @Composable
 fun Cabecalho(titulo: String, descricao: String? = null, categoria: String? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        categoria?.let { Legenda(it) }
-        Text(titulo, fontWeight = FontWeight.Bold, color = CorTexto, fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-1.2).sp)
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        categoria?.let {
+            Box(Modifier.clip(RoundedCornerShape(50)).background(CorAreia).padding(horizontal = 11.dp, vertical = 5.dp)) { Legenda(it, CorTexto) }
+        }
+        Text(titulo, fontWeight = FontWeight.ExtraBold, color = CorTexto, fontSize = 30.sp, lineHeight = 35.sp, letterSpacing = (-1).sp)
+        Box(Modifier.size(44.dp, 4.dp).background(CorTerracota, RoundedCornerShape(50)))
         descricao?.let { Text(it, fontSize = 15.sp, lineHeight = 21.sp, color = CorTextoSecundario) }
     }
 }
 
 @Composable
 fun Secao(texto: String) {
-    Text(texto, fontSize = 20.sp, lineHeight = 24.sp, color = CorTexto, fontWeight = FontWeight.Bold)
+    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Box(Modifier.size(5.dp, 20.dp).background(CorCoral, RoundedCornerShape(50)))
+        Text(texto, fontSize = 19.sp, lineHeight = 24.sp, color = CorTexto, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
@@ -101,44 +107,61 @@ fun <T> Grade(itens: List<T>, largura: Int = 155, conteudo: @Composable (T) -> U
 }
 
 @Composable
+private fun SeloDoIcone(icone: String, fundo: Color, cor: Color) {
+    Box(Modifier.size(40.dp).background(fundo, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icone(icone, cor) }
+}
+
+@Composable
 fun Atalho(titulo: String, icone: String, acao: () -> Unit, detalhe: String? = null) {
-    val forma = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().clip(forma).background(CorCampo).border(1.dp, CorBorda, forma)
-        .clickable(onClick = acao).padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Box(Modifier.size(35.dp).background(Color(0xFFF8E8D1), RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) { Icone(icone) }
-        Text(titulo, color = CorTexto, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        detalhe?.let { Text(it, color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp) }
+    Column(Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorAreiaClara, acao = acao).heightIn(min = 108.dp).padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        SeloDoIcone(icone, CorTerracota, CorFundo)
+        Text(titulo, color = CorTexto, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+        detalhe?.let { Text(it, color = CorTexto, fontSize = 13.sp, lineHeight = 18.sp) }
+    }
+}
+
+/** Número em destaque dos painéis, com o que ele conta. */
+@Composable
+fun Indicador(valor: String, rotulo: String, icone: String, acao: () -> Unit) {
+    Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorTexto, CorTexto, acao).heightIn(min = 92.dp).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        SeloDoIcone(icone, CorAreia, CorTexto)
+        Column(Modifier.weight(1f)) {
+            Text(valor, color = CorFundo, fontSize = if (valor.length > 8) 18.sp else 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text(rotulo, color = CorAreia, fontSize = 13.sp, lineHeight = 17.sp)
+        }
     }
 }
 
 @Composable
 fun Destaque(categoria: String, titulo: String, link: String, acao: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFFF8DFBB), Color(0xFFF1CFA5))))
-        .clickable(onClick = acao).padding(22.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Legenda(categoria)
-            Text(titulo, color = CorTexto, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp)
-            Text("$link  →", color = CorTexto, fontSize = 14.sp)
+    val forma = RoundedCornerShape(22.dp)
+    Row(Modifier.fillMaxWidth().clip(forma).background(DegradeLume).mao().clickable(onClick = acao).padding(22.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Legenda(categoria, CorAreia)
+            Text(titulo, color = CorFundo, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 31.sp)
+            Box(Modifier.clip(RoundedCornerShape(50)).background(CorFundo).padding(horizontal = 14.dp, vertical = 8.dp)) {
+                Text("$link  →", color = CorTexto, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
         }
-        Box(Modifier.size(100.dp,118.dp),contentAlignment=Alignment.Center){
-            Box(Modifier.size(90.dp).background(Color(0x33FFF9ED),RoundedCornerShape(50)).border(1.dp,Color(0xFFD7B48D),RoundedCornerShape(50)))
-            MascoteLume(Expressao.FELIZ,Modifier.size(81.dp,110.dp))
+        Box(Modifier.size(96.dp,116.dp),contentAlignment=Alignment.Center){
+            Box(Modifier.size(92.dp).background(Color(0x22FFF9ED),RoundedCornerShape(50)).border(1.dp,Color(0x55FFF9ED),RoundedCornerShape(50)))
+            MascoteLume(Expressao.FELIZ,Modifier.size(78.dp,106.dp),claro=true)
         }
     }
 }
 
 @Composable
 fun Linha(titulo: String, detalhe: String, icone: String, acao: () -> Unit) {
-    val forma = RoundedCornerShape(14.dp)
-    Row(Modifier.fillMaxWidth().clip(forma).background(CorCampo).border(1.dp, CorBorda, forma)
-        .clickable(onClick = acao).padding(14.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icone(icone)
+    Row(Modifier.fillMaxWidth().superficieClicavel(RoundedCornerShape(14.dp), CorCampo, acao = acao).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SeloDoIcone(icone, CorAreia, CorTexto)
         Column(Modifier.weight(1f)) {
-            Text(titulo, fontWeight = FontWeight.SemiBold, color = CorTexto)
+            Text(titulo, fontWeight = FontWeight.Bold, color = CorTexto, fontSize = 15.sp)
             Text(detalhe, color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
         }
-        Icone("arrow", CorTextoSecundario, Modifier.size(16.dp))
+        Icone("arrow", CorTerracota, Modifier.size(16.dp))
     }
 }

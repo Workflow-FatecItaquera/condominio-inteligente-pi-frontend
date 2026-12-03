@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.portaria
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -76,9 +77,9 @@ fun VisitantesEsperadosPortaria(
                         Operacao.SAIDA -> acoes.registrarSaida(visitante.id)
                     }
                     pendente = null
-                }) { Text("Confirmar") }
+                }, modifier = Modifier.mao(operacao == Operacao.SAIDA || texto.isNotBlank())) { Text("Confirmar") }
             },
-            dismissButton = { TextButton(onClick = { pendente = null }) { Text("Voltar") } }
+            dismissButton = { TextButton(onClick = { pendente = null }, modifier = Modifier.mao()) { Text("Voltar") } }
         )
     }
     estado.avisoDeVisita?.let { MensagemDialogo("Portaria", it, acoes.dispensarAvisoDeVisita) }

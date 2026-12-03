@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,21 +33,32 @@ fun CartaoRegistro(
     /** Substitui o ícone quando o registro tem fotografia. */
     foto: (@Composable () -> Unit)? = null
 ) {
-    val forma = RoundedCornerShape(14.dp)
     Column(
-        Modifier.fillMaxWidth().clip(forma).background(CorCampo).border(1.dp, CorBorda, forma)
-            .clickable(onClick = abrir).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorCampo, acao = abrir).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (foto != null) foto() else Icone(icone)
-            Column(Modifier.weight(1f)) {
-                Text(titulo, fontWeight = FontWeight.SemiBold, color = CorTexto)
-                if (grupo.isNotBlank()) Text(grupo, color = CorTerracota, fontSize = 12.sp)
+            if (foto != null) foto()
+            else Box(Modifier.size(40.dp).background(CorAreia, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icone(icone, CorTexto) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(titulo, fontWeight = FontWeight.Bold, color = CorTexto, fontSize = 16.sp, lineHeight = 20.sp)
+                if (grupo.isNotBlank()) Box(Modifier.background(CorAreiaClara, RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 2.dp)) {
+                    Text(grupo, color = CorTexto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
-            if (editar != null) IconButton(onClick = editar) { Icon(Icons.Filled.Edit, "Editar $titulo", tint = CorTerracota) }
-            if (excluir != null) IconButton(onClick = excluir) { Icon(Icons.Filled.Delete, "Excluir $titulo", tint = CorVermelho) }
+            if (editar != null) IconButton(onClick = editar, modifier = Modifier.mao().background(CorAreiaClara, RoundedCornerShape(12.dp))) {
+                Icon(Icons.Filled.Edit, "Editar $titulo", tint = CorTexto)
+            }
+            if (excluir != null) IconButton(onClick = excluir, modifier = Modifier.mao().background(CorErroSuave, RoundedCornerShape(12.dp))) {
+                Icon(Icons.Filled.Delete, "Excluir $titulo", tint = CorVermelho)
+            }
         }
-        campos.forEach { (nome, valor) -> Text("$nome: $valor", color = CorTextoSecundario, fontSize = 13.sp) }
+        if (campos.isNotEmpty()) HorizontalDivider(color = CorBorda)
+        campos.forEach { (nome, valor) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(nome, Modifier.widthIn(min = 92.dp), color = CorTextoSecundario, fontSize = 13.sp)
+                Text(valor, Modifier.weight(1f), color = CorTexto, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            }
+        }
     }
 }

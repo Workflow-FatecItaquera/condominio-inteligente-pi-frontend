@@ -1,5 +1,6 @@
 package org.example.condominio.navigation
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,9 +38,9 @@ fun AgendaScreen(areaInicial: Long?, abrir: (Destino) -> Unit) {
         if (espacos.isEmpty() && !cat[AREAS].carregando) Text(cat[AREAS].erro ?: "Nenhuma área comum cadastrada.", color = CorTextoSecundario)
         Painel(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { mes = mes.minus(1, DateTimeUnit.MONTH) }, enabled = mes > LocalDate(hoje.year, hoje.month, 1)) { Text("‹") }
+                TextButton(onClick = { mes = mes.minus(1, DateTimeUnit.MONTH) }, enabled = mes > LocalDate(hoje.year, hoje.month, 1), modifier = Modifier.mao(mes > LocalDate(hoje.year, hoje.month, 1))) { Text("‹") }
                 Text("${meses[mes.month.ordinal]} de ${mes.year}", fontWeight = FontWeight.Bold)
-                TextButton(onClick = { mes = mes.plus(1, DateTimeUnit.MONTH) }) { Text("›") }
+                TextButton(onClick = { mes = mes.plus(1, DateTimeUnit.MONTH) }, modifier = Modifier.mao()) { Text("›") }
             }
             Row { listOf("D","S","T","Q","Q","S","S").forEach { Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(it, color = CorTextoSecundario) } } }
             val inicio = mes.minus((mes.dayOfWeek.ordinal + 1) % 7, DateTimeUnit.DAY)
@@ -49,7 +50,7 @@ fun AgendaScreen(areaInicial: Long?, abrir: (Destino) -> Unit) {
                     val data = inicio.plus(semana * 7 + coluna, DateTimeUnit.DAY)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (data.month == mes.month) TextButton(onClick = { dia = data }, enabled = data >= hoje, contentPadding = PaddingValues(0.dp),
-                            colors = ButtonDefaults.textButtonColors(containerColor = if (data == dia) CorAreia else androidx.compose.ui.graphics.Color.Transparent)) {
+                            colors = ButtonDefaults.textButtonColors(containerColor = if (data == dia) CorAreia else androidx.compose.ui.graphics.Color.Transparent), modifier = Modifier.mao(data >= hoje)) {
                             Text(data.day.toString())
                         }
                     }
@@ -66,14 +67,14 @@ fun AgendaScreen(areaInicial: Long?, abrir: (Destino) -> Unit) {
                     val b = LocalDateTime(dia, LocalTime(h+2,0))
                     val livre = a > agora() && !reservas.ocupado(areaAtual,a,b)
                     FilterChip(selected = h == horario, enabled = livre, onClick = { horario = h },
-                        label = { Text(if (livre) "${h}h – ${h+2}h" else "${h}h · indisponível") })
+                        label = { Text(if (livre) "${h}h – ${h+2}h" else "${h}h · indisponível") }, modifier = Modifier.mao(livre))
                 }
                 val h = horario
                 if (h != null) BotaoPrimario("Revisar reserva", {
                     abrir(Destino(PaginaLume.FORMULARIO, RESERVAS.id, areaId = areaAtual,
                         inicio = LocalDateTime(dia, LocalTime(h,0)).toString(), fim = LocalDateTime(dia, LocalTime(h+2,0)).toString()))
                 })
-                TextButton(onClick = { abrir(Destino(PaginaLume.FORMULARIO, RESERVAS.id, areaId = areaAtual)) }) { Text("Informar outro período") }
+                TextButton(onClick = { abrir(Destino(PaginaLume.FORMULARIO, RESERVAS.id, areaId = areaAtual)) }, modifier = Modifier.mao()) { Text("Informar outro período") }
             }
         }
     }

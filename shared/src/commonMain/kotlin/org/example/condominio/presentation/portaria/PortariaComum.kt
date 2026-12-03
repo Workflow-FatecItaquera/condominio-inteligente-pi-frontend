@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.portaria
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,8 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +36,7 @@ internal fun <T> ConteudoCarga(carga: Carga<T>, aoTentarNovamente: (() -> Unit)?
             MascoteLume(Expressao.TRISTE, Modifier.size(42.dp, 56.dp))
             Column(Modifier.weight(1f)) {
                 Text(carga.mensagem, color = CorVermelho, fontSize = 14.sp)
-                if (aoTentarNovamente != null) TextButton(onClick = aoTentarNovamente) { Text("Tentar novamente") }
+                if (aoTentarNovamente != null) TextButton(onClick = aoTentarNovamente, modifier = Modifier.mao()) { Text("Tentar novamente") }
             }
         }
         is Carga.Dados -> conteudo(carga.valor)
@@ -46,10 +45,10 @@ internal fun <T> ConteudoCarga(carga: Carga<T>, aoTentarNovamente: (() -> Unit)?
 
 @Composable
 internal fun EstadoVazio(texto: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+    Row(modifier.fillMaxWidth().clip(FormaCartao).background(CorAreiaSuave).padding(14.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         MascoteLume(Expressao.DUVIDA, Modifier.size(42.dp, 56.dp))
-        Text(texto, color = CorTextoSecundario, fontSize = 14.sp)
+        Text(texto, color = CorTexto, fontSize = 14.sp, lineHeight = 19.sp)
     }
 }
 
@@ -64,8 +63,8 @@ internal fun Filtro(texto: String, ativo: Boolean, aoClicar: () -> Unit) {
     Text(
         texto,
         Modifier.clip(RoundedCornerShape(20.dp)).background(if (ativo) CorTerracota else FundoNeutro)
-            .pointerHoverIcon(PointerIcon.Hand).semantics { selected = ativo }
-            .clickable(onClickLabel = "Mostrar $texto", onClick = aoClicar)
+            .semantics { selected = ativo }
+            .mao().clickable(onClickLabel = "Mostrar $texto", onClick = aoClicar)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         color = if (ativo) Color.White else CorTexto, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
     )

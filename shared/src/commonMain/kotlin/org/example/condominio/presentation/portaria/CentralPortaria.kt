@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.portaria
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -100,7 +101,7 @@ private fun Topo(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, con
                 val linha = listOfNotNull(condominio.ifBlank { null }, estado.atualizadoEm?.let { "atualizado às $it" })
                 if (linha.isNotEmpty()) Text(linha.joinToString(" · "), color = CorTextoSecundario, fontSize = 12.sp)
             }
-            IconButton(onClick = acoes.atualizar) { Icon(icones.getValue("refresh"), "Atualizar dados da portaria", tint = CorTerracota) }
+            IconButton(onClick = acoes.atualizar, modifier = Modifier.mao()) { Icon(icones.getValue("refresh"), "Atualizar dados da portaria", tint = CorTerracota) }
         }
         contexto()
         estado.falhaDeAtualizacao?.let {

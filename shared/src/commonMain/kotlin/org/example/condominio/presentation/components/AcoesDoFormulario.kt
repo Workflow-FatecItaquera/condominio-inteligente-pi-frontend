@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.components
 
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,7 +21,7 @@ fun AcoesDoFormulario(
     var confirmarSaida by remember { mutableStateOf(false) }
     BotaoPrimario(if (carregando) "Gravando…" else textoGravar, aoGravar, !carregando)
     BotaoSecundario("Limpar Campos", aoLimpar)
-    TextButton(onClick = { confirmarSaida = true }) { Text("← Voltar à listagem", color = CorTextoSecundario) }
+    TextButton(onClick = { confirmarSaida = true }, modifier = Modifier.mao()) { Text("← Voltar à listagem", color = CorTextoSecundario) }
     if (confirmarSaida) ConfirmarDialogo(
         titulo = "Descartar preenchimento?",
         mensagem = "Os campos preenchidos nesta tela serão descartados.",

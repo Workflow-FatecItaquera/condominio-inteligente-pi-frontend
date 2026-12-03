@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -72,7 +73,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
                             Text(e.texto("quando").replace('T',' ').take(19),color=CorTextoSecundario)
                             if(avisos){
                                 if(e.texto("lido")!="true")Enviar("Marcar como lido"){p.enviar(HttpMethod.Put,"/api/notificacoes/${e.texto("id")}/leitura");p.versao++}
-                                TextButton(onClick={ir(Destino(DETALHE,e.texto("recurso"),e.id("registroId")))}){Text("Abrir registro")}
+                                TextButton(onClick={ir(Destino(DETALHE,e.texto("recurso"),e.id("registroId")))}, modifier = Modifier.mao()){Text("Abrir registro")}
                             }
                         }
                     };if(pagina>0 || itens.size==30)Paginador(pagina,itens.size==30,{pagina=it})

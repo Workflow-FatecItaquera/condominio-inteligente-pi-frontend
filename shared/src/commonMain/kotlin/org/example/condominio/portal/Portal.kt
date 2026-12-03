@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.runtime.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
@@ -84,8 +85,8 @@ fun Remoto(path:String,conteudo:@Composable (JsonElement)->Unit) {
     }
     val resposta=dados
     when { resposta!=null -> conteudo(resposta)
-        erro!=null -> { Text(erro.orEmpty(),color=CorVermelho);TextButton(onClick={tentativa++}){Text("Tentar novamente")} }
-        else -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        erro!=null -> { Aviso(erro.orEmpty(),TipoAviso.ERRO);BotaoSecundario("Tentar novamente",{tentativa++}) }
+        else -> Carregamento()
     }
 }
 

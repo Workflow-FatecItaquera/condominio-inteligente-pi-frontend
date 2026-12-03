@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.portaria
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ fun CabecalhoDispositivoPortaria(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(dispositivo.nome, Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, color = CorTexto,
                     fontSize = 22.sp, lineHeight = 26.sp, letterSpacing = (-.6).sp)
-                if (aoRenomear != null) IconButton(onClick = { rascunho = dispositivo.nome; editando = true }) {
+                if (aoRenomear != null) IconButton(onClick = { rascunho = dispositivo.nome; editando = true }, modifier = Modifier.mao()) {
                     Icon(icones.getValue("edit"), "Editar nome de ${dispositivo.nome}", tint = CorTerracota)
                 }
             }

@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.portaria
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,7 +75,7 @@ private fun LinhaDispositivo(d: DispositivoPortaria, selecionado: Boolean, aoCli
             .border(if (selecionado) 2.dp else 1.dp, if (selecionado) CorTerracota else CorBorda, forma)
             .pointerHoverIcon(PointerIcon.Hand)
             .semantics { selected = selecionado }
-            .clickable(onClickLabel = "Selecionar equipamento ${d.nome}", onClick = aoClicar)
+            .mao().clickable(onClickLabel = "Selecionar equipamento ${d.nome}", onClick = aoClicar)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

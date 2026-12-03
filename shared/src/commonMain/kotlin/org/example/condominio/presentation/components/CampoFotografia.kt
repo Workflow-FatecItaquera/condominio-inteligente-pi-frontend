@@ -53,9 +53,9 @@ fun CampoFotografia(edicao: EdicaoDeFoto, nome: String, habilitado: Boolean = tr
                     { if (habilitado) seletor.abrir() }
                 )
                 when {
-                    nova != null -> TextButton(onClick = edicao::limpar, enabled = habilitado) { Text("Descartar escolha") }
-                    edicao.remover -> TextButton(onClick = edicao::desfazerRemocao, enabled = habilitado) { Text("Manter a fotografia") }
-                    edicao.gravada != null -> TextButton(onClick = edicao::pedirRemocao, enabled = habilitado) {
+                    nova != null -> TextButton(onClick = edicao::limpar, enabled = habilitado, modifier = Modifier.mao(habilitado)) { Text("Descartar escolha") }
+                    edicao.remover -> TextButton(onClick = edicao::desfazerRemocao, enabled = habilitado, modifier = Modifier.mao(habilitado)) { Text("Manter a fotografia") }
+                    edicao.gravada != null -> TextButton(onClick = edicao::pedirRemocao, enabled = habilitado, modifier = Modifier.mao(habilitado)) {
                         Text("Remover fotografia", color = CorVermelho)
                     }
                 }

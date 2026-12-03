@@ -9,10 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.example.condominio.presentation.components.BotaoPrimario
-import org.example.condominio.presentation.components.BotaoSecundario
 import org.example.condominio.presentation.components.CampoTexto
 import org.example.condominio.presentation.components.MensagemDialogo
-import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.AuthViewModel
 
 @Composable
@@ -33,7 +31,8 @@ fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoV
                 viewModel.confirmarSenha,
                 { viewModel.confirmarSenha = it },
                 "Repita a senha",
-                senha = true
+                senha = true,
+                erro = if (viewModel.confirmarSenha.isNotEmpty() && viewModel.confirmarSenha != viewModel.senhaRegistro) "As senhas ainda não são iguais." else null
             )
             CampoTexto("Telefone (opcional)", viewModel.telefone, { viewModel.telefone = it }, "Com DDD")
             BotaoPrimario(
@@ -41,7 +40,7 @@ fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoV
                 aoClicar = { viewModel.registrar(aoCadastrar) },
                 habilitado = !viewModel.carregando
             )
-            BotaoSecundario("Voltar ao login", aoClicar = aoVoltar)
+            LinkDeAcesso("Já tenho conta: voltar ao login", aoVoltar)
         }
     }
 

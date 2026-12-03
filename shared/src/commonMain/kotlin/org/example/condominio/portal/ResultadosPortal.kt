@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,10 +33,7 @@ internal fun Situacao(texto:String) {
 @Composable
 fun ResultadosPortal(registros:List<JsonObject>,icone:String,abrir:(Long)->Unit) {
     if(registros.isEmpty()) {
-        Row(Modifier.fillMaxWidth().padding(vertical=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
-            MascoteLume(Expressao.DUVIDA,Modifier.size(42.dp,56.dp))
-            Text("Nenhum registro encontrado.",color=CorTextoSecundario)
-        }
+        EstadoVazio("Nenhum registro encontrado","Ajuste a busca ou o filtro. Os registros do condomínio aparecem aqui.")
         return
     }
     val plataforma=LocalPlataforma.current
@@ -48,7 +46,7 @@ fun ResultadosPortal(registros:List<JsonObject>,icone:String,abrir:(Long)->Unit)
             val contexto=listOf("apartamentoId","areaComumId","cobrancaId","condominioId").firstNotNullOfOrNull { k -> refs?.texto(k)?.takeIf { it.isNotBlank() } }
                 ?: listOf("email","tipo","cidade","placa","competencia").firstNotNullOfOrNull { k -> r.texto(k).takeIf { it.isNotBlank() } }.orEmpty()
             val acao={ r.id()?.let(abrir); Unit }
-            val clicavel=Modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand).clickable(onClickLabel="Abrir registro",onClick=acao)
+            val clicavel=Modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand).mao().clickable(onClickLabel="Abrir registro",onClick=acao)
             if(tabela) {
                 Row(clicavel.heightIn(min=50.dp).padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Text(r.texto("tituloExibicao"),Modifier.weight(1.35f),fontWeight=FontWeight.SemiBold,color=CorTexto)
@@ -60,7 +58,7 @@ fun ResultadosPortal(registros:List<JsonObject>,icone:String,abrir:(Long)->Unit)
             } else {
                 val forma=RoundedCornerShape(if(cartoes)18.dp else 12.dp)
                 Row(Modifier.fillMaxWidth().clip(forma).background(CorCampo).border(1.dp,CorBorda,forma).then(clicavel).padding(if(cartoes)18.dp else 13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    Box(Modifier.size(38.dp).background(Color(0xFFF5E6D0),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center){Icone(icone)}
+                    Box(Modifier.size(40.dp).background(CorAreia,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Icone(icone,CorTexto)}
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
                         Text(r.texto("tituloExibicao"),fontWeight=FontWeight.SemiBold,color=CorTexto)
                         if(contexto.isNotBlank())Text(contexto,color=CorTextoSecundario,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
@@ -71,7 +69,7 @@ fun ResultadosPortal(registros:List<JsonObject>,icone:String,abrir:(Long)->Unit)
             }
         }
         if(tabela) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(CorCampo)){
-            Row(Modifier.fillMaxWidth().background(Color(0xFFF5E6D0)).padding(horizontal=14.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Row(Modifier.fillMaxWidth().background(CorAreia).padding(horizontal=14.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
                 Text("Registro",Modifier.weight(1.35f),fontWeight=FontWeight.Bold)
                 Text("Referência",Modifier.weight(1f),fontWeight=FontWeight.Bold)
                 if(temStatus)Text("Situação",Modifier.width(124.dp),fontWeight=FontWeight.Bold)

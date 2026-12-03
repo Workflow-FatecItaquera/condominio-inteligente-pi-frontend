@@ -1,5 +1,6 @@
 package org.example.condominio.portal
 
+import org.example.condominio.presentation.components.mao
 import org.example.condominio.presentation.screens.auth.AcessoLume
 
 import androidx.compose.foundation.layout.*
@@ -25,7 +26,7 @@ fun PerfilPortal(ir:(Destino)->Unit){
         Painel(Modifier.fillMaxWidth()){
             CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
             if(me.texto("foto").isNotBlank())CampoTexto("Referência antiga de foto (texto)",foto,{foto=it;salvo=false})
-            Row { Checkbox(avisos,{avisos=it;salvo=false});Text("Exibir avisos na tela inicial") }
+            Row { Checkbox(avisos,{avisos=it;salvo=false}, modifier = Modifier.mao());Text("Exibir avisos na tela inicial") }
             Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel,"foto" to foto,"avisosAtivos" to avisos.toString()));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
         }
@@ -105,7 +106,7 @@ fun AgendaPortal(d:Destino,ir:(Destino)->Unit){
                 Text("Até ${obj.texto("duracaoMaxima")} h por reserva · ${obj.texto("antecedencia")} dia(s) de antecedência · ${obj.texto("limiteAtivas")} reserva(s) ativa(s).")
                 Grade(obj.lista("horarios"),165){ h->
                     val livre=h.texto("livre")=="true";val i=h.texto("inicio");val f=h.texto("fim")
-                    OutlinedButton(onClick={ir(Destino(FORMULARIO,"reservas",areaId=area.toLong(),inicio=i,fim=f))},enabled=livre){
+                    OutlinedButton(onClick={ir(Destino(FORMULARIO,"reservas",areaId=area.toLong(),inicio=i,fim=f))},enabled=livre, modifier = Modifier.mao(livre)){
                         Text(i.substringAfter('T').take(5)+" – "+f.substringAfter('T').take(5)+(if(livre)"" else " · "+h.texto("motivo")))
                     }
                 }

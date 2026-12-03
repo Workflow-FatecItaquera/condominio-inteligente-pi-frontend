@@ -1,6 +1,7 @@
 package org.example.condominio.presentation.components
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -27,13 +28,23 @@ private val linkPlataforma = Link("Equipamentos (plataforma)","camera",Destino(P
 
 @Composable
 private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destino) -> Unit) {
-    val cor = if (escuro) CorFundo else if (ativo) CorTerracota else CorTexto
-    val fundo = if (!ativo) Color.Transparent else if (escuro) Color(0xFF785348) else Color(0xFFF8E5D1)
-    Row(Modifier.clip(RoundedCornerShape(10.dp)).background(fundo).pointerHoverIcon(PointerIcon.Hand).semantics { selected=ativo }.clickable { abrir(link.destino) }
-        .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+    val fonte = remember { MutableInteractionSource() }
+    val sobre by fonte.collectIsHoveredAsState()
+    val foco by fonte.collectIsFocusedAsState()
+    val cor = if (ativo || escuro) CorFundo else CorTexto
+    val fundo = when {
+        ativo -> CorTerracota
+        sobre || foco -> if (escuro) Color(0x33FDF6E4) else CorAreia
+        else -> Color.Transparent
+    }
+    Row(Modifier.clip(RoundedCornerShape(11.dp)).background(fundo)
+        .border(1.5.dp, if (foco) CorAreia else Color.Transparent, RoundedCornerShape(11.dp))
+        .then(if (escuro) Modifier.fillMaxWidth() else Modifier).mao().semantics { selected=ativo }
+        .clickable(interactionSource = fonte, indication = LocalIndication.current) { abrir(link.destino) }
+        .heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Icone(link.icone, cor, Modifier.size(19.dp))
-        Text(link.texto, fontSize = 14.sp, color = cor, fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal)
+        Text(link.texto, fontSize = 14.sp, color = cor, fontWeight = if (ativo) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -84,38 +95,43 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                 cat.menu.filter { it.texto("titulo").contains(busca,ignoreCase=true) }.forEach { s -> LinkMenu(Link(s.texto("titulo"),s.texto("icone"),Destino(LISTA,s.texto("id"))), atual.servicoId == s.texto("id"), true, abrir) }
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Row(Modifier.fillMaxWidth().background(CorCampo).padding(horizontal = if (compacto) 14.dp else 28.dp, vertical = 7.dp),
+                Row(Modifier.fillMaxWidth().background(CorAreia).padding(horizontal = if (compacto) 10.dp else 24.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (atual.pagina != INICIO) IconButton(onClick = voltar) {
+                    if (atual.pagina != INICIO) IconButton(onClick = voltar, modifier = Modifier.mao()) {
                         Icon(icones.getValue("back"), "Voltar", tint = CorTexto)
                     }
                     if(menuRecolhido) Box {
-                        IconButton(onClick={menuAberto=true}){Icon(icones.getValue("menu"),"Abrir navegação",tint=CorTexto)}
+                        IconButton(onClick={menuAberto=true}, modifier = Modifier.mao()){Icon(icones.getValue("menu"),"Abrir navegação",tint=CorTexto)}
                         DropdownMenu(expanded=menuAberto,onDismissRequest={menuAberto=false}) {
-                            (principais+gestao).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}) }
+                            (principais+gestao).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}, modifier = Modifier.mao()) }
                         }
                     }
-                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual && it.destino.pagina in listOf(CENTRAL_PORTARIA,EQUIPAMENTOS,PLATAFORMA_IOT) }?.texto ?: "Condomínio inteligente", color = CorTexto)
+                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual && it.destino.pagina in listOf(CENTRAL_PORTARIA,EQUIPAMENTOS,PLATAFORMA_IOT) }?.texto ?: "Gestão e convivência", color = CorTexto, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     if (!topoApertado && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
-                    TextButton(onClick = { abrir(Destino(PERFIL)) }) { Text(perfil, fontWeight = FontWeight.Bold) }
+                    if (perfil.isNotBlank()) Row(Modifier.clip(RoundedCornerShape(50)).background(CorTexto).mao().clickable { abrir(Destino(PERFIL)) }
+                        .heightIn(min = 40.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Icone("person", CorFundo, Modifier.size(16.dp))
+                        Text(perfil, color = CorFundo, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
                 }
-                HorizontalDivider(color = CorBorda)
+                HorizontalDivider(color = CorBordaCampo)
                 Box(Modifier.weight(1f)) {
                     conteudo()
-                    SnackbarHost(avisos, Modifier.align(Alignment.BottomCenter))
+                    SnackbarHost(avisos, Modifier.align(Alignment.BottomCenter)) { SnackbarLume(it) }
                 }
                 if (rodape) {
-                    HorizontalDivider(color = CorBorda)
-                    Row(Modifier.fillMaxWidth().background(CorCampo), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    HorizontalDivider(color = CorBordaCampo)
+                    Row(Modifier.fillMaxWidth().background(CorAreiaSuave), horizontalArrangement = Arrangement.SpaceEvenly) {
                         principais.forEach { link ->
                             val ativo = atual == link.destino || (link.destino.pagina == SERVICOS && atual.servicoId != null)
-                            Column(Modifier.weight(1f).heightIn(min=54.dp).semantics { selected=ativo }.clickable { abrir(link.destino) }.padding(5.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.width(45.dp).background(if (ativo) CorAreia else Color.Transparent, RoundedCornerShape(12.dp)).padding(3.dp), contentAlignment = Alignment.Center) {
-                                    Icone(link.icone, if (ativo) CorTerracota else CorTexto, Modifier.size(20.dp))
+                            Column(Modifier.weight(1f).semantics { selected=ativo }.mao().clickable { abrir(link.destino) }.heightIn(min=58.dp).padding(horizontal = 3.dp, vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Box(Modifier.width(52.dp).background(if (ativo) CorTerracota else Color.Transparent, RoundedCornerShape(50)).padding(4.dp), contentAlignment = Alignment.Center) {
+                                    Icone(link.icone, if (ativo) CorFundo else CorTexto, Modifier.size(20.dp))
                                 }
-                                Text(link.texto, fontSize = 11.sp, color = CorTexto)
+                                Text(link.texto, fontSize = 11.sp, color = if (ativo) CorTerracota else CorTexto, fontWeight = if (ativo) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                             }
                         }
                     }

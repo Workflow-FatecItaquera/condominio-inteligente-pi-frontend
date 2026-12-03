@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.equipamento
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -67,9 +68,9 @@ fun PlataformaIotTela() {
                 }
             },
             confirmButton = {
-                TextButton(enabled = codigo.trim().length >= 8, onClick = { vm.liberar(d.id, codigo); liberando = null }) { Text("Liberar") }
+                TextButton(enabled = codigo.trim().length >= 8, onClick = { vm.liberar(d.id, codigo); liberando = null }, modifier = Modifier.mao(codigo.trim().length >= 8)) { Text("Liberar") }
             },
-            dismissButton = { TextButton(onClick = { liberando = null }) { Text("Voltar") } }
+            dismissButton = { TextButton(onClick = { liberando = null }, modifier = Modifier.mao()) { Text("Voltar") } }
         )
     }
     vm.mensagem?.let { MensagemDialogo("Equipamentos", it, vm::dispensarMensagem) }

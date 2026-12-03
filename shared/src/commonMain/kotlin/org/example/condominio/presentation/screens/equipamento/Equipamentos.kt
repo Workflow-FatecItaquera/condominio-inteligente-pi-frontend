@@ -1,5 +1,6 @@
 package org.example.condominio.presentation.screens.equipamento
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -80,7 +81,7 @@ internal fun ResumoDoEquipamento(d: Dispositivo, selecionado: Boolean, detalhes:
         .border(if (selecionado) 2.dp else 1.dp, if (selecionado) CorTerracota else CorBorda, forma)
     if (aoClicar != null) modificador = modificador.pointerHoverIcon(PointerIcon.Hand)
         .semantics { this.selected = selecionado }
-        .clickable(onClickLabel = "Selecionar equipamento ${d.nome}", onClick = aoClicar)
+        .mao().clickable(onClickLabel = "Selecionar equipamento ${d.nome}", onClick = aoClicar)
     Row(modificador.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icone("camera")
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -159,7 +160,7 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
             "ATIVADO" -> BotaoSecundario("Desativar equipamento", { desativando = true })
             "DESATIVADO" -> {
                 Text("Desativado: não aceita pedidos de abertura.", color = CorVermelho, fontSize = 13.sp)
-                TextButton(onClick = { vm.identificador = d.deviceId }) { Text("Preencher a ativação para reativar") }
+                TextButton(onClick = { vm.identificador = d.deviceId }, modifier = Modifier.mao()) { Text("Preencher a ativação para reativar") }
             }
         }
     }

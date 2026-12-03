@@ -1,5 +1,6 @@
 package org.example.condominio.navigation
 
+import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -57,18 +58,19 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
         if (s == VISITAS) PainelDaPortaria { abrir(detalhe(VISITAS, it)) }
         CampoTexto("Buscar", busca, { busca = it }, if (s == VISITANTES) "Nome ou documento do visitante" else "Buscar em ${s.titulo.lowercase()}")
         if (opcoes.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            (listOf("") + opcoes).forEach { op -> FilterChip(selected = filtro == op, onClick = { filtro = op }, label = { Text(op.ifBlank { "Todos" }) }) }
+            (listOf("") + opcoes).forEach { op -> FilterChip(selected = filtro == op, onClick = { filtro = op }, label = { Text(op.ifBlank { "Todos" }) }, modifier = Modifier.mao(),
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CorTerracota, selectedLabelColor = CorFundo, containerColor = CorAreiaClara, labelColor = CorTexto)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("${itens.size} registro(s)", color = CorTextoSecundario)
-            TextButton(onClick = { escopo.launch { cat.carregar(s) } }, enabled = !dados.carregando) { Text("Atualizar") }
+            TextButton(onClick = { escopo.launch { cat.carregar(s) } }, enabled = !dados.carregando, modifier = Modifier.mao(!dados.carregando)) { Text("Atualizar") }
         }
-        if (dados.erro != null) Text(dados.erro, color = CorVermelho)
-        if (dados.carregando) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (itens.isEmpty() && !dados.carregando && dados.erro == null) Painel(Modifier.fillMaxWidth()) {
-            MascoteLume(Expressao.SONO, Modifier.size(48.dp))
-            Secao("Nenhum registro encontrado")
-            if (busca.isNotBlank() || filtro.isNotBlank()) TextButton(onClick = { busca = ""; filtro = "" }) { Text("Limpar filtros") }
+        if (dados.erro != null) Aviso(dados.erro, TipoAviso.ERRO)
+        if (dados.carregando) Carregamento()
+        if (itens.isEmpty() && !dados.carregando && dados.erro == null) {
+            if (busca.isNotBlank() || filtro.isNotBlank()) EstadoVazio("Nada com esse filtro", "Altere a busca ou limpe os filtros para ver os outros registros.",
+                Expressao.DUVIDA, "Limpar filtros", { busca = ""; filtro = "" })
+            else EstadoVazio("Nenhum registro por aqui ainda", if (acesso.criar) "Use o botão principal acima para fazer o primeiro cadastro." else "Os registros aparecem aqui assim que forem cadastrados no condomínio.", Expressao.SONO)
         }
         Grade(itens, 270) { (item, ficha) ->
             val id = item.id ?: return@Grade
@@ -130,7 +132,7 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
         if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })
         if (s == ENCOMENDAS || s == OCORRENCIAS || s == CONDOMINIOS) AcoesDoServidor(s.id, id)
         if (cat.podeEditar(s, item)) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })
-        if (cat.podeExcluir(s, item)) TextButton(onClick = { confirmar = true }, enabled = !ocupado) { Text("Excluir registro", color = CorVermelho) }
+        if (cat.podeExcluir(s, item)) TextButton(onClick = { confirmar = true }, enabled = !ocupado, modifier = Modifier.mao(!ocupado)) { Text("Excluir registro", color = CorVermelho) }
         val relacionados = cat.servicos.flatMap { outro ->
             cat[outro].itens.filter { Vinculo(s,id) in it.ficha().vinculos }.map { outro to it }
         }

@@ -54,7 +54,7 @@ private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: M
             try{portal.carregar();erro=null}catch(e:CancellationException){throw e}catch(e:Exception){erro=e.mensagemAmigavel()}
         }
         if(erro!=null || portal.me.isEmpty()){
-            Pagina { Marca();if(erro!=null){Text(erro.orEmpty());BotaoPrimario("Tentar novamente",{tentativa++});BotaoSecundario("Sair",sessao::encerrar)}else LinearProgressIndicator() }
+            Pagina { Marca();if(erro!=null){EstadoVazio("Não foi possível carregar o seu acesso",erro.orEmpty(),Expressao.TRISTE,"Tentar novamente",{tentativa++});BotaoSecundario("Sair",sessao::encerrar)}else Carregamento("Preparando o seu acesso…") }
             return
         }
     }

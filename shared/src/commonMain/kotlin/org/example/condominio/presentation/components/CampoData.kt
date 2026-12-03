@@ -21,7 +21,7 @@ fun CampoData(rotulo: String, valor: String, alterar: (String) -> Unit, hora: Bo
             Box(Modifier.weight(1f)) {
                 CampoTexto(rotulo, valor, alterar, if (hora) "AAAA-MM-DD HH:mm" else "AAAA-MM-DD")
             }
-            IconButton(onClick = { calendario = true }) {
+            IconButton(onClick = { calendario = true }, modifier = Modifier.mao()) {
                 Icon(icones.getValue("cal"), "Escolher data de ${rotulo.lowercase()}", tint = CorTerracota)
             }
         }
@@ -36,15 +36,15 @@ fun CampoData(rotulo: String, valor: String, alterar: (String) -> Unit, hora: Bo
                     if (hora) diaSelecionado = dia else alterar(dia.toString())
                     calendario = false
                 }
-            }, enabled = estado.selectedDateMillis != null) { Text(if (hora) "Escolher horário" else "Confirmar") }
-        }, dismissButton = { TextButton(onClick = { calendario = false }) { Text("Cancelar") } }) { DatePicker(estado) }
+            }, enabled = estado.selectedDateMillis != null, modifier = Modifier.mao(estado.selectedDateMillis != null)) { Text(if (hora) "Escolher horário" else "Confirmar") }
+        }, dismissButton = { TextButton(onClick = { calendario = false }, modifier = Modifier.mao()) { Text("Cancelar") } }) { DatePicker(estado) }
     }
     diaSelecionado?.let { dia ->
         val tempo = atual?.time ?: agora().time
         val estado = rememberTimePickerState(initialHour = tempo.hour, initialMinute = tempo.minute, is24Hour = true)
         AlertDialog(onDismissRequest = { diaSelecionado = null }, title = { Text("Horário · ${dia.dataFormatada()}") },
             text = { TimeInput(estado) },
-            confirmButton = { TextButton(onClick = { alterar(LocalDateTime(dia, LocalTime(estado.hour, estado.minute)).paraTextoIso()); diaSelecionado = null }) { Text("Confirmar") } },
-            dismissButton = { TextButton(onClick = { diaSelecionado = null }) { Text("Cancelar") } })
+            confirmButton = { TextButton(onClick = { alterar(LocalDateTime(dia, LocalTime(estado.hour, estado.minute)).paraTextoIso()); diaSelecionado = null }, modifier = Modifier.mao()) { Text("Confirmar") } },
+            dismissButton = { TextButton(onClick = { diaSelecionado = null }, modifier = Modifier.mao()) { Text("Cancelar") } })
     }
 }

@@ -53,7 +53,7 @@ private fun FotoDoServidor(imagens: RepositorioRemotoImagem, referencia: String,
             is EstadoDaFoto.Pronta -> Image(atual.imagem, descricao, Modifier.fillMaxSize(),
                 contentScale = if (grande) ContentScale.Fit else ContentScale.Crop)
             EstadoDaFoto.Falha -> Text("falha na foto\ntoque para repetir",
-                Modifier.fillMaxSize().clickable { estado = EstadoDaFoto.Carregando; tentativa++ }.wrapContentSize(),
+                Modifier.fillMaxSize().mao().clickable { estado = EstadoDaFoto.Carregando; tentativa++ }.wrapContentSize(),
                 color = CorVermelho, fontSize = 9.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
         }
     }
