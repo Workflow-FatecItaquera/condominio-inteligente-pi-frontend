@@ -116,8 +116,11 @@ class FotografiasTest {
         vm.fotografia.escolher(ResultadoSelecao.Selecionada(ImagemSelecionada("rosto.png", "image/png", "PNG-ficticio".encodeToByteArray())))
         envioFalha = true
         suspend fun gravar() {
+            vm.dispensarMensagem()
+            val antes = concluido
             vm.gravar { concluido++ }
-            withTimeout(10_000) { while (vm.carregando) delay(20) }
+            // A gravação roda em outra thread: espera o sucesso ou a mensagem de falha.
+            withTimeout(10_000) { while (vm.carregando || (concluido == antes && vm.mensagem == null)) delay(20) }
         }
         gravar()
         assertEquals(0, concluido)

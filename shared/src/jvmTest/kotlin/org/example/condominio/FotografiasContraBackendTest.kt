@@ -3,6 +3,7 @@ package org.example.condominio
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -62,11 +63,12 @@ class FotografiasContraBackendTest {
         return ImagemSelecionada("rosto.$formato", "image/$formato", saida.toByteArray())
     }
 
+    /** A gravação roda em outra thread: espera o retorno de sucesso ou a mensagem de falha. */
     private suspend fun VisitanteViewModel.gravarEEsperar(): Boolean {
-        var concluido = false
-        gravar { concluido = true }
-        withTimeout(15_000) { while (carregando) delay(50) }
-        return concluido
+        val concluido = AtomicBoolean()
+        gravar { concluido.set(true) }
+        withTimeout(15_000) { while (!concluido.get() && (mensagem == null || carregando)) delay(50) }
+        return concluido.get()
     }
 
     @Test

@@ -33,7 +33,8 @@ class PerfilLumeTest {
 
     @Test fun acoesRespeitamOperacoesDaApi() {
         assertTrue(OCORRENCIAS.acesso(MORADOR).criar)
-        assertFalse(OCORRENCIAS.acesso(MORADOR).editar)
+        assertTrue(OCORRENCIAS.acesso(MORADOR).editar)
+        assertFalse(OCORRENCIAS.acesso(ADMIN).criar)
         assertFalse(USUARIOS.acesso(MORADOR).consultar)
         assertFalse(PAGAMENTOS.acesso(MORADOR).consultar)
         assertTrue(ENCOMENDAS.acesso(PORTARIA).editar)

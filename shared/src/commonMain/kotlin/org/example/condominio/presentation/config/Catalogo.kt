@@ -62,6 +62,7 @@ class Catalogo(
 
     private fun alteravel(item: Entidade) = when (item) {
         is Visitante -> item.podeEditar
+        is Ocorrencia -> item.podeEditar
         is Reserva -> papel != Papel.MORADOR || item.usuarioId == euId
         is Usuario -> papel == Papel.ADMIN || item.id == euId
         else -> true

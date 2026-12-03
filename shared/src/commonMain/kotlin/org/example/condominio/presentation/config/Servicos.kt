@@ -39,7 +39,7 @@ enum class Servico(val id: String, val titulo: String, val singular: String, val
             VISITANTES, VISITAS -> papel != ADMIN
             RESERVAS -> papel != PORTARIA
             ENCOMENDAS -> papel == ADMIN || papel == PORTARIA
-            OCORRENCIAS -> true
+            OCORRENCIAS -> papel != ADMIN
         }
         val consultar = when (this) {
             USUARIOS -> papel != MORADOR
@@ -48,7 +48,9 @@ enum class Servico(val id: String, val titulo: String, val singular: String, val
             else -> true
         }
         val editar = when (this) {
-            CONDOMINIOS, OCORRENCIAS -> gestor
+            CONDOMINIOS -> gestor
+            // O autor altera o próprio relato; cada registro diz se pode.
+            OCORRENCIAS -> gravar
             VISITAS -> false
             else -> gravar
         }

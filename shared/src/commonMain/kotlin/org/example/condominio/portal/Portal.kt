@@ -111,9 +111,10 @@ val nomes=mapOf("condominioId" to "Condomínio","apartamentoId" to "Apartamento"
     "indisponibilizar" to "Indisponibilizar","saida" to "Registrar saída","entrada" to "Validar e registrar entrada","retirar" to "Confirmar retirada","conferir" to "Conferir pagamento",
     "aprovar" to "Aprovar","recusar" to "Recusar","suspender" to "Suspender","reativar" to "Reativar","encerrar" to "Encerrar",
     "atender" to "Atender","resolver" to "Resolver","vinculoId" to "Membro","responsavelFinanceiro" to "Responsável financeiro",
-    "usuario" to "Pessoa","uf" to "UF","cep" to "CEP","codigo" to "Código","motivo" to "Motivo","unidades" to "Unidades","despublicar" to "Retirar de publicação","validade" to "Validade da autorização")
+    "usuario" to "Pessoa","visibilidade" to "Quem pode ver","uf" to "UF","cep" to "CEP","codigo" to "Código","motivo" to "Motivo","unidades" to "Unidades","despublicar" to "Retirar de publicação","validade" to "Validade da autorização")
 fun nome(k:String)=nomes[k] ?: k.replaceFirstChar { it.uppercase() }
 fun apresentar(k:String,v:String):String=when {
+    k=="visibilidade" -> org.example.condominio.domain.model.rotuloDaVisibilidade(v)
     k=="tipo" && v=="PROPRIETARIO" -> "Proprietário";k=="tipo" && v=="LOCATARIO" -> "Locatário";k=="tipo" && v=="DEPENDENTE" -> "Dependente"
     v=="true" -> "Sim";v=="false" -> "Não"
     (k=="valor" || k in listOf("Saldo a receber","Total cobrado","Total recebido","Despesas pagas")) -> v.toDoubleOrNull().moeda()

@@ -28,6 +28,8 @@ import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.OcorrenciaViewModel
+import org.example.condominio.domain.model.VISIBILIDADES
+import org.example.condominio.domain.model.rotuloDaVisibilidade
 
 /** Tela de formulário (cadastro e edição) de ocorrência. */
 @Composable
@@ -51,7 +53,14 @@ fun OcorrenciaFormularioScreen(viewModel: OcorrenciaViewModel, aoVoltar: () -> U
                 "Selecione"
             )
             CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Descreva com pelo menos 10 caracteres")
-            if (edicao) CampoSelecao(
+            CampoSelecao(
+                "Quem pode ver",
+                viewModel.visibilidade,
+                VISIBILIDADES,
+                { viewModel.visibilidade = it },
+                if (edicao) "Manter a atual" else rotuloDaVisibilidade("RESTRITA")
+            )
+            if (edicao && viewModel.alteraStatus) CampoSelecao(
                 "Status",
                 viewModel.status,
                 listOf("Aberta" to "Aberta", "Em andamento" to "Em andamento", "Resolvida" to "Resolvida"),

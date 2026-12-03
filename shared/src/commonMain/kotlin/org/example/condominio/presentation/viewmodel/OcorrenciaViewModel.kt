@@ -24,6 +24,8 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     var categoria by mutableStateOf("")
     var descricao by mutableStateOf("")
     var status by mutableStateOf("")
+    /** Em branco: restrita na criação; na edição, a atual é mantida. */
+    var visibilidade by mutableStateOf("")
 
     // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
@@ -36,6 +38,12 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     val editando: Boolean
         get() = idEmEdicao != null
 
+    private var emEdicao by mutableStateOf<Ocorrencia?>(null)
+
+    /** Só a administração muda o status; os demais reenviam o que está gravado. */
+    val alteraStatus: Boolean
+        get() = emEdicao?.podeGerenciar == true
+
     fun dispensarMensagem() {
         mensagem = null
     }
@@ -44,16 +52,19 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     fun novo() {
         limparCampos()
         idEmEdicao = null
+        emEdicao = null
     }
 
     /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Ocorrencia) {
         limparCampos()
         idEmEdicao = item.id
+        emEdicao = item
         condominioId = item.condominioId.toString()
         categoria = item.categoria.orEmpty()
         descricao = item.descricao.orEmpty()
         status = item.status.orEmpty()
+        visibilidade = item.visibilidade.orEmpty()
     }
 
     fun limparCampos() {
@@ -61,12 +72,14 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
         categoria = ""
         descricao = ""
         status = ""
+        visibilidade = ""
     }
 
     /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null
+        if (!alteraStatus) status = emEdicao?.status ?: "Aberta"
         val erro = validar(edicao)
         if (erro != null) {
             mensagem = erro
@@ -80,6 +93,7 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
                 if (id == null) repositorio.criar(entidade) else repositorio.atualizar(id, entidade)
                 limparCampos()
                 idEmEdicao = null
+                emEdicao = null
                 carregando = false
                 aoConcluir()
             } catch (e: CancellationException) {
@@ -106,6 +120,7 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
         condominioId = condominioId.trim().toLong(),
         categoria = categoria.trim(),
         descricao = descricao.trim(),
-        status = status.trim()
+        status = status.trim(),
+        visibilidade = visibilidade.ifBlank { null }
     )
 }

@@ -38,7 +38,7 @@ fun Entidade.ficha(): Ficha = when (this) {
         motivo?.let { "Motivo" to it }, "Foto" to situacaoDaFoto(visitante.temFoto, visitante.foto)
     ), listOf(Vinculo(VISITANTES, visitante.id), Vinculo(APARTAMENTOS, apartamentoId)))
     is Encomenda -> Ficha(descricao, status, listOf("Código" to codigo, "Recebida em" to recebidaEm.dataHoraFormatada(), "Retirada em" to retiradaEm.dataHoraFormatada()), listOf(Vinculo(APARTAMENTOS, apartamentoId)))
-    is Ocorrencia -> Ficha(descricao, status, listOf("Categoria" to categoria, "Situação" to status, "Abertura" to criadaEm.dataHoraFormatada()), listOf(Vinculo(CONDOMINIOS, condominioId)))
+    is Ocorrencia -> Ficha(descricao, status, listOf("Categoria" to categoria, "Situação" to status, "Abertura" to criadaEm.dataHoraFormatada(), "Quem pode ver" to rotuloDaVisibilidade(visibilidade)), listOf(Vinculo(CONDOMINIOS, condominioId)))
     is Cobranca -> Ficha(descricao, competencia, listOf("Valor" to valor.moeda(), "Vencimento" to vencimento.dataFormatada(), "Competência" to competencia), listOf(Vinculo(APARTAMENTOS, apartamentoId)))
     is Pagamento -> Ficha(valor.moeda(), formaPagamento, listOf("Valor" to valor.moeda(), "Data" to dataPagamento.dataFormatada(), "Forma" to formaPagamento), listOf(Vinculo(COBRANCAS, cobrancaId), Vinculo(USUARIOS, confirmadoPorId)))
     is Despesa -> Ficha(descricao, categoria, listOf("Valor" to valor.moeda(), "Vencimento" to vencimento.dataFormatada(), "Pagamento" to dataPagamento.dataFormatada()), listOf(Vinculo(CONDOMINIOS, condominioId)))
