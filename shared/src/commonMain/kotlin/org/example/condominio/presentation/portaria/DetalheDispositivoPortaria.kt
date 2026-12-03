@@ -73,7 +73,6 @@ fun CabecalhoDispositivoPortaria(
     }
 }
 
-/** Informações técnicas do equipamento, como a API as fornece. */
 @Composable
 fun DetalhesDispositivoPortaria(dispositivo: DispositivoPortaria, modifier: Modifier = Modifier) {
     val linhas = listOf(

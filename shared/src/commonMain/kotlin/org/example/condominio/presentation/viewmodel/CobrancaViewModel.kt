@@ -12,23 +12,18 @@ import org.example.condominio.domain.model.Cobranca
 import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraDecimalOuNull
 
-/**
- * ViewModel do CRUD de cobrança: guarda os campos do formulário e grava as alterações na API.
- */
 class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : CrudViewModel<Cobranca>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var apartamentoId by mutableStateOf("")
     var competencia by mutableStateOf("")
     var valor by mutableStateOf("")
     var descricao by mutableStateOf("")
     var vencimento by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -43,13 +38,11 @@ class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : Cr
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Cobranca) {
         limparCampos()
         idEmEdicao = item.id
@@ -68,7 +61,6 @@ class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : Cr
         vencimento = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

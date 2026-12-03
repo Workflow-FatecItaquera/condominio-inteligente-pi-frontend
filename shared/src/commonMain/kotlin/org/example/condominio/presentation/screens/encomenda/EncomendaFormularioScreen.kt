@@ -30,7 +30,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.EncomendaViewModel
 
-/** Tela de formulário (cadastro e edição) de encomenda. */
 @Composable
 fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

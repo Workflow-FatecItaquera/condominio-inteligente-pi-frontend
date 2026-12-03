@@ -10,16 +10,12 @@ import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoOcorrencia
 import org.example.condominio.domain.model.Ocorrencia
 
-/**
- * ViewModel do CRUD de ocorrência: guarda os campos do formulário e grava as alterações na API.
- */
 class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) : CrudViewModel<Ocorrencia>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var condominioId by mutableStateOf("")
     var categoria by mutableStateOf("")
     var descricao by mutableStateOf("")
@@ -27,7 +23,6 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     /** Em branco: restrita na criação; na edição, a atual é mantida. */
     var visibilidade by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -48,14 +43,12 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
         emEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Ocorrencia) {
         limparCampos()
         idEmEdicao = item.id
@@ -75,7 +68,6 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
         visibilidade = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

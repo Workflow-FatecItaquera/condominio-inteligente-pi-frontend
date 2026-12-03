@@ -28,7 +28,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.ApartamentoViewModel
 
-/** Tela de formulário (cadastro e edição) de apartamento. */
 @Composable
 fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

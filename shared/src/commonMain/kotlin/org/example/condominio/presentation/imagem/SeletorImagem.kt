@@ -2,19 +2,12 @@ package org.example.condominio.presentation.imagem
 
 import androidx.compose.runtime.Composable
 
-/** Limite inicial de tamanho da fotografia: 1 MB (1.048.576 bytes). */
+/** Limite padrão da fotografia: 1 MB. */
 const val LIMITE_IMAGEM_PADRAO_BYTES: Int = 1024 * 1024
 
-/** Tipos MIME aceitos pelos seletores de imagem. */
 val TIPOS_IMAGEM_ACEITOS: List<String> = listOf("image/jpeg", "image/png")
 
-/**
- * Fotografia escolhida pelo usuario, ja lida e validada.
- *
- * @property nome nome do arquivo, como informado pelo sistema (ex.: "porteiro.jpg").
- * @property tipoMime "image/jpeg" ou "image/png".
- * @property bytes conteudo binario completo do arquivo.
- */
+/** Fotografia escolhida pelo usuário, já lida e validada. [tipoMime] é "image/jpeg" ou "image/png". */
 class ImagemSelecionada(
     val nome: String,
     val tipoMime: String,
@@ -25,7 +18,6 @@ class ImagemSelecionada(
     override fun toString(): String = "ImagemSelecionada(nome=$nome, tipoMime=$tipoMime, tamanhoBytes=$tamanhoBytes)"
 }
 
-/** Motivos pelos quais uma selecao pode falhar. */
 enum class MotivoFalhaSelecao {
     TIPO_NAO_SUPORTADO,
     ARQUIVO_MUITO_GRANDE,
@@ -34,37 +26,30 @@ enum class MotivoFalhaSelecao {
     SELETOR_INDISPONIVEL,
 }
 
-/** Resultado entregue ao chamador apos cada abertura do seletor. */
 sealed interface ResultadoSelecao {
-    /** O usuario escolheu uma imagem valida. */
     class Selecionada(val imagem: ImagemSelecionada) : ResultadoSelecao
 
-    /** O usuario fechou o seletor sem escolher nada. */
     data object Cancelada : ResultadoSelecao
 
-    /** Nada foi selecionado por causa de [motivo]; [mensagem] pode ser exibida ao usuario. */
+    /** [mensagem] pode ser exibida ao usuário. */
     class Falha(val motivo: MotivoFalhaSelecao, val mensagem: String) : ResultadoSelecao
 }
 
 /**
- * Contrato minimo de um seletor de imagens, igual em todas as plataformas.
- *
- * Cada plataforma implementa [rememberSeletorImagem]. [abrir] apenas dispara a selecao; o resultado chega de forma
- * assincrona no callback informado na criacao do seletor, uma vez por chamada a [abrir].
- * Em Web, [abrir] deve ser chamado diretamente de um clique do usuario.
+ * Seletor de imagens, igual em todas as plataformas. [abrir] só dispara a seleção; o resultado chega
+ * depois, uma vez por chamada. Na Web, chame [abrir] diretamente de um clique.
  */
 interface SeletorImagem {
     fun abrir()
 }
 
-/** Seletor de imagens da plataforma. [aoConcluir] recebe o resultado de cada abertura. */
 @Composable
 expect fun rememberSeletorImagem(
     limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES,
     aoConcluir: (ResultadoSelecao) -> Unit,
 ): SeletorImagem
 
-/** Tipo deduzido dos primeiros bytes; nulo se nao for JPEG nem PNG. */
+/** Tipo deduzido dos primeiros bytes; nulo se não for JPEG nem PNG. */
 fun tipoPeloConteudo(bytes: ByteArray): String? {
     fun comeca(vararg assinatura: Int) =
         bytes.size >= assinatura.size && assinatura.indices.all { bytes[it] == assinatura[it].toByte() }
@@ -78,7 +63,7 @@ fun tipoPeloConteudo(bytes: ByteArray): String? {
 fun falhaDaSelecao(motivo: MotivoFalhaSelecao, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES) =
     ResultadoSelecao.Falha(motivo, mensagemDaFalha(motivo, limiteBytes))
 
-/** Transforma o conteudo lido em resultado, decidindo o tipo pelo proprio arquivo. */
+/** O tipo é decidido pelo conteúdo do arquivo. */
 fun resultadoDaLeitura(nome: String, bytes: ByteArray, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES): ResultadoSelecao {
     val tipo = tipoPeloConteudo(bytes).orEmpty()
     val motivo = when {
@@ -90,10 +75,7 @@ fun resultadoDaLeitura(nome: String, bytes: ByteArray, limiteBytes: Int = LIMITE
     else ResultadoSelecao.Selecionada(ImagemSelecionada(nome, tipo, bytes))
 }
 
-/**
- * Validacao comum a todas as plataformas. Retorna `null` se a imagem e valida ou o
- * motivo da recusa. Implementacoes Android/Desktop devem reutiliza-la.
- */
+/** Validação comum às plataformas: devolve o motivo da recusa, ou nulo se a imagem é válida. */
 fun validarImagem(
     tipoMime: String,
     tamanhoBytes: Int,
@@ -105,7 +87,6 @@ fun validarImagem(
     else -> null
 }
 
-/** Mensagem em portugues para exibir ao usuario. */
 fun mensagemDaFalha(motivo: MotivoFalhaSelecao, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES): String = when (motivo) {
     MotivoFalhaSelecao.TIPO_NAO_SUPORTADO -> "Formato não suportado. Escolha uma imagem JPEG ou PNG."
     MotivoFalhaSelecao.ARQUIVO_MUITO_GRANDE -> "A imagem excede o limite de ${limiteBytes / 1024} KB."

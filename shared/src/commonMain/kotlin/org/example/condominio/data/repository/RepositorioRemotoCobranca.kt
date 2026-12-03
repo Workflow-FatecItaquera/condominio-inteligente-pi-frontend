@@ -9,18 +9,15 @@ import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.domain.model.Cobranca
 
-/** Acessa os endpoints REST de cobrança (GET, POST, PUT e DELETE). */
 class RepositorioRemotoCobranca(private val api: ApiClient) {
 
     private val caminho = ApiConfig.CAMINHO_COBRANCAS
 
-    /** GET: lista todos os registros. */
     suspend fun listar(): List<Cobranca> {
         val resposta = api.enviar(HttpMethod.Get, caminho)
         return api.decodificarLista(resposta.bodyAsText(), Cobranca.serializer())
     }
 
-    /** POST: cria um novo registro. */
     suspend fun criar(cobranca: Cobranca) {
         api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)
@@ -28,7 +25,6 @@ class RepositorioRemotoCobranca(private val api: ApiClient) {
         }
     }
 
-    /** PUT: atualiza o registro com o id informado. */
     suspend fun atualizar(id: Long, cobranca: Cobranca) {
         api.enviar(HttpMethod.Put, "$caminho/$id") {
             contentType(ContentType.Application.Json)
@@ -36,7 +32,6 @@ class RepositorioRemotoCobranca(private val api: ApiClient) {
         }
     }
 
-    /** DELETE: remove o registro com o id informado. */
     suspend fun excluir(id: Long) {
         api.enviar(HttpMethod.Delete, "$caminho/$id")
     }

@@ -29,7 +29,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.DespesaViewModel
 
-/** Tela de formulário (cadastro e edição) de despesa. */
 @Composable
 fun DespesaFormularioScreen(viewModel: DespesaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

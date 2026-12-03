@@ -16,7 +16,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.VisitanteViewModel
 
-/** Tela de formulário (cadastro e edição) de visitante. */
 @Composable
 fun VisitanteFormularioScreen(viewModel: VisitanteViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     TelaBase(

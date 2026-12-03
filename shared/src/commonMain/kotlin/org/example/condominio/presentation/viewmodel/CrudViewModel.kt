@@ -28,7 +28,7 @@ abstract class CrudViewModel<T : Entidade> : ViewModel() {
 
     protected abstract suspend fun remover(id: Long)
 
-    /** GET: recarrega a listagem. Uma resposta atrasada não substitui a mais nova. */
+    /** Uma resposta atrasada não substitui a mais nova. */
     suspend fun recarregar() {
         val atual = ++versao
         carregandoLista = true
@@ -50,7 +50,6 @@ abstract class CrudViewModel<T : Entidade> : ViewModel() {
         viewModelScope.launch { recarregar() }
     }
 
-    /** DELETE seguido da atualização da listagem. */
     suspend fun excluir(id: Long) {
         remover(id)
         recarregar()

@@ -13,16 +13,12 @@ import org.example.condominio.domain.model.Reserva
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
 
-/**
- * ViewModel do CRUD de reserva: guarda os campos do formulário e grava as alterações na API.
- */
 class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : CrudViewModel<Reserva>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var usuarioId by mutableStateOf("")
     var areaComumId by mutableStateOf("")
     var inicio by mutableStateOf("")
@@ -30,7 +26,6 @@ class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : Crud
     var motivo by mutableStateOf("")
     var recorrencia by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -45,13 +40,11 @@ class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : Crud
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Reserva) {
         limparCampos()
         idEmEdicao = item.id
@@ -72,7 +65,6 @@ class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : Crud
         recorrencia = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

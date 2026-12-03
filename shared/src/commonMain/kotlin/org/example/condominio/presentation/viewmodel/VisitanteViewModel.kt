@@ -12,7 +12,6 @@ import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.domain.model.Visitante
 import org.example.condominio.domain.model.VisitanteDados
 
-/** ViewModel do CRUD de visitante: estado da listagem (na base) e dos campos do formulário. */
 class VisitanteViewModel(
     private val repositorio: RepositorioRemotoVisitante, imagens: RepositorioRemotoImagem
 ) : CrudViewModel<Visitante>() {
@@ -21,7 +20,6 @@ class VisitanteViewModel(
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var nome by mutableStateOf("")
     var documento by mutableStateOf("")
     var telefone by mutableStateOf("")
@@ -30,7 +28,6 @@ class VisitanteViewModel(
     var foto by mutableStateOf("")
     val fotografia = EdicaoDeFoto(imagens)
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -45,14 +42,12 @@ class VisitanteViewModel(
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         fotografia.abrir(null)
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Visitante) {
         limparCampos()
         idEmEdicao = item.id
@@ -74,8 +69,8 @@ class VisitanteViewModel(
     }
 
     /**
-     * POST (novo) ou PUT (edição) e, em seguida, a fotografia pendente, que precisa do identificador.
-     * Se só a fotografia falhar, o formulário passa a editar o registro já gravado, para nova tentativa.
+     * A fotografia pendente é enviada depois, porque precisa do identificador. Se só ela falhar, o formulário
+     * passa a editar o registro já gravado, para nova tentativa.
      */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return

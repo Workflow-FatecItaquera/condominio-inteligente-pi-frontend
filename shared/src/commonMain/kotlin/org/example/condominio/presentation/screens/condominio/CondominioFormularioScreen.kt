@@ -27,7 +27,6 @@ import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.CondominioViewModel
 import org.example.condominio.portal.FotoDoCadastro
 
-/** Tela de formulário (cadastro e edição) de condomínio. */
 @Composable
 fun CondominioFormularioScreen(viewModel: CondominioViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

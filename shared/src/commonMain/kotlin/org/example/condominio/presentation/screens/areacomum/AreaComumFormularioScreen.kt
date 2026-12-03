@@ -29,7 +29,6 @@ import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.AreaComumViewModel
 import org.example.condominio.portal.FotoDoCadastro
 
-/** Tela de formulário (cadastro e edição) de área comum. */
 @Composable
 fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

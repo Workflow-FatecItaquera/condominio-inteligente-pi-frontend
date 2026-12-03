@@ -23,13 +23,11 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
 
     override suspend fun remover(id: Long) = error("O histórico de visitas não é excluído.")
 
-    // ----- Estado dos campos da autorização -----
     var visitanteId by mutableStateOf("")
     var apartamentoId by mutableStateOf("")
     var inicio by mutableStateOf("")
     var fim by mutableStateOf("")
 
-    // ----- Estado da portaria -----
     var codigo by mutableStateOf("")
     var dataEsperadas by mutableStateOf("")
     var esperadas by mutableStateOf<List<VisitaEsperada>>(emptyList())
@@ -39,7 +37,6 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
     var erroEsperadas by mutableStateOf<String?>(null)
         private set
 
-    // ----- Estado do formulário e das ações -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -77,7 +74,7 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
         viewModelScope.launch { carregarEsperadas() }
     }
 
-    /** POST: autoriza a visita. Sem datas, vale a partir de agora por 24 horas. */
+    /** Sem datas, a autorização vale por 24 horas a partir de agora. */
     fun gravar(aoConcluir: () -> Unit) {
         val visitante = visitanteId.toLongOrNull()
         val apartamento = apartamentoId.toLongOrNull()

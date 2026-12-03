@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-// Tons usados nos estados da portaria, alinhados ao `Situacao` existente em ResultadosPortal.
+// Tons dos estados da portaria, alinhados aos de `Situacao`.
 internal val FundoErro = Color(0xFFF5DDD1)
 internal val FundoAlerta = Color(0xFFF8E3B8)
 internal val FundoNeutro = Color(0xFFF5E6D0)
@@ -57,7 +57,6 @@ internal fun Divisor() {
     androidx.compose.material3.HorizontalDivider(color = CorBorda)
 }
 
-/** Opção de filtro ou de aba. */
 @Composable
 internal fun Filtro(texto: String, ativo: Boolean, aoClicar: () -> Unit) {
     Text(

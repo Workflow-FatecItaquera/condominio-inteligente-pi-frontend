@@ -48,7 +48,6 @@ private fun Selo(tipo: TipoAviso, tamanho: Int = 52) {
     }
 }
 
-/** Base dos avisos e confirmações do Lume. */
 @Composable
 fun DialogoLume(
     titulo: String,

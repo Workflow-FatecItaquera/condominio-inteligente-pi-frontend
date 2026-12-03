@@ -40,13 +40,11 @@ class EquipamentosViewModel(
         private set
     private var quantidadeDeEventos = PAGINA
 
-    // ----- Ativação -----
     var identificador by mutableStateOf("")
     var codigo by mutableStateOf("")
     var novoNome by mutableStateOf("")
     var novaLocalizacao by mutableStateOf("")
 
-    // ----- Configuração do selecionado -----
     var nome by mutableStateOf("")
     var localizacao by mutableStateOf("")
     var areaId by mutableStateOf("")

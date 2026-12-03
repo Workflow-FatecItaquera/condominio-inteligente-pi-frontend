@@ -125,13 +125,11 @@ class PortariaViewModel(
         viewModelScope.launch { atualizarSelecionado() }
     }
 
-    // ----- Comparação visual manual: apenas escolhe o que a tela mostra -----
+    // Comparação visual manual: apenas escolhe o que a tela mostra.
 
     fun conferir(visitaId: Long?) {
         estado = estado.copy(visitaEmConferencia = visitaId)
     }
-
-    // ----- Abertura -----
 
     fun escolherVisitaDaAbertura(id: Long?) {
         estado = estado.copy(visitaDaAbertura = id)
@@ -159,8 +157,6 @@ class PortariaViewModel(
         }
     }
 
-    // ----- Nome de exibição (síndico) -----
-
     /** Altera somente o nome: localização e área são reenviadas como estão; o deviceId não é editável. */
     fun renomear(dispositivoId: Long, novoNome: String) {
         val atual = estado.dispositivos.valorOuNull?.firstOrNull { it.id == dispositivoId } ?: return
@@ -178,8 +174,6 @@ class PortariaViewModel(
             }
         }
     }
-
-    // ----- Visitantes: mesmo repositório do módulo de visitas -----
 
     fun validarCodigo(codigo: String) = registrar { v -> "Entrada registrada: ${v.validarCodigo(codigo.trim()).nome}." }
 

@@ -29,7 +29,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.ReservaViewModel
 
-/** Tela de formulário (cadastro e edição) de reserva. */
 @Composable
 fun ReservaFormularioScreen(viewModel: ReservaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

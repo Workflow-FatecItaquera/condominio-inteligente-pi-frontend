@@ -73,7 +73,6 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     vm.mensagem?.let { MensagemDialogo("Equipamentos", it, vm::dispensarMensagem) }
 }
 
-/** Linha selecionável ou apenas informativa de um equipamento. */
 @Composable
 internal fun ResumoDoEquipamento(d: Dispositivo, selecionado: Boolean, detalhes: List<String>, aoClicar: (() -> Unit)?) {
     val forma = RoundedCornerShape(14.dp)

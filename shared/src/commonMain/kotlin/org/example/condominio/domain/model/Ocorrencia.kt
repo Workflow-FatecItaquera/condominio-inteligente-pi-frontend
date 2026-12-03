@@ -18,7 +18,6 @@ data class Ocorrencia(
     /** Vêm do servidor conforme a sessão; ignorados no envio. */
     val podeEditar: Boolean = false,
     val podeExcluir: Boolean = false,
-    /** Administração do condomínio: altera o status. */
     val podeGerenciar: Boolean = false
 ) : Entidade
 

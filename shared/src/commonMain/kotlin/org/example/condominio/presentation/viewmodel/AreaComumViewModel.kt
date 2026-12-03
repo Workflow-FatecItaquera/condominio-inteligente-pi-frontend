@@ -10,16 +10,12 @@ import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoAreaComum
 import org.example.condominio.domain.model.AreaComum
 
-/**
- * ViewModel do CRUD de área comum: guarda os campos do formulário e grava as alterações na API.
- */
 class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : CrudViewModel<AreaComum>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var condominioId by mutableStateOf("")
     var nome by mutableStateOf("")
     var tipo by mutableStateOf("")
@@ -33,7 +29,6 @@ class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : 
     var condominioDaFoto by mutableStateOf<Long?>(null)
         private set
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -48,13 +43,11 @@ class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : 
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: AreaComum) {
         limparCampos()
         idEmEdicao = item.id
@@ -75,7 +68,6 @@ class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : 
         foto = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

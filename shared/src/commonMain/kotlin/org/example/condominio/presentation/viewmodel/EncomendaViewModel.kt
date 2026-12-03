@@ -12,16 +12,12 @@ import org.example.condominio.domain.model.Encomenda
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
 
-/**
- * ViewModel do CRUD de encomenda: guarda os campos do formulário e grava as alterações na API.
- */
 class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : CrudViewModel<Encomenda>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var apartamentoId by mutableStateOf("")
     var codigo by mutableStateOf("")
     var descricao by mutableStateOf("")
@@ -29,7 +25,6 @@ class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : 
     var retiradaEm by mutableStateOf("")
     var status by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -44,13 +39,11 @@ class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : 
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Encomenda) {
         limparCampos()
         idEmEdicao = item.id
@@ -71,7 +64,6 @@ class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : 
         status = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

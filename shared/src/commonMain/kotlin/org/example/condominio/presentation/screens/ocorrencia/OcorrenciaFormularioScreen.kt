@@ -31,7 +31,6 @@ import org.example.condominio.presentation.viewmodel.OcorrenciaViewModel
 import org.example.condominio.domain.model.VISIBILIDADES
 import org.example.condominio.domain.model.rotuloDaVisibilidade
 
-/** Tela de formulário (cadastro e edição) de ocorrência. */
 @Composable
 fun OcorrenciaFormularioScreen(viewModel: OcorrenciaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

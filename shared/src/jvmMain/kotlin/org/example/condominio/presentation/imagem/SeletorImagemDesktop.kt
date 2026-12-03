@@ -15,7 +15,6 @@ import kotlinx.coroutines.withContext
 
 private val EXTENSOES = listOf("jpg", "jpeg", "png")
 
-/** Seletor de arquivos do sistema operacional. */
 @Composable
 actual fun rememberSeletorImagem(limiteBytes: Int, aoConcluir: (ResultadoSelecao) -> Unit): SeletorImagem {
     val escopo = rememberCoroutineScope()

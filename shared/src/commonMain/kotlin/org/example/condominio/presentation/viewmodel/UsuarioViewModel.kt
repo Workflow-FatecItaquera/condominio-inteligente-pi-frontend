@@ -12,16 +12,12 @@ import org.example.condominio.domain.model.Usuario
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
 
-/**
- * ViewModel do CRUD de usuário: guarda os campos do formulário e grava as alterações na API.
- */
 class UsuarioViewModel(private val repositorio: RepositorioRemotoUsuario) : CrudViewModel<Usuario>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var nome by mutableStateOf("")
     var cpf by mutableStateOf("")
     var email by mutableStateOf("")
@@ -32,7 +28,6 @@ class UsuarioViewModel(private val repositorio: RepositorioRemotoUsuario) : Crud
     private var papelOriginal = ""
     var dataCadastro by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -47,13 +42,11 @@ class UsuarioViewModel(private val repositorio: RepositorioRemotoUsuario) : Crud
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Usuario) {
         limparCampos()
         idEmEdicao = item.id
@@ -76,7 +69,6 @@ class UsuarioViewModel(private val repositorio: RepositorioRemotoUsuario) : Crud
         papeis = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

@@ -8,7 +8,6 @@ import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.domain.model.*
 
-/** Autorizações de visita e controle de entrada e saída do condomínio em uso. */
 class RepositorioRemotoVisita(private val api: ApiClient, private val condominio: () -> Long?) {
 
     private val caminho get() = ApiConfig.doCondominio(condominio(), "visitas")

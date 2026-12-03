@@ -12,7 +12,6 @@ import kotlinx.serialization.Serializable
 
 import org.example.condominio.domain.model.Usuario
 
-/** Acessa os endpoints REST de usuário (GET, POST, PUT e DELETE). */
 class RepositorioRemotoUsuario(private val api: ApiClient) {
 
     @Serializable
@@ -20,13 +19,12 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
 
     private val caminho = ApiConfig.CAMINHO_USUARIOS
 
-    /** GET: lista todos os registros. */
     suspend fun listar(): List<Usuario> {
         val resposta = api.enviar(HttpMethod.Get, caminho)
         return api.decodificarLista(resposta.bodyAsText(), Usuario.serializer())
     }
 
-    /** POST: cria uma conta. Restrito ao administrador; o autocadastro usa a tela de registro. */
+    /** Restrito ao administrador; o autocadastro usa a tela de registro. */
     suspend fun criar(usuario: Usuario) {
         api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)
@@ -40,7 +38,6 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         }
     }
 
-    /** PUT: atualiza o registro com o id informado. */
     suspend fun atualizar(id: Long, usuario: Usuario) {
         api.enviar(HttpMethod.Put, "$caminho/$id") {
             contentType(ContentType.Application.Json)
@@ -55,7 +52,6 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         }
     }
 
-    /** DELETE: remove o registro com o id informado. */
     suspend fun excluir(id: Long) {
         api.enviar(HttpMethod.Delete, "$caminho/$id")
     }

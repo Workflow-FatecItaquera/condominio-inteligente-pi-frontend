@@ -28,7 +28,7 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
     suspend fun comandos(id: Long, tamanho: Int): Paginado<ComandoDispositivo> =
         ler("$caminho/$id/comandos?pagina=0&tamanho=$tamanho", Paginado.serializer(ComandoDispositivo.serializer()))
 
-    /** Somente a portaria. Falha de comunicação (502) ou transporte bloqueado (503) chegam como erro. */
+    /** Somente a portaria. Falha de comunicação (502) ou envio desligado (503) chegam como erro. */
     suspend fun solicitarAbertura(id: Long, visitaId: Long?): ComandoDispositivo = ler(
         "$caminho/$id/comandos", ComandoDispositivo.serializer(), HttpMethod.Post,
         corpo(PedidoDeComando(visitaId), PedidoDeComando.serializer())
@@ -38,15 +38,12 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
         "$caminho/$id", Dispositivo.serializer(), HttpMethod.Put, corpo(configuracao, ConfiguracaoDoDispositivo.serializer())
     )
 
-    // ----- Gestão pelo síndico -----
-
     suspend fun ativar(ativacao: AtivacaoDeDispositivo): Dispositivo = ler(
         "$caminho/ativar", Dispositivo.serializer(), HttpMethod.Post, corpo(ativacao, AtivacaoDeDispositivo.serializer())
     )
 
     suspend fun desativar(id: Long): Dispositivo = ler("$caminho/$id/desativar", Dispositivo.serializer(), HttpMethod.Post)
 
-    /** Catálogo de produtos. Não há venda. */
     suspend fun produtos(): List<ProdutoIot> =
         api.decodificarLista(api.enviar(HttpMethod.Get, "/api/produtos-iot").bodyAsText(), ProdutoIot.serializer())
 

@@ -10,16 +10,12 @@ import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoCondominio
 import org.example.condominio.domain.model.Condominio
 
-/**
- * ViewModel do CRUD de condomínio: guarda os campos do formulário e grava as alterações na API.
- */
 class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) : CrudViewModel<Condominio>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var nome by mutableStateOf("")
     var rua by mutableStateOf("")
     var numero by mutableStateOf("")
@@ -34,7 +30,6 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
     var uf by mutableStateOf("")
     var descricao by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -49,13 +44,11 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Condominio) {
         limparCampos()
         idEmEdicao = item.id
@@ -85,7 +78,6 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         descricao = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

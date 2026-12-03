@@ -36,9 +36,7 @@ fun CentralPortariaConteudo(
     estado: EstadoCentralPortaria,
     acoes: AcoesCentralPortaria,
     modifier: Modifier = Modifier,
-    /** Nome do condomínio em uso, exibido ao lado do título. */
     condominio: String = "",
-    /** Controle extra do topo, como a troca de condomínio. */
     contexto: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {

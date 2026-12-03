@@ -27,7 +27,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.UsuarioViewModel
 
-/** Tela de formulário (cadastro e edição) de usuário. */
 @Composable
 fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

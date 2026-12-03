@@ -6,35 +6,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 
 /*
- * Implementacao Web do seletor de imagens.
- *
- * Fica em `webMain`, o source set compartilhado entre os targets `js` e `wasmJs`, por isso
- * so usa o que existe nos dois: `kotlin.js.JsAny` e `js("...")` em funcoes de nivel superior
- * (unico formato aceito pelo Kotlin/Wasm). Nenhuma API exclusiva de Kotlin/JS (`dynamic`,
- * `asDynamic`, `unsafeCast`) e nenhuma biblioteca extra.
- *
- * Toda a parte do navegador (criar o <input type="file">, ler o arquivo) fica em um unico
- * trecho de JavaScript. Para o Kotlin ele devolve um objeto simples, lido por funcoes
- * auxiliares que retornam apenas String ou Int. Os bytes atravessam a fronteira como uma
- * "binary string" (um caractere por byte), convertida de volta para ByteArray no Kotlin.
+ * Fica em `webMain`, compartilhado por `js` e `wasmJs`: usa apenas `JsAny` e `js("...")` em funções de nível
+ * superior, o formato aceito pelo Kotlin/Wasm. Os bytes chegam do navegador como texto binário.
  */
 
 private const val ATRIBUTO_ACCEPT = "image/jpeg,image/png"
 
-/**
- * Seletor de imagens do navegador.
- *
- * Cada chamada a [SeletorImagem.abrir] abre o seletor de arquivos do navegador e, ao final,
- * invoca [aoConcluir] exatamente uma vez com [ResultadoSelecao.Selecionada],
- * [ResultadoSelecao.Cancelada] ou [ResultadoSelecao.Falha]. O callback e executado na thread
- * principal do navegador, podendo atualizar estados do Compose diretamente.
- *
- * Chame `abrir()` somente a partir de um clique ou toque do usuario; navegadores bloqueiam
- * o seletor quando nao ha interacao do usuario.
- *
- * @param limiteBytes tamanho maximo aceito (padrao: [LIMITE_IMAGEM_PADRAO_BYTES], 1 MB).
- * @param aoConcluir recebe o resultado de cada selecao.
- */
+/** Chame `abrir()` somente a partir de um clique: o navegador bloqueia o seletor sem interação do usuário. */
 @Composable
 actual fun rememberSeletorImagem(
     limiteBytes: Int,
@@ -87,17 +65,12 @@ private fun converter(objeto: JsAny?, limiteBytes: Int): ResultadoSelecao {
     }
 }
 
-/** Le `objeto[campo]` como texto; vazio se ausente. */
 private fun campoTexto(objeto: JsAny, campo: String): String =
     js("(objeto[campo] === undefined || objeto[campo] === null) ? '' : String(objeto[campo])")
 
 /**
- * Cria um <input type="file"> novo a cada chamada (assim escolher de novo o mesmo arquivo
- * sempre dispara a selecao), abre o seletor e chama [retorno] uma unica vez com um objeto
- * `{ status, nome, tipo, tamanho, dados }`.
- *
- * status: "ok" | "cancelado" | "tipo" | "tamanho" | "erro" | "indisponivel".
- * O tipo e o tamanho sao conferidos antes da leitura, para nao carregar arquivos grandes.
+ * Cria um `<input type="file">` novo a cada chamada, para que escolher o mesmo arquivo dispare de novo.
+ * Tipo e tamanho são conferidos antes da leitura.
  */
 private fun abrirSeletorJs(
     aceitar: String,

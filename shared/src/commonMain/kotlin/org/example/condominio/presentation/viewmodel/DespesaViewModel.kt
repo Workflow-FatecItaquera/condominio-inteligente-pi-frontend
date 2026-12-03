@@ -12,16 +12,12 @@ import org.example.condominio.domain.model.Despesa
 import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraDecimalOuNull
 
-/**
- * ViewModel do CRUD de despesa: guarda os campos do formulário e grava as alterações na API.
- */
 class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : CrudViewModel<Despesa>() {
 
     override suspend fun buscar() = repositorio.listar()
 
     override suspend fun remover(id: Long) = repositorio.excluir(id)
 
-    // ----- Estado dos campos do formulário -----
     var condominioId by mutableStateOf("")
     var descricao by mutableStateOf("")
     var categoria by mutableStateOf("")
@@ -29,7 +25,6 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
     var vencimento by mutableStateOf("")
     var dataPagamento by mutableStateOf("")
 
-    // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
         private set
     var mensagem by mutableStateOf<String?>(null)
@@ -44,13 +39,11 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
         mensagem = null
     }
 
-    /** Prepara o formulário para um novo cadastro. */
     fun novo() {
         limparCampos()
         idEmEdicao = null
     }
 
-    /** Preenche o formulário com os dados do item escolhido na listagem. */
     fun editar(item: Despesa) {
         limparCampos()
         idEmEdicao = item.id
@@ -71,7 +64,6 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
         dataPagamento = ""
     }
 
-    /** POST (novo) ou PUT (edição). */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val edicao = idEmEdicao != null

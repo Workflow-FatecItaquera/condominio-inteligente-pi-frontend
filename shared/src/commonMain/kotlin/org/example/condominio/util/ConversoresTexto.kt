@@ -11,8 +11,6 @@ import kotlin.math.roundToLong
 
 private const val TRACO = "—"
 
-// ---------- Texto digitado -> valores ----------
-
 fun String.paraDataOuNull(): LocalDate? =
     runCatching { LocalDate.parse(trim()) }.getOrNull()
 
@@ -49,8 +47,6 @@ fun String?.instanteFormatado(): String {
     val instante = this?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return this.textoOuTraco()
     return instante.toLocalDateTime(TimeZone.currentSystemDefault()).dataHoraFormatada()
 }
-
-// ---------- Valores -> texto exibido nos cards ----------
 
 fun String?.textoOuTraco(): String = if (this.isNullOrBlank()) TRACO else this
 

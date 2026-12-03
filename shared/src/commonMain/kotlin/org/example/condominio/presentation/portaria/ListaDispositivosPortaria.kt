@@ -29,7 +29,6 @@ import org.example.condominio.presentation.components.*
 internal const val SEM_EQUIPAMENTOS =
     "Este condomínio não tem equipamentos vinculados. O controle de visitantes continua disponível."
 
-/** Equipamentos do condomínio em uso, com busca local e seleção. */
 @Composable
 fun ListaDispositivosPortaria(
     dispositivos: Carga<List<DispositivoPortaria>>,

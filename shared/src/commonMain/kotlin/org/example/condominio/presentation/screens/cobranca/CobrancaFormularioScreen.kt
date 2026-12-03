@@ -29,7 +29,6 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.CobrancaViewModel
 
-/** Tela de formulário (cadastro e edição) de cobrança. */
 @Composable
 fun CobrancaFormularioScreen(viewModel: CobrancaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
     val edicao = viewModel.editando

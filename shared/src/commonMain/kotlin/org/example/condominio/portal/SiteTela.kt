@@ -16,11 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-/**
- * Landing page comercial do Lume (web pública).
- *
- * Todo o conteúdo é estático: não depende da API. A navegação é decidida por quem chama.
- */
+/** Página comercial do Lume (web pública), com conteúdo estático. */
 @Composable
 fun SiteTela(
     entrar: () -> Unit,

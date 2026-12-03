@@ -13,7 +13,6 @@ import org.example.condominio.data.remote.RegistroRequest
 
 class RepositorioRemotoAutenticacao(private val api: ApiClient) {
 
-    /** Faz login e devolve o token JWT. */
     suspend fun login(email: String, senha: String): String {
         val resposta = api.enviar(HttpMethod.Post, ApiConfig.CAMINHO_LOGIN) {
             contentType(ContentType.Application.Json)

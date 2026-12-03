@@ -2,7 +2,7 @@ package org.example.condominio.domain.model
 
 import kotlinx.serialization.Serializable
 
-/* Respostas dos endpoints de IoT (documentacao/CONTRATO_IOT.md, §4). Instantes em ISO-8601 UTC. */
+/* Respostas dos endpoints de IoT. Instantes em ISO-8601 UTC. */
 
 @Serializable
 data class ProdutoIot(
@@ -96,7 +96,6 @@ data class AtivacaoDeDispositivo(
     val localizacao: String? = null
 )
 
-/** Registro de um equipamento pela plataforma. */
 @Serializable
 data class RegistroDeDispositivo(
     val identificadorExterno: String,

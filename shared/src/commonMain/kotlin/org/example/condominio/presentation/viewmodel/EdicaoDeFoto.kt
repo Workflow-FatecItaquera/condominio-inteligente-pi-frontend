@@ -33,7 +33,6 @@ class EdicaoDeFoto(private val imagens: RepositorioRemotoImagem) {
         limpar()
     }
 
-    /** Descarta o que ainda não foi enviado. */
     fun limpar() {
         selecionada = null
         remover = false

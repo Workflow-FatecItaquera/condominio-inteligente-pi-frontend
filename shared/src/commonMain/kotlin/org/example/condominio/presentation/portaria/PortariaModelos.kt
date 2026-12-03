@@ -3,10 +3,7 @@ package org.example.condominio.presentation.portaria
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDateTime
 
-/*
- * Modelos de ESTADO da central de portaria (base: entrega auxiliar 04, adaptada ao CONTRATO_IOT v3).
- * Não conhecem HTTP, repositório, sessão ou navegação: a conversão está em PortariaConversao.kt.
- */
+/* Modelos de estado da central de portaria. A conversão a partir da API fica em PortariaConversao.kt. */
 
 /** Estado de carregamento de uma seção independente da tela. */
 sealed interface Carga<out T> {
@@ -17,8 +14,6 @@ sealed interface Carga<out T> {
 
 /** Valor carregado, ou nulo enquanto carrega/falha. */
 val <T> Carga<T>.valorOuNull: T? get() = if (this is Carga.Dados<T>) valor else null
-
-// ---------- Equipamentos ----------
 
 /** Situação de ativação. Não existe "online": o equipamento não envia sinal periódico. */
 enum class SituacaoDispositivo(val rotulo: String) {
@@ -69,8 +64,6 @@ data class DisponibilidadeAbertura(
     val transporte: String
 )
 
-// ---------- Visitantes ----------
-
 @Immutable
 data class VisitanteEsperado(
     val id: Long,
@@ -87,8 +80,6 @@ data class VisitanteEsperado(
     val entrada: LocalDateTime?,
     val saida: LocalDateTime?
 )
-
-// ---------- Comando de abertura ----------
 
 /**
  * Estado do pedido de abertura. Não há estado de "portão aberto": o equipamento não confirma a execução.
@@ -114,8 +105,6 @@ sealed interface ComandoAbertura {
 fun ComandoAbertura.paraDispositivo(id: Long): ComandoAbertura =
     if (dispositivoId == id) this else ComandoAbertura.Ocioso
 
-// ---------- Histórico ----------
-
 enum class GrupoEvento(val rotulo: String) { MOVIMENTACAO("Movimentações"), ABERTURAS("Pedidos de abertura") }
 
 enum class TipoEventoPortaria(val grupo: GrupoEvento) {
@@ -138,8 +127,6 @@ data class EventoPortaria(
 /** Parte carregada de uma lista que pode ter mais itens no servidor. */
 @Immutable
 data class Historico(val itens: List<EventoPortaria>, val total: Long)
-
-// ---------- Estado agregado e ações ----------
 
 @Immutable
 data class EstadoCentralPortaria(
