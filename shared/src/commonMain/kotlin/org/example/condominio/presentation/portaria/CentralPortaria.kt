@@ -122,7 +122,10 @@ private fun Equipamentos(estado: EstadoCentralPortaria, acoes: AcoesCentralPorta
         aoGerenciar = acoes.gerenciarEquipamentos)
 }
 
-/** Equipamento selecionado: identificação, comparação com a câmera demonstrativa, abertura e última movimentação. */
+/**
+ * Equipamento selecionado: identificação, abertura, comparação com a câmera demonstrativa e última
+ * movimentação. A abertura vem primeiro para o botão não ficar escondido no fim da rolagem.
+ */
 @Composable
 private fun Operacao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria) {
     val d = estado.selecionado
@@ -141,8 +144,8 @@ private fun Operacao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria)
         d, estado.salvandoNome, estado.erroNome,
         acoes.renomear?.let { renomear -> { nome: String -> renomear(d.id, nome) } }
     )
-    ComparacaoVisualPortaria(estado, acoes)
     PainelAberturaPortao(d, estado, acoes)
+    ComparacaoVisualPortaria(estado, acoes)
     PainelMovimentacaoPortaria(d.ultimaMovimentacao)
 }
 

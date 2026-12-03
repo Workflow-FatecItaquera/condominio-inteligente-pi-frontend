@@ -36,16 +36,19 @@ fun ComparacaoVisualPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentralP
                     ImagemDemonstrativa(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
                 }
             }
+            val lado = maxWidth >= 420.dp
             val cadastrada: @Composable (Modifier) -> Unit = { m ->
                 Column(m, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Legenda("Fotografia cadastrada")
                     val quadro = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
-                    if (visitante == null) Box(quadro, contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    if (visitante != null) FotoDoVisitante(visitante.foto, visitante.nome, quadro)
+                    // Empilhado, um quadro vazio só empurraria a câmera para fora da tela.
+                    else Box(if (lado) quadro else Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                         EstadoVazio("Escolha um visitante.")
-                    } else FotoDoVisitante(visitante.foto, visitante.nome, quadro)
+                    }
                 }
             }
-            if (maxWidth >= 420.dp) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (lado) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 camera(Modifier.weight(1f)); cadastrada(Modifier.weight(1f))
             } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 cadastrada(Modifier.fillMaxWidth()); camera(Modifier.fillMaxWidth())

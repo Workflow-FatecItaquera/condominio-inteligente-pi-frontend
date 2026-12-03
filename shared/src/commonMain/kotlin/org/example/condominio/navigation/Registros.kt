@@ -54,14 +54,14 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
             OCORRENCIAS -> "Relatar ocorrência"
             VISITAS -> "Autorizar visita"
             else -> "Adicionar ${s.singular}"
-        }, { abrir(if (s == RESERVAS) Destino(PaginaLume.AGENDA, RESERVAS.id) else formulario(s)) })
+        }, { abrir(if (s == RESERVAS) Destino(PaginaLume.AGENDA, RESERVAS.id) else formulario(s)) }, modificador = Modifier.widthIn(max = 360.dp))
         if (s == VISITAS) PainelDaPortaria { abrir(detalhe(VISITAS, it)) }
         CampoTexto("Buscar", busca, { busca = it }, if (s == VISITANTES) "Nome ou documento do visitante" else "Buscar em ${s.titulo.lowercase()}")
         if (opcoes.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             (listOf("") + opcoes).forEach { op -> FilterChip(selected = filtro == op, onClick = { filtro = op }, label = { Text(op.ifBlank { "Todos" }) }, modifier = Modifier.mao(),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CorTerracota, selectedLabelColor = CorFundo, containerColor = CorAreiaClara, labelColor = CorTexto)) }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("${itens.size} registro(s)", color = CorTextoSecundario)
             TextButton(onClick = { escopo.launch { cat.carregar(s) } }, enabled = !dados.carregando, modifier = Modifier.mao(!dados.carregando)) { Text("Atualizar") }
         }

@@ -134,6 +134,17 @@ fun Indicador(valor: String, rotulo: String, icone: String, acao: () -> Unit) {
     }
 }
 
+/** Ação que começa uma tarefa, em preenchimento vermelho para se distinguir dos números do painel. */
+@Composable
+fun AcaoRapida(titulo: String, icone: String, acao: () -> Unit) {
+    Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorTerracota, CorTerracota, acao).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SeloDoIcone(icone, CorFundo, CorTerracota)
+        Text(titulo, Modifier.weight(1f), color = CorFundo, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+        Icone("arrow", CorFundo, Modifier.size(16.dp))
+    }
+}
+
 @Composable
 fun Destaque(categoria: String, titulo: String, link: String, acao: () -> Unit) {
     val forma = RoundedCornerShape(22.dp)

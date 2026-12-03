@@ -30,9 +30,14 @@ fun Paginador(pagina:Int,mais:Boolean,ir:(Int)->Unit) {
 fun SeletorRemoto(titulo:String,base:String,valor:String,alterar:(String)->Unit,limpar:Boolean=false,inicial:Pair<String,String> = "" to ""){
     var aberto by remember { mutableStateOf(false) };var escolhido by remember(base){mutableStateOf(inicial)}
     val etiqueta=escolhido.second.takeIf { escolhido.first==valor }.orEmpty()
-    Column {
-        Text(titulo,color=CorTextoSecundario)
-        OutlinedButton(onClick={aberto=true}, modifier = Modifier.mao()){Text(etiqueta.ifBlank { if(valor.isBlank()) if(limpar)"Todos" else "Selecionar" else "Registro #$valor" })}
+    // Mesma aparência dos demais campos de seleção; aqui as opções abrem numa busca paginada.
+    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        RotuloDoCampo(titulo)
+        Row(Modifier.fillMaxWidth().superficieClicavel(FormaCampo,CorCampo,CorBordaCampo){aberto=true}.heightIn(min=48.dp).padding(horizontal=14.dp,vertical=10.dp),
+            verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Text(etiqueta.ifBlank { if(valor.isBlank()) if(limpar)"Todos" else "Selecionar" else "Registro #$valor" },Modifier.weight(1f),color=CorTexto)
+            Icone("arrow",CorTerracota,Modifier.size(16.dp))
+        }
     }
     if(aberto){
         var busca by remember { mutableStateOf("") };var pagina by remember { mutableIntStateOf(0) }
