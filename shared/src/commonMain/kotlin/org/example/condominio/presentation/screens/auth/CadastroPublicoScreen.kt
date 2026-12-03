@@ -16,8 +16,10 @@ import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.AuthViewModel
 
 @Composable
-fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoVoltar: () -> Unit) {
-    AcessoLume("Cadastre-se", "Crie sua conta de morador.", true) {
+fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoVoltar: () -> Unit, paraCondominio: Boolean = false) {
+    val orientacao = if (paraCondominio) "Primeiro, crie sua conta. Em seguida abrimos o cadastro do condomínio."
+    else "Crie sua conta gratuita. Depois, cadastre ou encontre o seu condomínio."
+    AcessoLume("Cadastre-se", orientacao, true) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(13.dp)

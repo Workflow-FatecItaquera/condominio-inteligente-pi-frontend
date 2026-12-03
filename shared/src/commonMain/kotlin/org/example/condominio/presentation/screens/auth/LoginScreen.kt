@@ -39,7 +39,7 @@ fun LoginScreen(viewModel: AuthViewModel, aoEntrar: () -> Unit, aoCriarConta: ()
             )
             BotaoSecundario("Esqueci minha senha", aoClicar = recuperar)
             Spacer(Modifier.height(3.dp))
-            BotaoSecundario("Criar conta de morador", aoClicar = aoCriarConta)
+            BotaoSecundario("Criar conta", aoClicar = aoCriarConta)
         }
     }
 

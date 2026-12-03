@@ -22,13 +22,15 @@ import org.example.condominio.presentation.viewmodel.AuthViewModel
 @Composable
 fun NavegacaoCondominio(container:AppContainer) {
     val sessao=container.sessao
+    // Fica acima da chave da sessão: quem pediu "Cadastrar meu condomínio" chega ao formulário depois de entrar.
+    val querCadastrarCondominio=remember { mutableStateOf(false) }
     key(sessao.token,sessao.condominio,sessao.papel) {
-        SessaoCondominio(container)
+        SessaoCondominio(container,querCadastrarCondominio)
     }
 }
 
 @Composable
-private fun SessaoCondominio(container: AppContainer) {
+private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: MutableState<Boolean>) {
     val sessao=container.sessao
     val portal=remember { Portal(container) }
     val autenticado=sessao.autenticado
@@ -55,6 +57,16 @@ private fun SessaoCondominio(container: AppContainer) {
         }
     }
     val catalogo = if (autenticado) lembrarCatalogo(container, portal) else null
+    LaunchedEffect(autenticado,querCadastrarCondominio.value) {
+        if(autenticado && querCadastrarCondominio.value){
+            querCadastrarCondominio.value=false
+            ir(Destino(FORMULARIO,CONDOMINIOS.id))
+        }
+    }
+    fun entrarPeloSite(){querCadastrarCondominio.value=false;ir(Destino(LOGIN))}
+    fun criarConta(paraCondominio:Boolean){querCadastrarCondominio.value=paraCondominio;ir(Destino(CADASTRO))}
+    @Composable
+    fun PaginaComercial()=SiteTela({entrarPeloSite()},{criarConta(false)},aoCadastrarCondominio={criarConta(true)})
     CompositionLocalProvider(LocalPortal provides portal) {
         val telas:@Composable ()->Unit = {
             NavDisplay(backStack=pilha,onBack=::voltar,entryProvider=entryProvider { entry<Destino> { d ->
@@ -62,12 +74,13 @@ private fun SessaoCondominio(container: AppContainer) {
                     val vm=viewModel { AuthViewModel(container.autenticacao,sessao) }
                     when(d.pagina){
                         LOGIN -> LoginScreen(vm,{}, {ir(Destino(CADASTRO))},{ir(Destino(RECUPERAR))})
-                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))})
+                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))},querCadastrarCondominio.value)
                         RECUPERAR -> RecuperarTela {ir(Destino(LOGIN))}
                         INTRO -> Introducao({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
-                        SITE_PUBLICO -> SiteTela({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
-                        // O site público ainda não tem backend: todas as plataformas começam nas boas-vindas.
-                        else -> BoasVindas({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))},{ir(Destino(INTRO))})
+                        SITE_PUBLICO -> PaginaComercial()
+                        // A Web começa na página comercial; os aplicativos, na entrada.
+                        else -> if(LocalPlataforma.current==Plataforma.WEB) PaginaComercial()
+                            else BoasVindas({ir(Destino(LOGIN))},{criarConta(false)},{ir(Destino(INTRO))})
                     }
                 }else if(d.pagina==CREDENCIAL) TelaDeCadastro(catalogo!!,lista(VISITAS),::ir,::voltar)
                 else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)

@@ -36,7 +36,7 @@ fun Icone(nome: String, cor: Color = CorTerracota, modifier: Modifier = Modifier
 fun Marca(clara: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         MascoteLume(Expressao.NORMAL, Modifier.size(28.dp, 34.dp), claro=clara, animado=false)
-        Text("Lume", fontSize = 26.sp, letterSpacing = (-1.5).sp, fontWeight = FontWeight.ExtraBold, color = if (clara) CorFundo else CorTexto)
+        Text("Lumen", fontSize = 26.sp, letterSpacing = (-1.5).sp, fontWeight = FontWeight.ExtraBold, color = if (clara) CorFundo else CorTexto)
     }
 }
 
