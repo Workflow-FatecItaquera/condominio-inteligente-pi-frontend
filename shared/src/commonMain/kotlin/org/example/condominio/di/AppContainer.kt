@@ -1,6 +1,7 @@
 package org.example.condominio.di
 
 import androidx.lifecycle.ViewModel
+import kotlinx.serialization.json.JsonObject
 import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.repository.RepositorioRemotoApartamento
 import org.example.condominio.data.repository.RepositorioRemotoAreaComum
@@ -40,6 +41,9 @@ class AppContainer : ViewModel() {
     val ocorrencias = RepositorioRemotoOcorrencia(api)
     val encomendas = RepositorioRemotoEncomenda(api)
     val imagens = RepositorioRemotoImagem(api, sessao)
+
+    /** Identidade (token e dados) entregue de uma carga do portal à seguinte; vale uma única vez. */
+    var identidadeEmTransito: Pair<String, JsonObject>? = null
 
     override fun onCleared() {
         api.fechar()

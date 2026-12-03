@@ -55,11 +55,18 @@ class Portal(val app:AppContainer) {
     fun usarCondominio(id:Long) { condominios.firstOrNull { it.id()==id }?.let { app.sessao.usarCondominio(id,papeisEm(it)) } }
     private var carregado=false
     suspend fun carregar() {
-        val identidade=get("/api/usuarios/me").jsonObject
         val sessao=app.sessao
+        val token=sessao.token
+        val herdada=app.identidadeEmTransito?.takeIf { it.first==token }?.second
+        app.identidadeEmTransito=null
+        val identidade=herdada ?: get("/api/usuarios/me").jsonObject
         val disponiveis=identidade.lista("condominios")
         val ativo=disponiveis.firstOrNull { it.id()==sessao.condominio } ?: disponiveis.firstOrNull()
+        val antes=sessao.condominio to sessao.papel
         sessao.usarCondominio(ativo?.id(),papeisEm(ativo,identidade))
+        // Mudar condomínio ou papel faz a navegação recriar o portal: a carga seguinte aproveita, uma
+        // única vez, a identidade recém-lida em vez de pedi-la de novo ao servidor.
+        if(token!=null && antes!=(sessao.condominio to sessao.papel)) app.identidadeEmTransito=token to identidade
         val perfil=sessao.papel
         val admin=perfil==Papel.ADMIN
         val parametros=listOfNotNull(ativo?.id()?.takeUnless { admin }?.let { "condominioId=$it" },perfil?.let { "perfil=${it.name}" })

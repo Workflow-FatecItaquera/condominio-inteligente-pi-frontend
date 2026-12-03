@@ -37,7 +37,7 @@ fun Entidade.ficha(): Ficha = when (this) {
     is Visitante -> Ficha(nome, situacao, listOf("Documento" to documento, "Telefone" to telefone.textoOuTraco(), "E-mail" to email.textoOuTraco(), "Cadastro" to dataRegistro.dataHoraFormatada(), "Foto" to situacaoDaFoto(temFoto, foto)))
     is Visita -> Ficha(nome, statusDaVisita(status), listOfNotNull(
         "Unidade" to unidade, "Início" to inicioPrevisto.instanteFormatado(), "Válida até" to fimPrevisto.instanteFormatado(),
-        "Autorizada por" to autorizadoPor, "Documento" to visitante.documento, codigo?.let { "Código de entrada" to it },
+        "Autorizada por" to autorizadoPor, "Documento" to visitante.documento, codigo?.takeIf { status == "AUTORIZADA" }?.let { "Código de entrada" to it },
         entradaEm?.let { "Entrada" to it.instanteFormatado() }, saidaEm?.let { "Saída" to it.instanteFormatado() },
         motivo?.let { "Motivo" to it }, "Foto" to situacaoDaFoto(visitante.temFoto, visitante.foto)
     ), listOf(Vinculo(VISITANTES, visitante.id), Vinculo(APARTAMENTOS, apartamentoId)))

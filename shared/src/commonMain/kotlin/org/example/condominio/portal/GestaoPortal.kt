@@ -19,14 +19,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
     Pagina{
         when(d.pagina){
             FINANCAS->{
-                Cabecalho("Resumo financeiro",categoria=p.papel?.titulo)
-                if(p.papel==Papel.ADMIN)FiltroCondominio()
-                Remoto("/api/indicadores"+p.filtro()){v->
-                    Grade(v.jsonObject.entries.filter{it.key in listOf("Saldo a receber","Total cobrado","Total recebido","Despesas pagas")}) { (k,num)->
-                        val destino=when(k){"Despesas pagas"->"despesas";"Total recebido"->"pagamentos";else->"cobrancas"}
-                        Atalho(apresentar(k,num.jsonPrimitive.content),"wallet",{ir(Destino(LISTA,destino))},k)
-                    }
-                }
+                Cabecalho("Finanças","Escolha os lançamentos que deseja consultar.",p.papel?.titulo)
                 listOf("cobrancas","pagamentos","despesas").mapNotNull(p::modulo).forEach { m->Linha(m.texto("titulo"),"Consultar lançamentos",m.texto("icone")){ir(Destino(LISTA,m.texto("id")))} }
             }
             APROVACOES->{

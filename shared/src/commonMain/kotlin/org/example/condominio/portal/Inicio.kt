@@ -129,7 +129,7 @@ fun ServicosPortal(ir:(Destino)->Unit){
         if(p.papel!=ADMIN)Linha("Participar de um condomínio","Solicitar e acompanhar pedidos","home"){ir(Destino(PRIMEIRO_ACESSO))}
         if(p.papel in listOf(SINDICO,ADMIN))Linha("Aprovações","Pedidos de acesso e verificações","check"){ir(Destino(APROVACOES))}
         if(p.papel in listOf(PORTARIA,ADMIN) && p.modulo("visitas")!=null)Linha("Validar credencial","Registrar entrada pelo código da visita","pass"){ir(Destino(CREDENCIAL))}
-        if(p.modulo("cobrancas")!=null)Linha("Resumo financeiro","Cobranças, recebimentos e saldo","chart"){ir(Destino(FINANCAS))}
+        if(p.modulo("cobrancas")!=null)Linha("Finanças","Cobranças, pagamentos e despesas","chart"){ir(Destino(FINANCAS))}
         if(p.papel in listOf(SINDICO,ADMIN))Linha("Entidades e regras","Consultar regras dos serviços","grid"){ir(Destino(REGRAS))}
     }
 }

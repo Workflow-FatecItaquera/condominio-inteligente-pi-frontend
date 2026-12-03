@@ -155,6 +155,9 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
         if (vm.areas.isNotEmpty()) CampoSelecao("Área comum (opcional)", vm.areaId,
             listOf("" to "Nenhuma") + vm.areas.mapNotNull { a -> a.id?.let { it.toString() to a.nome } },
             { vm.areaId = it }, "Nenhuma")
+        // Depois de uma falha o que foi digitado continua nos campos; o aviso evita parecer que valeu.
+        if (vm.nome.trim() != d.nome || vm.localizacao.trim() != d.localizacao.orEmpty() || vm.areaId != d.areaComumId?.toString().orEmpty())
+            Text("Alterações ainda não gravadas.", color = CorVermelho, fontSize = 13.sp)
         BotaoPrimario(if (vm.ocupado) "Aguarde…" else "Salvar configuração", vm::salvar, !vm.ocupado)
         when (d.statusAtivacao) {
             "ATIVADO" -> BotaoSecundario("Desativar equipamento", { desativando = true })

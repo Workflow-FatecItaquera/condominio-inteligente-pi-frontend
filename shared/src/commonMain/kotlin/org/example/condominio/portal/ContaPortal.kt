@@ -27,7 +27,7 @@ fun PerfilPortal(ir:(Destino)->Unit){
         Painel(Modifier.fillMaxWidth()){
             CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
             if(me.texto("foto").isNotBlank())CampoTexto("Referência antiga de foto (texto)",foto,{foto=it;salvo=false})
-            Row { Checkbox(avisos,{avisos=it;salvo=false}, modifier = Modifier.mao());Text("Exibir avisos na tela inicial") }
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(avisos,{avisos=it;salvo=false}, modifier = Modifier.mao());Text("Exibir avisos na tela inicial") }
             Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel,"foto" to foto,"avisosAtivos" to avisos.toString()));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
         }

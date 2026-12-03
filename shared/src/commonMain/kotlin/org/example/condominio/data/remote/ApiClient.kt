@@ -58,7 +58,8 @@ class ApiClient(private val sessao: SessaoAuth) {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Na Web, o motor do Ktor lança Error (e não Exception) quando o servidor não responde.
             throw ApiException("Não foi possível conectar ao servidor. Verifique a conexão e o endereço da API.")
         }
 
@@ -67,7 +68,7 @@ class ApiClient(private val sessao: SessaoAuth) {
         if (resposta.status == HttpStatusCode.Unauthorized && tokenEnviado != null && tokenEnviado == sessao.token) {
             sessao.encerrar()
         }
-        throw ApiException(extrairMensagem(resposta), resposta.status.value)
+        throw ApiException(extrairMensagem(resposta, noLogin = caminho == ApiConfig.CAMINHO_LOGIN), resposta.status.value)
     }
 
     /** Aceita uma lista JSON pura ou um objeto paginado com a lista em "content", "data", etc. */
@@ -100,7 +101,7 @@ class ApiClient(private val sessao: SessaoAuth) {
         return if (limpo.count { it == '.' } == 2 && !limpo.contains(' ')) limpo else null
     }
 
-    private suspend fun extrairMensagem(resposta: HttpResponse): String {
+    private suspend fun extrairMensagem(resposta: HttpResponse, noLogin: Boolean): String {
         val texto = runCatching { resposta.bodyAsText() }.getOrDefault("")
         val doServidor = runCatching {
             val elemento = conversor.parseToJsonElement(texto)
@@ -122,7 +123,7 @@ class ApiClient(private val sessao: SessaoAuth) {
 
         return when (resposta.status.value) {
             400 -> "Dados inválidos. Revise os campos informados."
-            401 -> "Credenciais inválidas ou sessão expirada."
+            401 -> if (noLogin) "E-mail ou senha incorretos." else "Sua sessão expirou. Entre novamente."
             403 -> "Você não tem permissão para realizar esta operação."
             404 -> "Registro não encontrado."
             409 -> "Conflito: o registro já existe ou está em uso."
