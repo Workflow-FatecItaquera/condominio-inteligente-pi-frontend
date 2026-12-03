@@ -80,6 +80,10 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        jvmTest.dependencies {
+            // Dispatcher principal para testar ViewModels; o aplicativo desktop já usa a mesma biblioteca.
+            implementation(libs.kotlinx.coroutinesSwing)
+        }
     }
 }
 

@@ -19,11 +19,11 @@ import kotlinx.serialization.json.*
 import org.example.condominio.presentation.components.*
 
 @Composable
-private fun Situacao(texto:String) {
+internal fun Situacao(texto:String) {
     if(texto.isBlank()) return
     val (fundo,tinta)=when(texto) {
-        "Aprovada","Aprovado","Autorizado","Paga","Conferido","Resolvida","Ativa","Publicado" -> Color(0xFFE3EAD8) to Color(0xFF415B39)
-        "Vencida","Recusada","Recusado","Cancelada","Indisponível" -> Color(0xFFF5DDD1) to CorVermelho
+        "Aprovada","Aprovado","Autorizado","Autorizada","Ativado","Paga","Conferido","Resolvida","Ativa","Publicado" -> Color(0xFFE3EAD8) to Color(0xFF415B39)
+        "Vencida","Recusada","Recusado","Cancelada","Desativado","Indisponível" -> Color(0xFFF5DDD1) to CorVermelho
         else -> Color(0xFFF5E6D0) to CorTexto
     }
     Text(texto,Modifier.background(fundo,RoundedCornerShape(20.dp)).padding(horizontal=9.dp,vertical=4.dp),fontSize=12.sp,color=tinta,fontWeight=FontWeight.SemiBold)

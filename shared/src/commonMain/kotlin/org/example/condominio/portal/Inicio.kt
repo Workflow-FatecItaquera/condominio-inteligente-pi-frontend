@@ -24,11 +24,12 @@ fun InicioPortal(ir:(Destino)->Unit){
         when(p.papel){
             MORADOR -> if(unidade!=null) Destaque("Sua unidade",unidade.texto("unidade"),unidade.texto("condominio")) {ir(Destino(DETALHE,"apartamentos",unidade.id("apartamentoId")))}
                 else Destaque("Primeiro acesso",if(links.any{it.texto("status")=="Aguardando"})"Vínculo em análise" else "Vincule sua unidade","Consultar vínculo"){ir(Destino(PRIMEIRO_ACESSO))}
-            PORTARIA -> if(p.modulo("visitantes")!=null) Destaque("Controle de acesso","Visitantes esperados","Validar credencial"){ir(Destino(LISTA,"visitas"))}
+            PORTARIA -> if(p.acessaPortaria) Destaque("Controle de acesso","Central de portaria","Visitantes, movimentações e portão"){ir(Destino(CENTRAL_PORTARIA))}
                 else Destaque("Portaria","Encomendas do condomínio","Abrir encomendas"){ir(Destino(LISTA,"encomendas"))}
             SINDICO -> Destaque("Gestão local","Solicitações em análise","Abrir aprovações"){ir(Destino(APROVACOES))}
             else -> Destaque("Administração","Tudo sob o seu cuidado.","Consultar condomínios"){ir(Destino(LISTA,"condominios"))}
         }
+        if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         if(p.papel==MORADOR && p.condominios.isEmpty()) {
             Linha("Cadastrar meu condomínio","Você passa a ser o síndico; a plataforma verifica o cadastro","building"){ir(Destino(FORMULARIO,"condominios"))}
             Linha("Atualizar situação","Consultar a decisão sobre o pedido","link"){p.versao++}
@@ -76,6 +77,7 @@ fun ServicosPortal(ir:(Destino)->Unit){
     Pagina {
         Cabecalho("Central de serviços",categoria=p.papel?.titulo)
         if(p.papel==ADMIN)FiltroCondominio()
+        if(p.acessaPortaria)Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         grupos.forEach { (titulo,ids)->val itens=ids.mapNotNull(p::modulo)
             if(itens.isNotEmpty()){Secao(titulo);Grade(itens){m->Atalho(m.texto("titulo"),m.texto("icone"),{ir(Destino(LISTA,m.texto("id")))})}}
         }

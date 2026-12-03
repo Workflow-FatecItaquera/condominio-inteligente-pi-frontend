@@ -67,7 +67,7 @@ class ApiClient(private val sessao: SessaoAuth) {
         if (resposta.status == HttpStatusCode.Unauthorized && tokenEnviado != null && tokenEnviado == sessao.token) {
             sessao.encerrar()
         }
-        throw ApiException(extrairMensagem(resposta))
+        throw ApiException(extrairMensagem(resposta), resposta.status.value)
     }
 
     /** Aceita uma lista JSON pura ou um objeto paginado com a lista em "content", "data", etc. */

@@ -2,7 +2,8 @@ package org.example.condominio.data.remote
 
 import kotlin.coroutines.cancellation.CancellationException
 
-class ApiException(mensagem: String) : Exception(mensagem)
+/** [status] é o código HTTP da recusa; nulo quando não houve resposta do servidor. */
+class ApiException(mensagem: String, val status: Int? = null) : Exception(mensagem)
 
 /** Converte qualquer erro em uma mensagem curta para o usuário. */
 fun Throwable.mensagemAmigavel(): String = when (this) {

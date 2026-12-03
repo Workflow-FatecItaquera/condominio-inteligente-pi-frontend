@@ -21,6 +21,7 @@ import org.example.condominio.portal.*
 
 private data class Link(val texto: String, val icone: String, val destino: Destino)
 private val principais = listOf(Link("Início","home",Destino(INICIO)), Link("Serviços","grid",Destino(SERVICOS)), Link("Avisos","bell",Destino(ATIVIDADES)), Link("Meu perfil","person",Destino(PERFIL)))
+private val linkPortaria = Link("Portaria","gate",Destino(CENTRAL_PORTARIA))
 
 @Composable
 private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destino) -> Unit) {
@@ -45,6 +46,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
     var menuAberto by remember { mutableStateOf(false) }
     var busca by remember { mutableStateOf("") }
     fun ativo(link:Link) = atual==link.destino || link.destino.pagina==SERVICOS && atual.servicoId!=null
+    val principais = if(cat.acessaPortaria) listOf(principais.first(),linkPortaria)+principais.drop(1) else principais
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo).onPreviewKeyEvent { event ->
         if(plataforma!=Plataforma.DESKTOP || event.type!=KeyEventType.KeyDown) false
         else when {
@@ -87,7 +89,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                             principais.forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}) }
                         }
                     }
-                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: "Condomínio inteligente", color = CorTexto)
+                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: if(atual.pagina==CENTRAL_PORTARIA) "Central de portaria" else "Condomínio inteligente", color = CorTexto)
                     Spacer(Modifier.weight(1f))
                     if (!compacto && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
                     TextButton(onClick = { abrir(Destino(PERFIL)) }) { Text(perfil, fontWeight = FontWeight.Bold) }

@@ -16,6 +16,7 @@ import org.example.condominio.presentation.config.Servico.*
 import org.example.condominio.presentation.config.LocalCatalogo
 import org.example.condominio.presentation.config.lembrarCatalogo
 import org.example.condominio.presentation.components.*
+import org.example.condominio.presentation.portaria.CentralPortariaTela
 import org.example.condominio.presentation.screens.auth.*
 import org.example.condominio.presentation.viewmodel.AuthViewModel
 
@@ -86,6 +87,7 @@ private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: M
                 else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)
                 else when(d.pagina){
                     REGRAS -> RegrasPortal(::ir)
+                    CENTRAL_PORTARIA -> CentralPortariaTela()
                     INICIO -> InicioPortal(::ir)
                     SERVICOS -> ServicosPortal(::ir)
                     LISTA -> ListaPortal(d,::ir)

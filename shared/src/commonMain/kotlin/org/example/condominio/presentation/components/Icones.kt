@@ -29,7 +29,12 @@ private val caminhos = mapOf(
     "lock" to "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3",
     "clock" to "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0m-10-6v7l4 2",
     "menu" to "M4 7h16M4 12h16M4 17h16",
-    "exit" to "M9 4H4v16h5 M10 12h12m-5-5 5 5-5 5"
+    "exit" to "M9 4H4v16h5 M10 12h12m-5-5 5 5-5 5",
+    "camera" to "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+    "gate" to "M3 21V5m18 16V5M3 9h18M3 15h18M8 9v6m4-6v6m4-6v6",
+    "alert" to "M12 3 2 20h20z M12 10v5m0 3v.01",
+    "edit" to "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
+    "refresh" to "M20 12a8 8 0 1 1-2.5-5.8 M20 4v5h-5"
 )
 
 val icones by lazy {

@@ -42,6 +42,9 @@ class Portal(val app:AppContainer) {
     suspend fun get(path:String)=enviar(HttpMethod.Get,path)
     val condominios get()=me.lista("condominios")
     val condominioAtivo get()=condominios.firstOrNull { it.id()==app.sessao.condominio }
+    /** Portaria ou síndico do condomínio em uso, já verificado. O servidor confere de novo cada operação. */
+    val acessaPortaria get()=condominioAtivo?.let { c->c.texto("statusVerificacao")!="PENDENTE" &&
+        papeisEm(c).any { it==Papel.PORTARIA || it==Papel.SINDICO } } == true
     fun papeisEm(condominio:JsonObject?,identidade:JsonObject=me):List<Papel> =
         condominio?.strings("papeis").orEmpty().mapNotNull { nome->Papel.entries.find { it.name==nome } }+
             listOfNotNull(Papel.ADMIN.takeIf { identidade.texto("papelGlobal")=="ADMIN" })
