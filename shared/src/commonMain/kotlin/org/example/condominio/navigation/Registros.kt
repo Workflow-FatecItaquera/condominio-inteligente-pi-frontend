@@ -1,0 +1,150 @@
+package org.example.condominio.navigation
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
+import kotlinx.coroutines.launch
+import kotlinx.datetime.*
+import org.example.condominio.data.remote.mensagemAmigavel
+import org.example.condominio.data.session.Papel
+import org.example.condominio.domain.model.*
+import org.example.condominio.presentation.components.*
+import org.example.condominio.presentation.config.*
+import org.example.condominio.presentation.config.Servico.*
+import org.example.condominio.resources.*
+
+internal fun agora() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
+@Composable
+fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
+    val cat = LocalCatalogo.current
+    val dados = cat[s]
+    val escopo = rememberCoroutineScope()
+    var busca by rememberSaveable(s.id) { mutableStateOf("") }
+    var filtro by rememberSaveable(s.id) { mutableStateOf("") }
+    val fichas = remember(dados.itens) { dados.itens.map { it to it.ficha() } }
+    val opcoes = fichas.map { it.second.grupo }.filter { it.isNotBlank() }.distinct().sorted()
+    val itens = fichas.filter { (item, ficha) ->
+        (filtro.isEmpty() || filtro == ficha.grupo) && (listOf(ficha.titulo, ficha.grupo, item.id.toString()) +
+            ficha.campos.map { it.second } + ficha.vinculos.map { cat.item(it.servico,it.id)?.ficha()?.titulo.orEmpty() })
+            .any { it.contains(busca.trim(), ignoreCase = true) }
+    }
+    Pagina {
+        Cabecalho(s.titulo, categoria = cat.papel.titulo)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MascoteLume(Expressao.FELIZ, Modifier.size(42.dp, 52.dp))
+            Text(s.guia, color = CorTextoSecundario, modifier = Modifier.weight(1f))
+        }
+        if (s.acesso(cat.papel).criar) BotaoPrimario(when (s) {
+            RESERVAS -> "Escolher espaço"
+            OCORRENCIAS -> "Relatar ocorrência"
+            else -> "Adicionar ${s.singular}"
+        }, { abrir(if (s == RESERVAS) Destino(PaginaLume.AGENDA, RESERVAS.id) else formulario(s)) })
+        CampoTexto("Buscar", busca, { busca = it }, if (s == VISITANTES) "Nome ou documento do visitante" else "Buscar em ${s.titulo.lowercase()}")
+        if (opcoes.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            (listOf("") + opcoes).forEach { op -> FilterChip(selected = filtro == op, onClick = { filtro = op }, label = { Text(op.ifBlank { "Todos" }) }) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("${itens.size} registro(s)", color = CorTextoSecundario)
+            TextButton(onClick = { escopo.launch { cat.carregar(s) } }, enabled = !dados.carregando) { Text("Atualizar") }
+        }
+        if (dados.erro != null) Text(dados.erro, color = CorVermelho)
+        if (dados.carregando) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (itens.isEmpty() && !dados.carregando && dados.erro == null) Painel(Modifier.fillMaxWidth()) {
+            MascoteLume(Expressao.SONO, Modifier.size(48.dp))
+            Secao("Nenhum registro encontrado")
+            if (busca.isNotBlank() || filtro.isNotBlank()) TextButton(onClick = { busca = ""; filtro = "" }) { Text("Limpar filtros") }
+        }
+        Grade(itens, 270) { (item, ficha) ->
+            val resumo = ficha.campos.firstOrNull()?.second.orEmpty()
+            Linha(ficha.titulo, listOf(ficha.grupo, resumo).filter { it.isNotBlank() }.joinToString(" · "), s.icone) { abrir(detalhe(s, item.id)) }
+        }
+    }
+}
+
+@Composable
+fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () -> Unit) {
+    val cat = LocalCatalogo.current
+    val item = cat.item(s, id)
+    val escopo = rememberCoroutineScope()
+    var confirmacao by remember { mutableStateOf<String?>(null) }
+    var mensagem by remember { mutableStateOf<String?>(null) }
+    var ocupado by remember { mutableStateOf(false) }
+    if (item == null || id == null) {
+        Pagina {
+            Cabecalho(if (cat[s].carregando) "Carregando…" else cat[s].erro ?: "Registro indisponível")
+            BotaoSecundario("Voltar", voltar)
+        }
+        return
+    }
+    val ficha = item.ficha()
+    val acesso = s.acesso(cat.papel)
+    val acao = if (!acesso.editar) null else when (item) {
+        is Encomenda -> if (item.retiradaEm == null && !item.status.equals("Retirada", true)) "Confirmar retirada" else null
+        is Visitante -> if (item.visitaAutorizada && cat.papel in listOf(Papel.PORTARIA, Papel.ADMIN)) "Registrar entrada"
+            else if (item.visitaAutorizada) "Cancelar autorização" else "Autorizar visita"
+        is Ocorrencia -> when {
+            item.status.equals("Resolvida", true) -> null
+            item.status.equals("Aberta", true) -> "Iniciar análise"
+            else -> "Marcar como resolvida"
+        }
+        else -> null
+    }
+    Pagina {
+        Cabecalho(ficha.titulo, ficha.grupo, s.titulo)
+        Painel(Modifier.fillMaxWidth()) {
+            Text("Registro #$id", color = CorTerracota, fontWeight = FontWeight.Bold)
+            ficha.campos.forEach { (nome, valor) ->
+                HorizontalDivider(color = CorBorda)
+                Text(nome, color = CorTextoSecundario, fontSize = 12.sp)
+                Text(valor, color = CorTexto)
+            }
+        }
+        ficha.vinculos.forEach { v ->
+            val alvo = cat.item(v.servico, v.id)
+            if (alvo != null) Linha(alvo.ficha().titulo, v.servico.titulo, v.servico.icone) { abrir(detalhe(v.servico,v.id)) }
+            else Text("${v.servico.singular.replaceFirstChar { it.uppercase() }} #${v.id}", color = CorTextoSecundario)
+        }
+        if (item is AreaComum && RESERVAS.acesso(cat.papel).criar) BotaoPrimario("Consultar agenda e reservar", { abrir(Destino(PaginaLume.AGENDA, RESERVAS.id, areaId = id)) })
+        acao?.let { BotaoPrimario(it, { confirmacao = it }, !ocupado) }
+        if (acesso.editar) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })
+        if (acesso.excluir) TextButton(onClick = { confirmacao = "Excluir registro" }, enabled = !ocupado) { Text("Excluir registro", color = CorVermelho) }
+        val relacionados = cat.servicos.flatMap { outro ->
+            cat[outro].itens.filter { Vinculo(s,id) in it.ficha().vinculos }.map { outro to it }
+        }
+        if (relacionados.isNotEmpty()) {
+            Secao("Relacionados")
+            Grade(relacionados, 260) { (outro, r) -> Linha(r.ficha().titulo, outro.titulo, outro.icone) { abrir(detalhe(outro, r.id)) } }
+        }
+    }
+    confirmacao?.let { operacao ->
+        ConfirmarDialogo(operacao, "Confirmar esta ação em “${ficha.titulo}”?", { confirmacao = null }, {
+            confirmacao = null
+            ocupado = true
+            escopo.launch {
+                try {
+                    if (operacao == "Excluir registro") { cat.excluir(s, id); voltar() }
+                    else {
+                        when (item) {
+                            is Encomenda -> cat.app.encomendas.atualizar(id, item.copy(status = "Retirada", retiradaEm = agora()))
+                            is Ocorrencia -> cat.app.ocorrencias.atualizar(id, item.copy(status = if (operacao == "Iniciar análise") "Em andamento" else "Resolvida"))
+                            is Visitante -> cat.app.visitantes.atualizar(id, if (operacao == "Registrar entrada") item.copy(ultimaVisita = agora(), visitaAutorizada = false)
+                                else item.copy(visitaAutorizada = !item.visitaAutorizada))
+                            else -> error("Operação indisponível")
+                        }
+                        cat.carregar(s)
+                    }
+                } catch (e: CancellationException) { throw e } catch (e: Exception) { mensagem = e.mensagemAmigavel() }
+                finally { ocupado = false }
+            }
+        }, perigo = operacao == "Excluir registro")
+    }
+    mensagem?.let { MensagemDialogo("Não foi possível concluir", it, { mensagem = null }) }
+}

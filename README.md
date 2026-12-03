@@ -1,4 +1,4 @@
-# Projeto Integrador Final: Condomínio Inteligente
+# Lume · Condomínio Inteligente
 
 **Grupo:** Workflow<br>
 **Repositório (Front):** [condominio-inteligente-pi-frontend](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-frontend) <br>
@@ -49,6 +49,56 @@ O frontend utiliza Kotlin Multiplatform e Compose Multiplatform para compartilha
 ### Backend
 
 O backend é desenvolvido em um [repositório separado](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-backend), utilizando Kotlin, Spring Boot, Spring Security, JWT, Spring Data JPA e MySQL. Ele disponibiliza a API REST consumida pelas aplicações Android, Desktop e Web.
+
+<br>
+
+## Configuração da API
+
+Todos os endereços ficam em `shared/src/commonMain/kotlin/org/example/condominio/data/remote/ApiConfig.kt`:
+
+- `baseUrl` — endereço do backend. Desktop e Web usam `http://localhost:8080`; o Android (emulador) usa `http://10.0.2.2:8080`, definido na `MainActivity`. Para aparelho físico, troque pelo IP do computador na rede local.
+- O cadastro usa `POST /auth/register`. Após a criação, o cliente envia e-mail e senha a `POST /auth/login`, guarda o JWT em `SessaoAuth` e o envia como Bearer nas chamadas a `/api/...`.
+- `CAMINHO_*` — rota REST de cada entidade (GET, POST, PUT e DELETE em `RepositorioRemoto<Entidade>`).
+
+> Em desenvolvimento, a versão Web usa a porta 8081 e a API usa a 8080. O Spring Security permite CORS para as origens locais do frontend.
+
+## Executar a demonstração
+
+Na pasta do back-end, inicie o Spring com o perfil `demo`.
+
+```powershell
+.\gradlew.bat bootRun --args="--spring.profiles.active=demo"
+```
+
+A API inicia em `http://localhost:8080`. O perfil cria um banco H2 local em `dados-demo`, o Residencial Aurora, uma área comum, uma cobrança e quatro contas. A conta de morador começa com vínculo aprovado no bloco A, apartamento 101. As senhas alteradas são preservadas nas próximas inicializações.
+
+| Perfil | E-mail | Senha inicial |
+|---|---|---|
+| Morador | `morador@lume.test` | `LumeMorador!2026` |
+| Porteiro | `porteiro@lume.test` | `LumePortaria!2026` |
+| Síndico | `sindico@lume.test` | `LumeSindico!2026` |
+| Administrador | `admin@lume.test` | `LumeAdmin!2026` |
+
+Para acompanhar o primeiro acesso, cadastre outro morador, solicite o vínculo com a unidade e aprove o pedido em **Aprovações** na conta de síndico. Volte à conta do morador e atualize a situação. Para testar uma visita, autorize o visitante como morador, copie o código da credencial e use **Validar credencial** como porteiro. A saída fica na ficha do visitante.
+
+### Interfaces e mascote
+
+O Android usa navegação inferior e listas para toque. Em tablets largos, a navegação fica na lateral. A web abre no site público e mostra os registros em cartões. No desktop, a barra lateral tem busca por serviço e as listas amplas viram tabelas. No desktop, Alt + seta para a esquerda volta uma tela e F5 atualiza os dados do painel.
+
+O SVG editável está em `design/Lume.svg`. Os braços, a cabeça, o corpo e os olhos ficam em camadas separadas. O Compose usa esses traçados para piscar, acenar, inclinar a cabeça e reagir ao foco no campo de senha. Depois de editar o vetor, execute `python design/exportar_lume.py` com Pillow instalado para atualizar as curvas e os ícones web, Android e desktop. Os recursos gerados estão incluídos no projeto.
+
+A sessão obtém a identidade em `/api/usuarios/me`. O menu considera as permissões do perfil em uso. O morador escolhe a unidade no primeiro acesso, o síndico aprova vínculos e reservas, a portaria controla entradas e encomendas, e o administrador filtra os dados por condomínio. Agenda, histórico, notificações, finanças e disponibilidade vêm da API.
+
+### Organização do código (shared/commonMain)
+
+- `domain/model` — entidades (`@Serializable`).
+- `data/remote` — `ApiClient` (Ktor), configuração da API e DTOs de autenticação.
+- `data/session` — `SessaoAuth`, estado compartilhado com o token JWT.
+- `data/repository` — um `RepositorioRemoto<Entidade>` por entidade.
+- `presentation/viewmodel` — validação e gravação dos formulários e autenticação.
+- `presentation/screens/<entidade>` — formulários específicos de cada entidade.
+- `navigation` — destinos do Navigation 3, agenda, consulta, detalhes e abertura de formulários.
+- `presentation/config` — permissões por serviço, catálogo da sessão e apresentação dos registros.
 
 <br>
 

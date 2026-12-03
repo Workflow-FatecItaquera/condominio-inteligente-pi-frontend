@@ -4,4 +4,14 @@ html, body {
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background-color: #fdf6e4;
 }
+
+body {
+    background-image: url("lume.svg");
+    background-position: center;
+    background-size: 56px 56px;
+    background-repeat: no-repeat;
+}
+body:has(canvas) { background-image: none; }
+noscript { display: block; padding: 24px; color: #5a3c37; font: 16px system-ui, sans-serif; }

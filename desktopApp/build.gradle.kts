@@ -15,6 +15,8 @@ dependencies {
     implementation(libs.compose.uiToolingPreview)
 }
 
+tasks.processResources { from("icons/lume.png") }
+
 compose.desktop {
     application {
         mainClass = "org.example.condominio.MainKt"
@@ -23,6 +25,9 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "org.example.condominio"
             packageVersion = "1.0.0"
+            windows { iconFile.set(project.file("icons/lume.ico")) }
+            linux { iconFile.set(project.file("icons/lume.png")) }
+            macOS { iconFile.set(project.file("icons/lume.icns")) }
         }
     }
 }

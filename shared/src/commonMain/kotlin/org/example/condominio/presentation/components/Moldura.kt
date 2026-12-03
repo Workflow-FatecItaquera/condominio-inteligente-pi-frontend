@@ -1,0 +1,117 @@
+package org.example.condominio.presentation.components
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import org.example.condominio.navigation.*
+import org.example.condominio.navigation.PaginaLume.*
+import org.example.condominio.portal.*
+
+private data class Link(val texto: String, val icone: String, val destino: Destino)
+private val principais = listOf(Link("Início","home",Destino(INICIO)), Link("Serviços","grid",Destino(SERVICOS)), Link("Avisos","bell",Destino(ATIVIDADES)), Link("Meu perfil","person",Destino(PERFIL)))
+
+@Composable
+private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destino) -> Unit) {
+    val cor = if (escuro) CorFundo else if (ativo) CorTerracota else CorTexto
+    val fundo = if (!ativo) Color.Transparent else if (escuro) Color(0xFF785348) else Color(0xFFF8E5D1)
+    Row(Modifier.clip(RoundedCornerShape(10.dp)).background(fundo).pointerHoverIcon(PointerIcon.Hand).semantics { selected=ativo }.clickable { abrir(link.destino) }
+        .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Icone(link.icone, cor, Modifier.size(19.dp))
+        Text(link.texto, fontSize = 14.sp, color = cor, fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+@Composable
+fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos: SnackbarHostState = remember { SnackbarHostState() }, conteudo: @Composable () -> Unit) {
+    val cat = LocalPortal.current
+    LaunchedEffect(cat.versao) {
+        cat.confirmacao?.let { mensagem -> cat.confirmacao=null; avisos.showSnackbar(mensagem) }
+    }
+    val perfil = cat.papel?.titulo.orEmpty()
+    val plataforma=LocalPlataforma.current
+    var menuAberto by remember { mutableStateOf(false) }
+    var busca by remember { mutableStateOf("") }
+    fun ativo(link:Link) = atual==link.destino || link.destino.pagina==SERVICOS && atual.servicoId!=null
+    BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo).onPreviewKeyEvent { event ->
+        if(plataforma!=Plataforma.DESKTOP || event.type!=KeyEventType.KeyDown) false
+        else when {
+            event.isAltPressed && event.key==Key.DirectionLeft && atual.pagina!=INICIO -> { voltar(); true }
+            event.key==Key.F5 -> { cat.versao++; true }
+            else -> false
+        }
+    }) {
+        val larguraMenu=if(maxWidth>=1180.dp)238.dp else 204.dp
+        val compacto = maxWidth < 740.dp
+        val lateral = (!compacto && plataforma == Plataforma.DESKTOP) || (maxWidth>=980.dp && plataforma==Plataforma.ANDROID)
+        val rodape = plataforma==Plataforma.ANDROID && !lateral
+        val menuRecolhido = compacto && !rodape
+        Row(Modifier.fillMaxSize()) {
+            if (lateral) Column(Modifier.width(larguraMenu).fillMaxHeight().background(CorTexto).verticalScroll(rememberScrollState()).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Marca(true)
+                Spacer(Modifier.height(12.dp))
+                Legenda("Navegação", CorAreia)
+                principais.forEach { LinkMenu(it, ativo(it), true, abrir) }
+                Spacer(Modifier.height(12.dp))
+                Legenda(perfil, CorAreia)
+                if(plataforma==Plataforma.DESKTOP) {
+                    CompositionLocalProvider(LocalRotulo provides CorFundo) {
+                        CampoTexto("Localizar serviço",busca,{busca=it},"Nome do serviço")
+                    }
+                }
+                cat.menu.filter { it.texto("titulo").contains(busca,ignoreCase=true) }.forEach { s -> LinkMenu(Link(s.texto("titulo"),s.texto("icone"),Destino(LISTA,s.texto("id"))), atual.servicoId == s.texto("id"), true, abrir) }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Row(Modifier.fillMaxWidth().background(CorCampo).padding(horizontal = if (compacto) 14.dp else 28.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (atual.pagina != INICIO) IconButton(onClick = voltar) {
+                        Icon(icones.getValue("back"), "Voltar", tint = CorTexto)
+                    }
+                    if(menuRecolhido) Box {
+                        IconButton(onClick={menuAberto=true}){Icon(icones.getValue("menu"),"Abrir navegação",tint=CorTexto)}
+                        DropdownMenu(expanded=menuAberto,onDismissRequest={menuAberto=false}) {
+                            principais.forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}) }
+                        }
+                    }
+                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: "Condomínio inteligente", color = CorTexto)
+                    Spacer(Modifier.weight(1f))
+                    if (!compacto && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
+                    TextButton(onClick = { abrir(Destino(PERFIL)) }) { Text(perfil, fontWeight = FontWeight.Bold) }
+                }
+                HorizontalDivider(color = CorBorda)
+                Box(Modifier.weight(1f)) {
+                    conteudo()
+                    SnackbarHost(avisos, Modifier.align(Alignment.BottomCenter))
+                }
+                if (rodape) {
+                    HorizontalDivider(color = CorBorda)
+                    Row(Modifier.fillMaxWidth().background(CorCampo), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        principais.forEach { link ->
+                            val ativo = atual == link.destino || (link.destino.pagina == SERVICOS && atual.servicoId != null)
+                            Column(Modifier.weight(1f).heightIn(min=54.dp).semantics { selected=ativo }.clickable { abrir(link.destino) }.padding(5.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(Modifier.width(45.dp).background(if (ativo) CorAreia else Color.Transparent, RoundedCornerShape(12.dp)).padding(3.dp), contentAlignment = Alignment.Center) {
+                                    Icone(link.icone, if (ativo) CorTerracota else CorTexto, Modifier.size(20.dp))
+                                }
+                                Text(link.texto, fontSize = 11.sp, color = CorTexto)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,175 +1,164 @@
 package org.example.condominio.presentation.screens.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import org.example.condominio.presentation.components.CorBorda
-import org.example.condominio.presentation.components.CorFundo
-import org.example.condominio.presentation.components.CorTexto
-import org.example.condominio.presentation.components.CorTextoSecundario
-import org.example.condominio.presentation.components.CorVerde
-import org.example.condominio.presentation.config.ModuloConfig
-import org.example.condominio.presentation.config.modules.modulosPrincipais
+import androidx.compose.ui.unit.*
+import kotlinx.coroutines.launch
+import org.example.condominio.data.session.Papel.*
+import org.example.condominio.domain.model.*
+import org.example.condominio.navigation.*
+import org.example.condominio.navigation.PaginaLume.*
+import org.example.condominio.presentation.components.*
+import org.example.condominio.presentation.config.*
+import org.example.condominio.presentation.config.Servico.*
+import org.example.condominio.util.*
 
 @Composable
-fun HomeScreen(
-    aoAbrirModulo: (ModuloConfig) -> Unit,
-    aoSair: () -> Unit
-) {
-    var confirmarSaida by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(CorFundo)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .width(520.dp)
-        ) {
-            Text(
-                text = "Módulos disponíveis",
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
-                color = CorTexto
-            )
-
-            Spacer(Modifier.height(5.dp))
-
-            Text(
-                text = "Selecione o Módulo para continuar",
-                fontSize = 13.sp,
-                color = CorTextoSecundario
-            )
-
-            Spacer(Modifier.height(11.dp))
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(CorBorda)
-            )
-            Spacer(Modifier.height(22.dp))
-
-            GradeModulos(modulosPrincipais, aoAbrirModulo)
-
-            Spacer(Modifier.height(10.dp))
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(CorBorda)
-            )
-            Spacer(Modifier.height(18.dp))
-
-            Button(
-                onClick = { confirmarSaida = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(43.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = org.example.condominio.presentation.components.CorVermelho
-                ),
-                shape = RoundedCornerShape(5.dp)
-            ) {
-                Text("Voltar para o login")
-            }
-        }
+fun HomeScreen(abrir: (Destino) -> Unit) {
+    val cat = LocalCatalogo.current
+    val papel = cat.papel
+    val conta = cat.app.sessao.conta ?: return
+    val nome = cat.eu?.nome ?: conta.nome
+    val hero = when (papel) {
+        MORADOR -> Triple("Espaços de convivência", "Reserve um espaço", AREAS)
+        PORTARIA -> Triple("Controle de acesso", "Visitantes esperados", VISITANTES)
+        SINDICO -> Triple("Gestão local", "Agenda de reservas", RESERVAS)
+        ADMIN -> Triple("Administração geral", "Condomínios cadastrados", CONDOMINIOS)
     }
-
-    if (confirmarSaida) {
-        AlertDialog(
-            onDismissRequest = { confirmarSaida = false },
-            title = { Text("Voltar para o login?") },
-            text = { Text("Deseja sair da tela inicial e voltar para o login?") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        confirmarSaida = false
-                        aoSair()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = org.example.condominio.presentation.components.CorVermelho
-                    )
-                ) {
-                    Text("Voltar para o login")
-                }
-            },
-            dismissButton = {
-                Button(onClick = { confirmarSaida = false }) {
-                    Text("Continuar")
-                }
+    val metricas = when (papel) {
+        MORADOR -> emptyList()
+        PORTARIA -> listOf(VISITANTES to "Visitas autorizadas", ENCOMENDAS to "Encomendas na portaria")
+        SINDICO -> listOf(RESERVAS to "Reservas cadastradas", OCORRENCIAS to "Ocorrências abertas")
+        ADMIN -> listOf(CONDOMINIOS to "Condomínios", USUARIOS to "Contas cadastradas", APARTAMENTOS to "Unidades", AREAS to "Áreas comuns")
+    }
+    val destaques = when (papel) {
+        MORADOR -> listOf(ENCOMENDAS, RESERVAS)
+        PORTARIA -> listOf(VISITANTES, ENCOMENDAS)
+        SINDICO -> listOf(RESERVAS, OCORRENCIAS)
+        ADMIN -> listOf(CONDOMINIOS, USUARIOS)
+    }
+    Pagina {
+        Cabecalho(if (papel == ADMIN) "Administração geral" else nome?.let { "Olá, ${it.substringBefore(' ')}." } ?: "Olá!",
+            when (papel) {
+                MORADOR -> "Acompanhe a rotina do condomínio."
+                PORTARIA -> "Acompanhe o movimento da portaria."
+                else -> "Acompanhe a gestão do condomínio."
+            }, "${papel.titulo}  /  Início")
+        Destaque(hero.first, hero.second, "Consultar ${hero.third.titulo.lowercase()}", { abrir(lista(hero.third)) })
+        if (metricas.isNotEmpty()) Grade(metricas) { (s, rotulo) ->
+            val dados = cat[s]
+            val n = when {
+                dados.erro != null -> "Indisponível"
+                dados.carregando -> "…"
+                else -> dados.itens.count {
+                    when (it) {
+                        is Visitante -> it.visitaAutorizada
+                        is Encomenda -> it.retiradaEm == null && !it.status.equals("Retirada", true)
+                        is Ocorrencia -> !it.status.equals("Resolvida", true)
+                        else -> true
+                    }
+                }.toString()
             }
-        )
+            Atalho(n, s.icone, { abrir(lista(s)) }, rotulo)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Secao("Acesso rápido")
+            TextButton(onClick = { abrir(Destino(SERVICOS)) }) { Text("Ver todos") }
+        }
+        if (papel == ADMIN || papel == SINDICO) {
+            val cobrancas = cat[COBRANCAS]
+            val pagamentos = cat[PAGAMENTOS]
+            val recebidos = pagamentos.itens.filterIsInstance<Pagamento>().groupBy { it.cobrancaId }
+            val saldo = cobrancas.itens.filterIsInstance<Cobranca>().sumOf { c ->
+                (c.valor - recebidos[c.id].orEmpty().sumOf { it.valor }).coerceAtLeast(0.0)
+            }
+            val resumo = when {
+                cobrancas.erro != null || pagamentos.erro != null -> "Consultar lançamentos"
+                cobrancas.carregando || pagamentos.carregando -> "Carregando…"
+                else -> saldo.moeda()
+            }
+            Linha("Saldo a receber", resumo, "chart") { abrir(Destino(FINANCAS)) }
+        }
+        Grade(papel.atalhos()) { s -> Atalho(s.titulo, s.icone, { abrir(lista(s)) }) }
+        Secao("Em destaque")
+        destaques.forEach { s ->
+            val item = cat[s].itens.maxByOrNull { it.id ?: 0 }
+            if (item != null) Linha(item.ficha().titulo, "${s.titulo} · ${item.ficha().grupo}", s.icone) { abrir(detalhe(s, item.id)) }
+            else Linha(s.titulo, when { cat[s].erro != null -> "Consultar serviço"; cat[s].carregando -> "Carregando…"; else -> "Nenhum registro" }, s.icone) { abrir(lista(s)) }
+        }
     }
 }
 
 @Composable
-private fun GradeModulos(
-    modulos: List<ModuloConfig>,
-    aoAbrirModulo: (ModuloConfig) -> Unit
-) {
-    modulos.chunked(2).forEach { linha ->
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(15.dp)
-        ) {
-            linha.forEach { modulo ->
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(CorVerde)
-                        .clickable { aoAbrirModulo(modulo) }
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .padding(vertical = 15.dp, horizontal = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = modulo.titulo,
-                        color = androidx.compose.ui.graphics.Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-
-            if (linha.size == 1) {
-                Spacer(Modifier.weight(1f))
+fun CentralServicos(abrir: (Destino) -> Unit) {
+    val cat = LocalCatalogo.current
+    val grupos = listOf("Convivência" to listOf(AREAS, RESERVAS, OCORRENCIAS), "Portaria" to listOf(VISITANTES, ENCOMENDAS),
+        "Financeiro" to listOf(COBRANCAS, PAGAMENTOS, DESPESAS), "Cadastros" to listOf(CONDOMINIOS, APARTAMENTOS, USUARIOS))
+    Pagina {
+        Cabecalho("Central de serviços", "Escolha o que deseja fazer.", cat.papel.titulo)
+        grupos.forEach { (titulo, servicos) ->
+            val visiveis = servicos.filter { it in cat.servicos }
+            if (visiveis.isNotEmpty()) {
+                Secao(titulo)
+                Grade(visiveis) { s -> Atalho(s.titulo, s.icone, { abrir(lista(s)) }) }
             }
         }
+        if (COBRANCAS in cat.servicos) Linha("Resumo financeiro", "Valores por competência e lançamentos", "chart") { abrir(Destino(FINANCAS)) }
+    }
+}
 
-        Spacer(Modifier.height(14.dp))
+@Composable
+fun PerfilScreen(abrir: (Destino) -> Unit) {
+    val cat = LocalCatalogo.current
+    val sessao = cat.app.sessao
+    val conta = sessao.conta ?: return
+    Pagina {
+        Cabecalho("Meu perfil", categoria = "Conta")
+        Painel(Modifier.fillMaxWidth()) {
+            Icone("person")
+            Secao(cat.eu?.nome ?: conta.nome ?: conta.email)
+            Text(conta.email, color = CorTextoSecundario)
+            Text(cat.papel.titulo, color = CorTerracota, fontWeight = FontWeight.Bold)
+            cat.eu?.let { u ->
+                Text("Telefone · ${u.telefone.textoOuTraco()}", color = CorTexto)
+                if (USUARIOS.acesso(cat.papel).editar) BotaoSecundario("Editar dados de contato", { abrir(formulario(USUARIOS, u.id)) })
+            }
+        }
+        if (conta.papeis.size > 1) CampoSelecao("Perfil em uso", cat.papel.name, conta.papeis.map { it.name to it.titulo }, { nome ->
+            conta.papeis.find { it.name == nome }?.let(sessao::selecionar)
+        })
+        BotaoSecundario("Sair da conta", sessao::encerrar)
+    }
+}
+
+@Composable
+fun FinanceiroScreen(abrir: (Destino) -> Unit) {
+    val cat = LocalCatalogo.current
+    val escopo = rememberCoroutineScope()
+    val fontes = listOf(COBRANCAS, PAGAMENTOS, DESPESAS).filter { it in cat.servicos }
+    var unidade by remember { mutableStateOf("") }
+    val cobrancas = cat[COBRANCAS].itens.filterIsInstance<Cobranca>().filter { unidade.isBlank() || it.apartamentoId.toString() == unidade }
+    Pagina {
+        Cabecalho("Resumo financeiro", "Valores dos registros disponíveis para consulta.", cat.papel.titulo)
+        CampoSelecao("Apartamento", unidade, listOf("" to "Todos os apartamentos") + cat[APARTAMENTOS].itens.map { it.id.toString() to it.ficha().titulo }, { unidade = it })
+        fontes.filter { it != DESPESAS || unidade.isBlank() }.forEach { s ->
+            val dados = cat[s]
+            if (dados.erro != null) Linha(s.titulo, "${dados.erro} · Tentar novamente", "chart") { escopo.launch { cat.carregar(s) } }
+            else {
+                val itens = when (s) {
+                    COBRANCAS -> cobrancas
+                    PAGAMENTOS -> dados.itens.filterIsInstance<Pagamento>().filter { unidade.isBlank() || cobrancas.any { c -> c.id == it.cobrancaId } }
+                    else -> dados.itens.filterIsInstance<Despesa>()
+                }
+                val soma = itens.sumOf { when(it) { is Cobranca -> it.valor; is Pagamento -> it.valor; is Despesa -> it.valor; else -> 0.0 } }
+                Secao(s.titulo)
+                Text(if (dados.carregando) "Carregando…" else soma.moeda(), color = CorTerracota, fontWeight = FontWeight.Bold, fontSize = 27.sp)
+                itens.forEach { item -> Linha(item.ficha().titulo, item.ficha().grupo, s.icone) { abrir(detalhe(s, item.id)) } }
+            }
+        }
     }
 }

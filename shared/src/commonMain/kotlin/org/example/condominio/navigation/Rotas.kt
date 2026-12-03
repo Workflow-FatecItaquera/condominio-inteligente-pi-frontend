@@ -3,25 +3,26 @@ package org.example.condominio.navigation
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
+import kotlinx.serialization.modules.*
+import org.example.condominio.presentation.config.Servico
 
 @Serializable
-data object RotaLogin : NavKey
+enum class PaginaLume { BOAS_VINDAS, INTRO, LOGIN, CADASTRO, INICIO, SERVICOS, ATIVIDADES, PERFIL, FINANCAS, LISTA, DETALHE, FORMULARIO, AGENDA, PRIMEIRO_ACESSO, APROVACOES, SEGURANCA, RECUPERAR, HISTORICO, PERMISSOES, CREDENCIAL, SITE_PUBLICO, REGRAS }
 
 @Serializable
-data object RotaHome : NavKey
+data class Destino(
+    val pagina: PaginaLume, val servicoId: String? = null, val id: Long? = null,
+    val areaId: Long? = null, val inicio: String? = null, val fim: String? = null
+) : NavKey {
+    val servico get() = Servico.entries.find { it.id == servicoId }
+}
 
-@Serializable
-data class RotaModulo(val moduloId: String) : NavKey
+fun lista(s: Servico) = Destino(PaginaLume.LISTA, s.id)
+fun detalhe(s: Servico, id: Long?) = Destino(PaginaLume.DETALHE, s.id, id)
+fun formulario(s: Servico, id: Long? = null) = Destino(PaginaLume.FORMULARIO, s.id, id)
 
 internal val configuracaoNavegacao = SavedStateConfiguration {
     serializersModule = SerializersModule {
-        polymorphic(NavKey::class) {
-            subclass(RotaLogin::class, RotaLogin.serializer())
-            subclass(RotaHome::class, RotaHome.serializer())
-            subclass(RotaModulo::class, RotaModulo.serializer())
-        }
+        polymorphic(NavKey::class) { subclass(Destino::class, Destino.serializer()) }
     }
 }

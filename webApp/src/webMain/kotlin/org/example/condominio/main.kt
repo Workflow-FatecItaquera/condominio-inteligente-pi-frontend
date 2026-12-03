@@ -6,6 +6,6 @@ import androidx.compose.ui.window.ComposeViewport
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     ComposeViewport {
-        App()
+        App(org.example.condominio.presentation.components.Plataforma.WEB)
     }
 }
