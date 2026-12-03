@@ -64,22 +64,24 @@ Todos os endereços ficam em `shared/src/commonMain/kotlin/org/example/condomini
 
 ## Executar a demonstração
 
-Na pasta do back-end, inicie o Spring com o perfil `demo`.
+Na pasta do back-end, inicie o ambiente de desenvolvimento com banco H2 em memória e dados fictícios.
+A senha das contas é escolhida por você, no próprio terminal.
 
 ```powershell
-.\gradlew.bat bootRun --args="--spring.profiles.active=demo"
+.\ferramentas\homologacao\iniciar-backend.ps1 -Banco h2 -Mqtt desligado
 ```
 
-A API inicia em `http://localhost:8080`. O perfil cria um banco H2 local em `dados-demo`, o Residencial Aurora, uma área comum, uma cobrança e quatro contas. A conta de morador começa com vínculo aprovado no bloco A, apartamento 101. As senhas alteradas são preservadas nas próximas inicializações.
+A API inicia em `http://127.0.0.1:8080`. As contas fictícias (todas com a senha digitada):
 
-| Perfil | E-mail | Senha inicial |
-|---|---|---|
-| Morador | `morador@lume.test` | `LumeMorador!2026` |
-| Porteiro | `porteiro@lume.test` | `LumePortaria!2026` |
-| Síndico | `sindico@lume.test` | `LumeSindico!2026` |
-| Administrador | `admin@lume.test` | `LumeAdmin!2026` |
+| Perfil | E-mail |
+|---|---|
+| Moradora | `morador@lumen.test` |
+| Portaria | `porteiro@lumen.test` |
+| Síndico | `sindico@lumen.test` |
+| Administrador | `admin@condominio.com` |
+| Sem vínculo | `novo@lumen.test` |
 
-Para acompanhar o primeiro acesso, cadastre outro morador, solicite o vínculo com a unidade e aprove o pedido em **Aprovações** na conta de síndico. Volte à conta do morador e atualize a situação. Para testar uma visita, autorize o visitante como morador, copie o código da credencial e use **Validar credencial** como porteiro. A saída fica na ficha do visitante.
+Para acompanhar o primeiro acesso, entre com a conta sem vínculo, solicite o ingresso numa unidade e aprove o pedido em **Aprovações** como síndico.
 
 ### Interfaces e mascote
 

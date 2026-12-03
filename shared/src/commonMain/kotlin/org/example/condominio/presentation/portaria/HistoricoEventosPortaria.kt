@@ -34,7 +34,6 @@ fun HistoricoEventosPortaria(
     modifier: Modifier = Modifier
 ) {
     Painel(modifier.fillMaxWidth()) {
-        Legenda("Auditoria")
         Secao("Histórico do equipamento")
         var escolhido by rememberSaveable { mutableStateOf(GrupoEvento.MOVIMENTACAO.name) }
         val grupo = GrupoEvento.valueOf(escolhido)

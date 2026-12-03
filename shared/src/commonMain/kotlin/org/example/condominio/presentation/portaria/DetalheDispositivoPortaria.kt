@@ -110,17 +110,17 @@ fun PainelMovimentacaoPortaria(movimentacao: MovimentacaoDetectada?, modifier: M
                     .semantics { contentDescription = "Última movimentação recebida em ${movimentacao.recebidaEm.comSegundos()}" },
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Legenda("Horário no equipamento (timestamp)")
+                Legenda("Horário no equipamento")
                 Text(
                     movimentacao.noDispositivo?.comSegundos() ?: "Não informado pelo equipamento",
                     color = CorTerracota, fontWeight = FontWeight.ExtraBold, fontSize = if (semHora) 15.sp else 22.sp
                 )
                 Spacer(Modifier.height(4.dp))
-                Legenda("Recebida pelo servidor (receivedAt)")
+                Legenda("Recebida pelo servidor")
                 Text(movimentacao.recebidaEm.comSegundos(), color = CorTexto, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             }
             Text(
-                "Sensor ${movimentacao.sensor} · cameraTriggered: " + if (movimentacao.cameraAcionada) "sim" else "não",
+                "Sensor ${movimentacao.sensor} · Câmera acionada: " + if (movimentacao.cameraAcionada) "sim" else "não",
                 color = CorTexto, fontSize = 13.sp
             )
         }

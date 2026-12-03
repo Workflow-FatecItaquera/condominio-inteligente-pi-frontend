@@ -36,7 +36,6 @@ fun ReservaFormularioScreen(viewModel: ReservaViewModel, aoVoltar: () -> Unit, a
 
     TelaBase(
         if (edicao) "Editar reserva" else "Cadastrar reserva",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

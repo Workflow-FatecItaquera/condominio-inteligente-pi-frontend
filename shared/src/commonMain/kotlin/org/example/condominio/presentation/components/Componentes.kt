@@ -70,7 +70,7 @@ fun TelaBase(titulo: String, subtitulo: String? = null, conteudo: @Composable ()
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).background(CorCampo)
                     .border(1.dp, CorBorda, RoundedCornerShape(19.dp)).padding(18.dp)) { conteudo() }
             }
-            if (amplo) GuiaLumi("Guia do Lumi", LocalServico.current?.guia.orEmpty(), Modifier.width(214.dp))
+            if (amplo) GuiaLumi(LocalServico.current?.guia.orEmpty(), Modifier.width(214.dp))
         }
     }
 }

@@ -27,7 +27,7 @@ fun AtividadesScreen(abrir: (Destino) -> Unit) {
         }
     } }.sortedByDescending { it.quando }
     Pagina {
-        Cabecalho("Notificações", "Movimentações registradas na portaria e no condomínio.", cat.papel.titulo)
+        Cabecalho("Notificações", "Movimentações registradas na portaria e no condomínio.")
         if (fontes.any { cat[it].carregando }) Text("Consultando atividades…", color = CorTextoSecundario)
         fontes.filter { cat[it].erro != null }.forEach { s ->
             Linha(s.titulo, cat[s].erro.orEmpty(), s.icone) { abrir(lista(s)) }

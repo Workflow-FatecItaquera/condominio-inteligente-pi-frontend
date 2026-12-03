@@ -34,7 +34,6 @@ fun CondominioFormularioScreen(viewModel: CondominioViewModel, aoVoltar: () -> U
 
     TelaBase(
         if (edicao) "Editar condomínio" else "Cadastrar condomínio",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

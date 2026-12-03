@@ -49,7 +49,7 @@ fun HomeScreen(abrir: (Destino) -> Unit) {
                 PORTARIA -> "Acompanhe o movimento da portaria."
                 else -> "Acompanhe a gestão do condomínio."
             }, "${papel.titulo}  /  Início")
-        Destaque(hero.first, hero.second, "Consultar ${hero.third.titulo.lowercase()}", { abrir(lista(hero.third)) })
+        Destaque(hero.second, "Consultar ${hero.third.titulo.lowercase()}", acao = { abrir(lista(hero.third)) })
         if (metricas.isNotEmpty()) Grade(metricas) { (s, rotulo) ->
             val dados = cat[s]
             val n = when {
@@ -100,7 +100,7 @@ fun CentralServicos(abrir: (Destino) -> Unit) {
     val grupos = listOf("Convivência" to listOf(AREAS, RESERVAS, OCORRENCIAS), "Portaria" to listOf(VISITANTES, ENCOMENDAS),
         "Financeiro" to listOf(COBRANCAS, PAGAMENTOS, DESPESAS), "Cadastros" to listOf(CONDOMINIOS, APARTAMENTOS, USUARIOS))
     Pagina {
-        Cabecalho("Central de serviços", "Escolha o que deseja fazer.", cat.papel.titulo)
+        Cabecalho("Central de serviços")
         grupos.forEach { (titulo, servicos) ->
             val visiveis = servicos.filter { it in cat.servicos }
             if (visiveis.isNotEmpty()) {
@@ -118,7 +118,7 @@ fun PerfilScreen(abrir: (Destino) -> Unit) {
     val sessao = cat.app.sessao
     val conta = sessao.conta ?: return
     Pagina {
-        Cabecalho("Meu perfil", categoria = "Conta")
+        Cabecalho("Meu perfil")
         Painel(Modifier.fillMaxWidth()) {
             Icone("person")
             Secao(cat.eu?.nome ?: conta.nome ?: conta.email)
@@ -144,7 +144,7 @@ fun FinanceiroScreen(abrir: (Destino) -> Unit) {
     var unidade by remember { mutableStateOf("") }
     val cobrancas = cat[COBRANCAS].itens.filterIsInstance<Cobranca>().filter { unidade.isBlank() || it.apartamentoId.toString() == unidade }
     Pagina {
-        Cabecalho("Resumo financeiro", "Valores dos registros disponíveis para consulta.", cat.papel.titulo)
+        Cabecalho("Resumo financeiro")
         CampoSelecao("Apartamento", unidade, listOf("" to "Todos os apartamentos") + cat[APARTAMENTOS].itens.map { it.id.toString() to it.ficha().titulo }, { unidade = it })
         fontes.filter { it != DESPESAS || unidade.isBlank() }.forEach { s ->
             val dados = cat[s]

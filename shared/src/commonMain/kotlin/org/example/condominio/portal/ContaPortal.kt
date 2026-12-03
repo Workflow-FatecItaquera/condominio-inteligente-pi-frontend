@@ -23,7 +23,7 @@ fun PerfilPortal(ir:(Destino)->Unit){
     var foto by remember(me){mutableStateOf(me.texto("foto"))};var avisos by remember(me){mutableStateOf(me.texto("avisosAtivos")!="false")}
     var salvo by remember {mutableStateOf(false)}
     Pagina {
-        Cabecalho("Meu perfil",me.texto("email"),p.papel?.titulo)
+        Cabecalho("Meu perfil",me.texto("email"))
         Painel(Modifier.fillMaxWidth()){
             CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
             if(me.texto("foto").isNotBlank())CampoTexto("Referência antiga de foto (texto)",foto,{foto=it;salvo=false})
@@ -51,8 +51,8 @@ fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit){
     var buscando by remember{mutableStateOf<Boolean?>(null)};var avisar by remember{mutableStateOf(false)}
     val formulario=buscando ?: meus.all { it.texto("status")=="Aprovado" }
     Pagina{
-        if(formulario) Cabecalho("Encontrar meu condomínio","Escolha o condomínio e peça para entrar como morador ou porteiro. O responsável analisa cada pedido.","Participar")
-        else Cabecalho("Minhas solicitações","Acompanhe a situação dos seus pedidos e dos seus acessos.","Participar")
+        if(formulario) Cabecalho("Encontrar meu condomínio","Escolha o condomínio e peça para entrar como morador ou porteiro. O responsável analisa cada pedido.")
+        else Cabecalho("Minhas solicitações")
         if(!formulario){
             if(meus.isEmpty())Carregamento("Atualizando as suas solicitações…")
             meus.forEach { AcompanhamentoDoPedido(it){id->p.usarCondominio(id);ir(Destino(INICIO))} }
@@ -103,7 +103,7 @@ private fun AcompanhamentoDoPedido(v:LinhaJson,abrir:(Long)->Unit){
 @Composable
 fun SenhaPortal(){
     val p=LocalPortal.current;var atual by remember{mutableStateOf("")};var nova by remember{mutableStateOf("")};var repetir by remember{mutableStateOf("")}
-    Pagina { Cabecalho("Alterar senha","Após salvar, entre novamente com a nova senha.","Segurança")
+    Pagina { Cabecalho("Alterar senha","Após salvar, entre novamente com a nova senha.")
         CampoTexto("Senha atual",atual,{atual=it},senha=true);CampoTexto("Nova senha",nova,{nova=it},"Pelo menos 8 caracteres",senha=true);CampoTexto("Confirmar senha",repetir,{repetir=it},senha=true)
         Enviar("Salvar nova senha",nova.length>=8 && nova==repetir && atual.isNotBlank()){
             p.enviar(HttpMethod.Put,"/api/usuarios/me/senha",mapOf("atual" to atual,"nova" to nova));p.app.sessao.encerrar()
@@ -132,7 +132,7 @@ fun AgendaPortal(d:Destino,ir:(Destino)->Unit){
     var area by remember{mutableStateOf(d.areaId?.toString().orEmpty())}
     var data by remember{mutableStateOf(agora().date.toString())}
     Pagina{
-        Cabecalho("Agenda dos espaços","Consulte os horários disponíveis antes de reservar.","Reservas")
+        Cabecalho("Agenda dos espaços")
         SeletorRemoto("Área comum",rota("areascomuns"),area,{area=it})
         CampoData("Dia da reserva",data,{data=it})
         if(area.isNotBlank() && runCatching{kotlinx.datetime.LocalDate.parse(data)}.isSuccess)

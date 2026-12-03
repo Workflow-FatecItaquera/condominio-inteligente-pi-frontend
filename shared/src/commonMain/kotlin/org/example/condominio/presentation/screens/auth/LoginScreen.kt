@@ -18,7 +18,7 @@ import org.example.condominio.presentation.viewmodel.AuthViewModel
 
 @Composable
 fun LoginScreen(viewModel: AuthViewModel, aoEntrar: () -> Unit, aoCriarConta: () -> Unit, recuperar: () -> Unit) {
-    AcessoLume("Faça login", "Entre com o e-mail e a senha da sua conta.", false,
+    AcessoLume("Faça login", null, false,
         reacao = when {
             viewModel.mensagem != null -> Expressao.TRISTE
             viewModel.carregando -> Expressao.DUVIDA

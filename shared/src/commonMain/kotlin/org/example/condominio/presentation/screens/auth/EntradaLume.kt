@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -16,30 +18,42 @@ import androidx.compose.ui.unit.*
 import org.example.condominio.presentation.components.*
 
 private val vantagens = listOf(
-    Triple("building", "Gestão gratuita", "Crie sua conta e cadastre ou encontre o seu condomínio."),
-    Triple("link", "Um acesso, vários condomínios", "Alterne entre os vínculos e papéis autorizados."),
-    Triple("gate", "Lume Access", "Automação de portaria quando houver equipamento ativado.")
+    Triple("building", "Para quem vive o condomínio", "Síndicos, moradores e porteiros no mesmo sistema."),
+    Triple("link", "Um acesso, vários condomínios", "Troque de condomínio sem sair da conta."),
+    Triple("gate", "Lume Access", "Automação de portaria com equipamento ativado.")
 )
 
 /** Área institucional das telas largas. */
 @Composable
 private fun Institucional(modifier: Modifier) {
     BoxWithConstraints(modifier.background(CorAreia)) {
-        val alto = maxHeight >= 700.dp
-        if (alto) Predios(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 140.dp))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 48.dp, vertical = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        // Em janelas baixas o texto se compacta para o cenário continuar aparecendo.
+        val folgado = maxHeight >= 760.dp
+        val apertado = maxHeight < 620.dp
+        val intervalo = when { folgado -> 22.dp; apertado -> 12.dp; else -> 16.dp }
+        val tituloTamanho = when { folgado -> 38.sp; apertado -> 28.sp; else -> 32.sp }
+        // Altura do bloco de texto (com margens): o cenário ocupa só o que sobra abaixo dele.
+        var alturaTexto by remember { mutableIntStateOf(0) }
+        if (alturaTexto > 0) {
+            CenarioCondominio(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                alturaMaxima = (maxHeight - with(LocalDensity.current) { alturaTexto.toDp() }).coerceAtLeast(0.dp)
+            )
+        }
+        // wrapContentHeight: o verticalScroll repassa a altura mínima do painel ao filho, e a medição precisa da altura real.
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).wrapContentHeight(Alignment.Top)
+            .onSizeChanged { alturaTexto = it.height }.padding(horizontal = 48.dp, vertical = if (apertado) 22.dp else 32.dp),
+            verticalArrangement = Arrangement.spacedBy(intervalo)) {
             Marca()
-            Spacer(Modifier.height(if (alto) 26.dp else 0.dp))
-            Legenda("Gestão · Convivência · Automação")
-            Text("Uma plataforma aberta para a vida em condomínio.", color = CorTexto, fontSize = 38.sp, lineHeight = 43.sp,
-                letterSpacing = (-1.2).sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.widthIn(max = 460.dp))
+            if (folgado) Spacer(Modifier.height(18.dp))
+            Text("Gestão gratuita para o seu condomínio.", color = CorTexto, fontSize = tituloTamanho, lineHeight = tituloTamanho * 1.14f,
+                letterSpacing = (-1).sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.widthIn(max = 430.dp))
             vantagens.forEach { (icone, titulo, texto) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(44.dp).background(CorTerracota, CircleShape), contentAlignment = Alignment.Center) { Icone(icone, CorFundo) }
+                    Box(Modifier.size(if (apertado) 36.dp else 44.dp).background(CorTerracota, CircleShape), contentAlignment = Alignment.Center) { Icone(icone, CorFundo) }
                     Column(Modifier.widthIn(max = 380.dp)) {
                         Text(titulo, color = CorTexto, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(texto, color = CorTexto, fontSize = 14.sp, lineHeight = 19.sp)
+                        if (!apertado) Text(texto, color = CorTexto, fontSize = 14.sp, lineHeight = 19.sp)
                     }
                 }
             }
@@ -58,7 +72,7 @@ private fun Simbolo(expressao: Expressao, tamanho: Dp) {
 }
 
 @Composable
-fun AcessoLume(titulo: String, descricao: String, cadastro: Boolean, reacao: Expressao = Expressao.NORMAL, conteudo: @Composable () -> Unit) {
+fun AcessoLume(titulo: String, descricao: String?, cadastro: Boolean, reacao: Expressao = Expressao.NORMAL, conteudo: @Composable () -> Unit) {
     var senhaEmFoco by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo)) {
         val amplo = maxWidth >= 860.dp
@@ -79,7 +93,7 @@ fun AcessoLume(titulo: String, descricao: String, cadastro: Boolean, reacao: Exp
                             Simbolo(if (senhaEmFoco) Expressao.SONO else if (cadastro) Expressao.FELIZ else reacao, simbolo)
                         }
                         Text(titulo, color = CorFundo, fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-1).sp, fontWeight = FontWeight.ExtraBold)
-                        Text(descricao, color = CorFundo, fontSize = 15.sp, lineHeight = 21.sp)
+                        descricao?.let { Text(it, color = CorFundo, fontSize = 15.sp, lineHeight = 21.sp) }
                         CompositionLocalProvider(LocalRotulo provides CorFundo, LocalFocoSenha provides { senhaEmFoco = it }) { conteudo() }
                     }
                 }
@@ -100,7 +114,7 @@ fun LinkDeAcesso(texto: String, acao: () -> Unit) {
 
 @Composable
 fun BoasVindas(entrar: () -> Unit, cadastrar: () -> Unit, conhecer: () -> Unit) {
-    AcessoLume("Faça parte do Lume.", "Crie sua conta gratuita para encontrar ou cadastrar um condomínio. Gestão para quem mora, administra ou cuida da portaria.", false) {
+    AcessoLume("Crie sua conta", "Depois do cadastro, encontre o seu condomínio ou registre um novo.", false) {
         BotaoPrimario("Criar minha conta", cadastrar)
         BotaoSecundario("Entrar", entrar)
         LinkDeAcesso("Conhecer o Lume", conhecer)
@@ -110,8 +124,8 @@ fun BoasVindas(entrar: () -> Unit, cadastrar: () -> Unit, conhecer: () -> Unit) 
 @Composable
 fun Introducao(entrar: () -> Unit, cadastrar: () -> Unit) {
     var etapa by remember { mutableIntStateOf(0) }
-    val textos = listOf("Gestão" to " gratuita para qualquer condomínio.", "Reservas," to " visitantes e encomendas em um só lugar.",
-        "Automação" to " modular, quando o condomínio quiser.")
+    val textos = listOf("Gestão" to " gratuita para qualquer condomínio.", "Reservas," to " visitantes e encomendas no mesmo sistema.",
+        "Automação" to " opcional, com dispositivos vendidos à parte.")
     Pagina {
         Marca()
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {

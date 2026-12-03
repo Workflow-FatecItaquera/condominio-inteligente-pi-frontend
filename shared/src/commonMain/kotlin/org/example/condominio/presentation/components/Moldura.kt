@@ -81,7 +81,6 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Marca(true)
                 Spacer(Modifier.height(12.dp))
-                Legenda("Navegação", CorAreia)
                 principais.forEach { LinkMenu(it, ativo(it), true, abrir) }
                 Spacer(Modifier.height(12.dp))
                 Legenda(perfil, CorAreia)
@@ -106,7 +105,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                             (principais+gestao).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}, modifier = Modifier.mao()) }
                         }
                     }
-                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual && it.destino.pagina in listOf(CENTRAL_PORTARIA,EQUIPAMENTOS,PLATAFORMA_IOT) }?.texto ?: "Gestão e convivência", color = CorTexto, fontWeight = FontWeight.Bold)
+                    if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual }?.texto.orEmpty(), color = CorTexto, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     if (!topoApertado && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
                     if (perfil.isNotBlank()) Row(Modifier.clip(RoundedCornerShape(50)).background(CorTexto).mao().clickable { abrir(Destino(PERFIL)) }

@@ -33,7 +33,7 @@ fun AgendaScreen(areaInicial: Long?, abrir: (Destino) -> Unit) {
     var horario by remember(area,dia) { mutableStateOf<Int?>(null) }
     val areaAtual = area
     Pagina {
-        Cabecalho("Agenda dos espaços", "Escolha o dia e um período de duas horas.", "Reservas")
+        Cabecalho("Agenda dos espaços", "Escolha o dia e um período de duas horas.")
         CampoSelecao("Área comum", area?.toString().orEmpty(), espacos.map { it.id.toString() to it.nome }, { area = it.toLongOrNull() })
         if (espacos.isEmpty() && !cat[AREAS].carregando) Text(cat[AREAS].erro ?: "Nenhuma área comum cadastrada.", color = CorTextoSecundario)
         Painel(Modifier.fillMaxWidth()) {

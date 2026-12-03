@@ -44,7 +44,7 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
             .any { it.contains(busca.trim(), ignoreCase = true) }
     }
     Pagina {
-        Cabecalho(s.titulo, categoria = cat.papel.titulo)
+        Cabecalho(s.titulo)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MascoteLume(Expressao.FELIZ, Modifier.size(42.dp, 52.dp))
             Text(s.guia, color = CorTextoSecundario, modifier = Modifier.weight(1f))

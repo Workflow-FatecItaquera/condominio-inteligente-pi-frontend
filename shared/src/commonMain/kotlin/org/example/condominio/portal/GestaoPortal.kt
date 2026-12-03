@@ -19,7 +19,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
     Pagina{
         when(d.pagina){
             FINANCAS->{
-                Cabecalho("Finanças","Escolha os lançamentos que deseja consultar.",p.papel?.titulo)
+                Cabecalho("Finanças")
                 listOf("cobrancas","pagamentos","despesas").mapNotNull(p::modulo).forEach { m->Linha(m.texto("titulo"),"Consultar lançamentos",m.texto("icone")){ir(Destino(LISTA,m.texto("id")))} }
             }
             APROVACOES->{
@@ -29,7 +29,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
                     itens.forEach { e->Linha(e.texto("tituloExibicao"),p.modulo(e.texto("recurso"))?.texto("titulo").orEmpty(),"check"){ir(Destino(DETALHE,e.texto("recurso"),e.id()))} }}
             }
             PERMISSOES->{
-                var papel by remember{mutableStateOf("MORADOR")};Cabecalho("Permissões por perfil","As alterações valem para as próximas operações do perfil.","Governança")
+                var papel by remember{mutableStateOf("MORADOR")};Cabecalho("Permissões por perfil","As alterações valem para as próximas operações do perfil.")
                 CampoSelecao("Perfil",papel,Papel.entries.filter { it!=Papel.ADMIN }.map {it.name to it.titulo},{papel=it})
                 Remoto("/api/governanca/permissoes"){v->
                     v.objetos().filter { it.texto("papel")==papel && it.texto("maximo")!="-" }.forEach { e->
@@ -45,7 +45,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
             }
             CREDENCIAL->{
                 var codigo by remember{mutableStateOf("")};var retorno by remember{mutableStateOf("")}
-                Cabecalho("Validar credencial","Informe o código apresentado pelo visitante.","Portaria")
+                Cabecalho("Validar credencial","Informe o código apresentado pelo visitante.")
                 CampoTexto("Código da visita",codigo,{codigo=it;retorno=""})
                 Enviar("Validar e registrar entrada",codigo.isNotBlank()){
                     val e=p.enviar(HttpMethod.Post,"/api/portaria/validar",mapOf("codigo" to codigo)).jsonObject

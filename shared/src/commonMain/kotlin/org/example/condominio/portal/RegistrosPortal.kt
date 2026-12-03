@@ -65,7 +65,7 @@ fun ListaPortal(d:Destino,ir:(Destino)->Unit){
     var busca by rememberSaveable(k){mutableStateOf("")};var filtro by rememberSaveable(k){mutableStateOf("")}
     var pagina by rememberSaveable(k,p.cond){mutableIntStateOf(0)}
     Pagina {
-        Cabecalho(m.texto("titulo"),categoria=p.papel?.titulo)
+        Cabecalho(m.texto("titulo"))
         if(m.texto("criar")=="true")BotaoPrimario(if(k=="reservas")"Escolher espaço" else "Adicionar registro",{
             ir(when { k=="reservas"->Destino(AGENDA,"reservas");k=="vinculos"->Destino(PRIMEIRO_ACESSO);else->Destino(FORMULARIO,k) })
         })
@@ -145,7 +145,7 @@ fun AcoesDoServidor(k:String,id:Long){
 fun FormularioPortal(d:Destino,voltar:()->Unit){
     val p=LocalPortal.current;val k=d.servicoId ?: return;val m=p.modulo(k) ?: return
     Pagina {
-        Cabecalho(if(d.id==null)"Novo registro" else "Editar registro",categoria=m.texto("titulo"))
+        Cabecalho(if(d.id==null)"Novo registro" else "Editar registro",contexto=m.texto("titulo"))
         if(d.id!=null)Remoto(rota(k)+"/${d.id}"){Editor(d,m,it.jsonObject,voltar)}else Editor(d,m,JsonObject(emptyMap()),voltar)
     }
 }

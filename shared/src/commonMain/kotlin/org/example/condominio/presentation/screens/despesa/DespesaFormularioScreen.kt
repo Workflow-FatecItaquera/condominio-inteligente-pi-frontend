@@ -36,7 +36,6 @@ fun DespesaFormularioScreen(viewModel: DespesaViewModel, aoVoltar: () -> Unit, a
 
     TelaBase(
         if (edicao) "Editar despesa" else "Cadastrar despesa",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

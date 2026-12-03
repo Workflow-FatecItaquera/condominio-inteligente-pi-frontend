@@ -20,38 +20,34 @@ fun InicioPortal(ir:(Destino)->Unit){
     val semCondominio=p.papel==MORADOR && p.condominios.isEmpty()
     Pagina {
         Cabecalho(if(p.papel==ADMIN)"Plataforma Lume" else "Olá, ${p.me.texto("nome").substringBefore(' ')}.",
-            when{semCondominio->"Sua conta está pronta. Entre num condomínio ou cadastre o seu."
-                p.papel==PORTARIA->"Acompanhe o movimento da portaria."
-                p.papel==MORADOR->"Sua vida no condomínio, num só lugar."
-                p.papel==ADMIN->"Condomínios, contas e equipamentos da plataforma."
-                else->"Acompanhe a gestão do condomínio."},p.papel?.titulo)
+            "Sua conta está pronta. Entre num condomínio ou cadastre o seu.".takeIf { semCondominio })
         SeletorCondominioAtivo()
         if(ativo?.texto("statusVerificacao")=="PENDENTE")Aviso("Condomínio cadastrado e aguardando verificação da plataforma: ainda não aparece na busca nem recebe pedidos.",TipoAviso.ATENCAO)
         if(semCondominio) {
             val pedido=links.any{it.texto("status")=="Aguardando"}
             val recusado=!pedido && links.any{it.texto("status")=="Recusado"}
-            Destaque(if(pedido)"Solicitação enviada" else if(recusado)"Solicitação recusada" else "Primeiros passos",
-                if(pedido)"Aguardando aprovação" else if(recusado)"Pedido não aprovado" else "Encontre o seu condomínio",
-                if(pedido || recusado)"Acompanhar solicitações" else "Encontrar condomínio"){ir(Destino(PRIMEIRO_ACESSO))}
+            Destaque(if(pedido)"Aguardando aprovação" else if(recusado)"Pedido não aprovado" else "Encontre o seu condomínio",
+                if(pedido || recusado)"Acompanhar solicitações" else "Encontrar condomínio",
+                if(pedido)"Solicitação enviada" else if(recusado)"Solicitação recusada" else null){ir(Destino(PRIMEIRO_ACESSO))}
             Linha("Cadastrar meu condomínio","Você passa a ser o síndico; a plataforma verifica o cadastro","building"){ir(Destino(FORMULARIO,"condominios"))}
             Linha("Atualizar situação","Consultar a decisão sobre o pedido","refresh"){p.versao++}
             LinhasDeEquipamentos(ir)
             return@Pagina
         }
         when(p.papel){
-            MORADOR -> if(unidade!=null) Destaque("Minha unidade",unidade.texto("unidade"),"Ver detalhes") {ir(Destino(DETALHE,"apartamentos",unidade.id("apartamentoId")))}
-                else Destaque("Primeiro acesso",if(links.any{it.texto("status")=="Aguardando"})"Vínculo em análise" else "Vincule sua unidade","Consultar vínculo"){ir(Destino(PRIMEIRO_ACESSO))}
-            PORTARIA -> if(p.acessaPortaria) Destaque("Controle de acesso","Central de portaria","Abrir a central"){ir(Destino(CENTRAL_PORTARIA))}
-                else Destaque("Portaria","Encomendas do condomínio","Abrir encomendas"){ir(Destino(LISTA,"encomendas"))}
-            SINDICO -> Destaque("Gestão local","Solicitações de ingresso","Abrir aprovações"){ir(Destino(APROVACOES))}
-            else -> Destaque("Administração global","Condomínios e verificações","Consultar condomínios"){ir(Destino(LISTA,"condominios"))}
+            MORADOR -> if(unidade!=null) Destaque(unidade.texto("unidade"),"Ver detalhes","Minha unidade") {ir(Destino(DETALHE,"apartamentos",unidade.id("apartamentoId")))}
+                else Destaque(if(links.any{it.texto("status")=="Aguardando"})"Vínculo em análise" else "Vincule sua unidade","Consultar vínculo"){ir(Destino(PRIMEIRO_ACESSO))}
+            PORTARIA -> if(p.acessaPortaria) Destaque("Central de portaria","Abrir a central"){ir(Destino(CENTRAL_PORTARIA))}
+                else Destaque("Encomendas do condomínio","Abrir encomendas"){ir(Destino(LISTA,"encomendas"))}
+            SINDICO -> Destaque("Solicitações de ingresso","Abrir aprovações"){ir(Destino(APROVACOES))}
+            else -> Destaque("Condomínios e verificações","Consultar condomínios"){ir(Destino(LISTA,"condominios"))}
         }
         if(p.papel==MORADOR) {
             val acoes=listOfNotNull(
                 Triple("Autorizar visita","pass","visitas").takeIf { p.modulo("visitas")?.texto("criar")=="true" },
                 Triple("Cadastrar visitante","person","visitantes").takeIf { p.modulo("visitantes")?.texto("criar")=="true" },
                 Triple("Relatar ocorrência","flag","ocorrencias").takeIf { p.modulo("ocorrencias")?.texto("criar")=="true" })
-            if(acoes.isNotEmpty()) { Secao("O que você precisa agora?");Grade(acoes,230){ (titulo,icone,id)->AcaoRapida(titulo,icone){ir(Destino(FORMULARIO,id))} } }
+            if(acoes.isNotEmpty()) { Secao("Ações rápidas");Grade(acoes,230){ (titulo,icone,id)->AcaoRapida(titulo,icone){ir(Destino(FORMULARIO,id))} } }
         }
         if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         if(p.papel==PORTARIA && p.modulo("visitas")!=null) Linha("Validar credencial","Registrar a entrada pelo código da visita","pass"){ir(Destino(CREDENCIAL))}
@@ -61,7 +57,7 @@ fun InicioPortal(ir:(Destino)->Unit){
         Remoto("/api/indicadores"+p.filtro()) { dados ->
             // O total de unidades do condomínio não diz nada ao morador.
             val numeros=dados.jsonObject.entries.filter { p.papel!=MORADOR || it.key!="Unidades" }
-            if(numeros.isNotEmpty()) Secao("Agora")
+            if(numeros.isNotEmpty()) Secao("Resumo")
             Grade(numeros,200){ (k,v)->
                 val destino=when(k){"Contas ativas"->Destino(LISTA,"membros");"Condomínios"->Destino(LISTA,"condominios");"Unidades"->Destino(LISTA,"apartamentos")
                     "Aprovações pendentes"->Destino(APROVACOES);"Visitas autorizadas"->Destino(LISTA,"visitas");"Encomendas na portaria"->Destino(LISTA,"encomendas")
@@ -119,7 +115,7 @@ fun ServicosPortal(ir:(Destino)->Unit){
         "Cadastros" to listOf("condominios","apartamentos","membros","ocupacoes","usuarios","vinculos","veiculos","dependentes","pets"),
         "Governança" to listOf("politicas","paginas","site"))
     Pagina {
-        Cabecalho("Central de serviços",categoria=p.papel?.titulo)
+        Cabecalho("Central de serviços")
         if(p.papel==ADMIN)FiltroCondominio()
         if(p.acessaPortaria)Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         LinhasDeEquipamentos(ir)

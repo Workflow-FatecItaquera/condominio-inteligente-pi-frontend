@@ -38,7 +38,6 @@ fun OcorrenciaFormularioScreen(viewModel: OcorrenciaViewModel, aoVoltar: () -> U
 
     TelaBase(
         if (edicao) "Editar ocorrência" else "Cadastrar ocorrência",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

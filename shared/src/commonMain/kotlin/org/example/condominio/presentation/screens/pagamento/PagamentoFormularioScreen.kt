@@ -37,7 +37,6 @@ fun PagamentoFormularioScreen(viewModel: PagamentoViewModel, aoVoltar: () -> Uni
 
     TelaBase(
         if (edicao) "Editar pagamento" else "Cadastrar pagamento",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

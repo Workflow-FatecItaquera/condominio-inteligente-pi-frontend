@@ -41,7 +41,7 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     val condominio = app.sessao.condominio
     if (condominio == null || !portal.gerenciaEquipamentos) {
         Pagina {
-            Cabecalho("Equipamentos", categoria = "Gestão")
+            Cabecalho("Equipamentos")
             Text("Disponível para o síndico de um condomínio verificado.", color = CorTextoSecundario)
         }
         return
@@ -54,7 +54,7 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     }
     LaunchedEffect(vm, portal.versao) { vm.acompanhar() }
     Pagina {
-        Cabecalho("Equipamentos", "Ative e configure o Lume Access deste condomínio.", "Gestão")
+        Cabecalho("Equipamentos", "Ative e configure o Lume Access deste condomínio.")
         SeletorCondominioAtivo()
         Text("O cadastro e o controle manual de visitantes são gratuitos e funcionam mesmo sem equipamentos.",
             color = CorTextoSecundario, fontSize = 13.sp)
@@ -114,7 +114,7 @@ private fun Ativacao(vm: EquipamentosViewModel) {
         Secao("Ativar equipamento")
         Text("Use o identificador e o código fornecidos pela plataforma. Um equipamento desativado volta com o mesmo código.",
             color = CorTextoSecundario, fontSize = 13.sp)
-        CampoTexto("Identificador (deviceId)", vm.identificador, { vm.identificador = it }, "Ex.: condominio-esp32-01")
+        CampoTexto("Identificador do equipamento", vm.identificador, { vm.identificador = it }, "Ex.: condominio-esp32-01")
         CampoTexto("Código de ativação", vm.codigo, { vm.codigo = it }, senha = true)
         CampoTexto("Nome de exibição (opcional)", vm.novoNome, { vm.novoNome = it.take(100) })
         CampoTexto("Localização (opcional)", vm.novaLocalizacao, { vm.novaLocalizacao = it.take(150) })
@@ -125,14 +125,14 @@ private fun Ativacao(vm: EquipamentosViewModel) {
 @Composable
 private fun Catalogo(vm: EquipamentosViewModel) {
     Painel(Modifier.fillMaxWidth()) {
-        Secao("Produtos IoT")
+        Secao("Dispositivos Lume")
         ConteudoCarga(vm.produtos, null) { produtos ->
             if (produtos.isEmpty()) EstadoVazio("Nenhum produto no catálogo.")
             produtos.forEach { p ->
                 Text(p.nome, color = CorTexto, fontWeight = FontWeight.SemiBold)
                 Text(p.descricao, color = CorTextoSecundario, fontSize = 13.sp)
-                Text(if (p.disponivelParaVenda) "Disponível para aquisição" else "Sem venda pelo aplicativo",
-                    color = CorTextoSecundario, fontSize = 12.sp)
+                // Nenhum dispositivo está à venda. A situação comercial não interfere em ativar ou operar um equipamento.
+                Text("Indisponível atualmente", color = CorTextoSecundario, fontSize = 12.sp)
             }
         }
     }
@@ -147,9 +147,8 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
     }
     var desativando by remember(d.id) { mutableStateOf(false) }
     Painel(Modifier.fillMaxWidth()) {
-        Legenda("Configuração")
         Secao(d.nome.ifBlank { d.deviceId })
-        SelectionContainer { Text("deviceId: ${d.deviceId} (não é alterado)", color = CorTextoSecundario, fontSize = 13.sp) }
+        SelectionContainer { Text("Identificador: ${d.deviceId} (não pode ser alterado)", color = CorTextoSecundario, fontSize = 13.sp) }
         CampoTexto("Nome de exibição", vm.nome, { vm.nome = it.take(100) })
         CampoTexto("Localização", vm.localizacao, { vm.localizacao = it.take(150) }, "Ex.: Entrada principal")
         if (vm.areas.isNotEmpty()) CampoSelecao("Área comum (opcional)", vm.areaId,

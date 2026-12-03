@@ -23,7 +23,7 @@ fun CentralPortariaTela(ir: (Destino) -> Unit) {
     val condominio = app.sessao.condominio
     if (condominio == null || !portal.acessaPortaria) {
         Pagina {
-            Cabecalho("Central de portaria", categoria = "Portaria")
+            Cabecalho("Central de portaria")
             Text("Disponível para a portaria e o síndico de um condomínio verificado.", color = CorTextoSecundario)
         }
         return

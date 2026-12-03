@@ -37,7 +37,6 @@ fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Uni
 
     TelaBase(
         if (edicao) "Editar encomenda" else "Cadastrar encomenda",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

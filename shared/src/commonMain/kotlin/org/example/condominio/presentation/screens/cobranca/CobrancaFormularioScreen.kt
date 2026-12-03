@@ -36,7 +36,6 @@ fun CobrancaFormularioScreen(viewModel: CobrancaViewModel, aoVoltar: () -> Unit,
 
     TelaBase(
         if (edicao) "Editar cobrança" else "Cadastrar cobrança",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

@@ -34,7 +34,6 @@ fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, a
 
     TelaBase(
         if (edicao) "Editar usuário" else "Cadastrar usuário",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

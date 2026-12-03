@@ -35,7 +35,6 @@ fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () ->
 
     TelaBase(
         if (edicao) "Editar apartamento" else "Cadastrar apartamento",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

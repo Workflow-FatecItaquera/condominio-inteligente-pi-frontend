@@ -46,13 +46,11 @@ fun Legenda(texto: String, cor: Color = CorTerracota) {
 }
 
 @Composable
-fun Cabecalho(titulo: String, descricao: String? = null, categoria: String? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        categoria?.let {
-            Box(Modifier.clip(RoundedCornerShape(50)).background(CorAreia).padding(horizontal = 11.dp, vertical = 5.dp)) { Legenda(it, CorTexto) }
-        }
+fun Cabecalho(titulo: String, descricao: String? = null, contexto: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Contexto: o módulo acima de um registro, em texto simples. Só quando ajuda a se localizar.
+        contexto?.let { Text(it, fontSize = 13.sp, color = CorTextoSecundario) }
         Text(titulo, fontWeight = FontWeight.ExtraBold, color = CorTexto, fontSize = 30.sp, lineHeight = 35.sp, letterSpacing = (-1).sp)
-        Box(Modifier.size(44.dp, 4.dp).background(CorTerracota, RoundedCornerShape(50)))
         descricao?.let { Text(it, fontSize = 15.sp, lineHeight = 21.sp, color = CorTextoSecundario) }
     }
 }
@@ -73,10 +71,9 @@ fun Painel(modifier: Modifier = Modifier, conteudo: @Composable ColumnScope.() -
 }
 
 @Composable
-fun GuiaLumi(titulo: String, texto: String, modifier: Modifier = Modifier) {
+fun GuiaLumi(texto: String, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(19.dp)).background(CorAreia).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Legenda(titulo)
         MascoteLume(Expressao.DUVIDA, Modifier.align(Alignment.CenterHorizontally).size(65.dp, 88.dp))
         Text(texto, color = CorTexto, fontSize = 14.sp, lineHeight = 20.sp)
     }
@@ -92,13 +89,18 @@ fun Pagina(conteudo: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun <T> Grade(itens: List<T>, largura: Int = 155, conteudo: @Composable (T) -> Unit) {
+fun <T> Grade(itens: List<T>, largura: Int = 155, alturaIgual: Boolean = false, conteudo: @Composable (T) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val colunas = ((maxWidth.value + 10) / (largura + 10)).toInt().coerceIn(1, minOf(4, itens.size.coerceAtLeast(1)))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itens.chunked(colunas).forEach { linha ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    linha.forEach { item -> Box(Modifier.weight(1f)) { conteudo(item) } }
+                // alturaIgual exige conteúdo sem BoxWithConstraints (medida intrínseca).
+                val altura = if (alturaIgual) Modifier.height(IntrinsicSize.Max) else Modifier
+                Row(Modifier.fillMaxWidth().then(altura), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    linha.forEach { item ->
+                        val celula = if (alturaIgual) Modifier.weight(1f).fillMaxHeight() else Modifier.weight(1f)
+                        Box(celula, propagateMinConstraints = alturaIgual) { conteudo(item) }
+                    }
                     repeat(colunas - linha.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -146,15 +148,15 @@ fun AcaoRapida(titulo: String, icone: String, acao: () -> Unit) {
 }
 
 @Composable
-fun Destaque(categoria: String, titulo: String, link: String, acao: () -> Unit) {
+fun Destaque(titulo: String, link: String, estado: String? = null, acao: () -> Unit) {
     val forma = RoundedCornerShape(22.dp)
     Row(Modifier.fillMaxWidth().clip(forma).background(DegradeLume).mao().clickable(onClick = acao).padding(22.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Legenda(categoria, CorAreia)
+            estado?.let { Text(it, color = CorAreia, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             Text(titulo, color = CorFundo, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 31.sp)
             Box(Modifier.clip(RoundedCornerShape(50)).background(CorFundo).padding(horizontal = 14.dp, vertical = 8.dp)) {
-                Text("$link  →", color = CorTexto, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(link, color = CorTexto, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
         Box(Modifier.size(96.dp,116.dp),contentAlignment=Alignment.Center){

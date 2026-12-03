@@ -34,7 +34,7 @@ fun PlataformaIotTela() {
     val app = portal.app
     if (!portal.administraPlataforma) {
         Pagina {
-            Cabecalho("Equipamentos da plataforma", categoria = "Administração")
+            Cabecalho("Equipamentos da plataforma")
             Text("Exclusivo do administrador da plataforma.", color = CorTextoSecundario)
         }
         return
@@ -45,7 +45,7 @@ fun PlataformaIotTela() {
     LaunchedEffect(vm, portal.versao) { vm.atualizar() }
     var liberando by remember { mutableStateOf<Dispositivo?>(null) }
     Pagina {
-        Cabecalho("Equipamentos da plataforma", "Autorize, libere e diagnostique equipamentos.", "Administração")
+        Cabecalho("Equipamentos da plataforma", "Autorize, libere e diagnostique equipamentos.")
         BotaoSecundario("Atualizar", vm::recarregar)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val formulario: @Composable () -> Unit = { Diagnostico(vm); Registro(vm) }

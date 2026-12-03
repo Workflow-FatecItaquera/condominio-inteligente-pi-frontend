@@ -36,7 +36,6 @@ fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Uni
 
     TelaBase(
         if (edicao) "Editar área comum" else "Cadastrar área comum",
-        "Confira os dados antes de salvar."
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

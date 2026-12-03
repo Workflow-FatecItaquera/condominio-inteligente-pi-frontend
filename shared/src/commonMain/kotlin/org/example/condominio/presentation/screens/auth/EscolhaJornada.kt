@@ -34,8 +34,6 @@ fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -
                 }
                 Text("Como você deseja utilizar o Lume?", color = CorTexto, fontWeight = FontWeight.ExtraBold,
                     fontSize = if (ladoALado) 34.sp else 28.sp, lineHeight = if (ladoALado) 40.sp else 34.sp, letterSpacing = (-1).sp)
-                Text("Escolha como deseja começar sua experiência com o Lume.", color = CorTextoSecundario, fontSize = 15.sp, lineHeight = 21.sp)
-
                 val encontrar: @Composable (Modifier) -> Unit = { m ->
                     BlocoDaJornada(
                         m, "search", "Encontrar meu condomínio",
@@ -48,7 +46,7 @@ fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -
                     BlocoDaJornada(
                         m, "building", "Cadastrar meu condomínio",
                         "Sou síndico e quero começar a gerenciar meu condomínio gratuitamente.",
-                        listOf("Cadastre seu condomínio.", "Organize moradores e unidades.", "Gerencie sua comunidade em um só lugar."),
+                        listOf("Cadastre seu condomínio.", "Organize moradores e unidades.", "Aprove moradores e porteiros."),
                         "Cadastrar condomínio", escuro = true
                     ) { escolher(Jornada.CADASTRAR) }
                 }

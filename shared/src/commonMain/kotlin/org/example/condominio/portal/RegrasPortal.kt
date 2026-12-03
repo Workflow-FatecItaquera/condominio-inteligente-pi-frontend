@@ -27,7 +27,7 @@ fun RegrasPortal(ir:(Destino)->Unit) {
         "paginas" to "Cada página tem um endereço exclusivo. A publicação torna o conteúdo acessível no site."
     )
     Pagina {
-        Cabecalho("Entidades e regras",categoria="Governança")
+        Cabecalho("Entidades e regras")
         orientacoes.forEach { (id,regra) ->
             portal.modulo(id)?.let { m -> Linha(m.texto("titulo"),regra,m.texto("icone")){ir(Destino(PaginaLume.LISTA,id))} }
         }
