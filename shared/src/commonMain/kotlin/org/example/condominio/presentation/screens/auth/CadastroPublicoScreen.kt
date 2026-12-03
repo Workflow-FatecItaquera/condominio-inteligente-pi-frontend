@@ -14,9 +14,12 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.viewmodel.AuthViewModel
 
 @Composable
-fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoVoltar: () -> Unit, paraCondominio: Boolean = false) {
-    val orientacao = if (paraCondominio) "Primeiro, crie sua conta. Em seguida abrimos o cadastro do condomínio."
-    else "Crie sua conta gratuita. Depois, cadastre ou encontre o seu condomínio."
+fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoVoltar: () -> Unit, jornada: Jornada? = null, aoTrocar: () -> Unit = {}) {
+    val orientacao = when (jornada) {
+        Jornada.ENCONTRAR -> "Primeiro, crie sua conta. Em seguida você encontra o seu condomínio."
+        Jornada.CADASTRAR -> "Primeiro, crie sua conta. Em seguida abrimos o cadastro do condomínio."
+        null -> "Crie sua conta gratuita. Depois, cadastre ou encontre o seu condomínio."
+    }
     AcessoLume("Cadastre-se", orientacao, true) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -40,7 +43,8 @@ fun CadastroPublicoScreen(viewModel: AuthViewModel, aoCadastrar: () -> Unit, aoV
                 aoClicar = { viewModel.registrar(aoCadastrar) },
                 habilitado = !viewModel.carregando
             )
-            LinkDeAcesso("Já tenho conta: voltar ao login", aoVoltar)
+            LinkDeAcesso("Já tenho conta: entrar", aoVoltar)
+            LinkDeAcesso("Mudar minha escolha", aoTrocar)
         }
     }
 

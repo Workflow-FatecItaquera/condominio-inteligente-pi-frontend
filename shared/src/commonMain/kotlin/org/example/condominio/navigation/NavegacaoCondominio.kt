@@ -2,6 +2,7 @@ package org.example.condominio.navigation
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
@@ -24,15 +25,15 @@ import org.example.condominio.presentation.viewmodel.AuthViewModel
 @Composable
 fun NavegacaoCondominio(container:AppContainer) {
     val sessao=container.sessao
-    // Fica acima da chave da sessão: quem pediu "Cadastrar meu condomínio" chega ao formulário depois de entrar.
-    val querCadastrarCondominio=remember { mutableStateOf(false) }
+    // Fica acima da chave da sessão: a jornada escolhida antes do cadastro continua depois de entrar.
+    val jornada=rememberSaveable { mutableStateOf("") }
     key(sessao.token,sessao.condominio,sessao.papel) {
-        SessaoCondominio(container,querCadastrarCondominio)
+        SessaoCondominio(container,jornada)
     }
 }
 
 @Composable
-private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: MutableState<Boolean>) {
+private fun SessaoCondominio(container: AppContainer, jornada: MutableState<String>) {
     val sessao=container.sessao
     val portal=remember { Portal(container) }
     val autenticado=sessao.autenticado
@@ -41,6 +42,8 @@ private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: M
     fun voltar(){if(pilha.size>1)pilha.removeAt(pilha.lastIndex)}
     fun ir(d:Destino){
         if(pilha.last()==d)return
+        // Antes de entrar, voltar a uma tela já aberta não a empilha outra vez.
+        if(!autenticado && d in pilha){while(pilha.last()!=d)pilha.removeAt(pilha.lastIndex);return}
         if(d.pagina in listOf(INICIO,SERVICOS,ATIVIDADES,PERFIL)){
             while(pilha.size>1)pilha.removeAt(pilha.lastIndex)
             if(d.pagina==INICIO)return
@@ -59,30 +62,36 @@ private fun SessaoCondominio(container: AppContainer, querCadastrarCondominio: M
         }
     }
     val catalogo = if (autenticado) lembrarCatalogo(container, portal) else null
-    LaunchedEffect(autenticado,querCadastrarCondominio.value) {
-        if(autenticado && querCadastrarCondominio.value){
-            querCadastrarCondominio.value=false
-            ir(Destino(FORMULARIO,CONDOMINIOS.id))
+    // A jornada só sobrevive no caminho que leva a entrar: voltar ou sair dele a descarta.
+    LaunchedEffect(atual.pagina) { if(!autenticado && atual.pagina !in listOf(CADASTRO,LOGIN,RECUPERAR)) jornada.value="" }
+    // Depois de entrar, a jornada é consumida uma única vez. O servidor continua decidindo o que a conta pode.
+    LaunchedEffect(autenticado) {
+        if(autenticado){
+            val escolhida=Jornada.entries.find { it.name==jornada.value }
+            jornada.value=""
+            if(escolhida==Jornada.ENCONTRAR && !portal.administraPlataforma) ir(Destino(PRIMEIRO_ACESSO))
+            if(escolhida==Jornada.CADASTRAR && portal.modulo(CONDOMINIOS.id)?.texto("criar")=="true") ir(Destino(FORMULARIO,CONDOMINIOS.id))
         }
     }
-    fun entrarPeloSite(){querCadastrarCondominio.value=false;ir(Destino(LOGIN))}
-    fun criarConta(paraCondominio:Boolean){querCadastrarCondominio.value=paraCondominio;ir(Destino(CADASTRO))}
+    fun entrar(){jornada.value="";ir(Destino(LOGIN))}
+    fun criarConta()=ir(Destino(JORNADA))
     @Composable
-    fun PaginaComercial()=SiteTela({entrarPeloSite()},{criarConta(false)},aoCadastrarCondominio={criarConta(true)})
+    fun PaginaComercial()=SiteTela({entrar()},{criarConta()})
     CompositionLocalProvider(LocalPortal provides portal) {
         val telas:@Composable ()->Unit = {
             NavDisplay(backStack=pilha,onBack=::voltar,entryProvider=entryProvider { entry<Destino> { d ->
                 if(!autenticado){
                     val vm=viewModel { AuthViewModel(container.autenticacao,sessao) }
                     when(d.pagina){
-                        LOGIN -> LoginScreen(vm,{}, {ir(Destino(CADASTRO))},{ir(Destino(RECUPERAR))})
-                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))},querCadastrarCondominio.value)
+                        LOGIN -> LoginScreen(vm,{}, {criarConta()},{ir(Destino(RECUPERAR))})
+                        JORNADA -> EscolhaJornada({jornada.value=it.name;ir(Destino(CADASTRO))},{entrar()},::voltar)
+                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))},Jornada.entries.find { it.name==jornada.value },::voltar)
                         RECUPERAR -> RecuperarTela {ir(Destino(LOGIN))}
-                        INTRO -> Introducao({ir(Destino(LOGIN))},{ir(Destino(CADASTRO))})
+                        INTRO -> Introducao({entrar()},{criarConta()})
                         SITE_PUBLICO -> PaginaComercial()
                         // A Web começa na página comercial; os aplicativos, na entrada.
                         else -> if(LocalPlataforma.current==Plataforma.WEB) PaginaComercial()
-                            else BoasVindas({ir(Destino(LOGIN))},{criarConta(false)},{ir(Destino(INTRO))})
+                            else BoasVindas({entrar()},{criarConta()},{ir(Destino(INTRO))})
                     }
                 }else if(d.pagina==CREDENCIAL) TelaDeCadastro(catalogo!!,lista(VISITAS),::ir,::voltar)
                 else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)

@@ -18,7 +18,7 @@ import org.example.condominio.presentation.components.*
 private val vantagens = listOf(
     Triple("building", "Gestão gratuita", "Crie sua conta e cadastre ou encontre o seu condomínio."),
     Triple("link", "Um acesso, vários condomínios", "Alterne entre os vínculos e papéis autorizados."),
-    Triple("gate", "Lumen Access", "Automação de portaria quando houver equipamento ativado.")
+    Triple("gate", "Lume Access", "Automação de portaria quando houver equipamento ativado.")
 )
 
 /** Área institucional das telas largas. */
@@ -100,10 +100,10 @@ fun LinkDeAcesso(texto: String, acao: () -> Unit) {
 
 @Composable
 fun BoasVindas(entrar: () -> Unit, cadastrar: () -> Unit, conhecer: () -> Unit) {
-    AcessoLume("Faça parte do Lumen.", "Seu condomínio mais perto: gestão gratuita para quem mora, administra ou cuida da portaria.", false) {
-        BotaoPrimario("Criar conta", cadastrar)
-        BotaoSecundario("Fazer login", entrar)
-        LinkDeAcesso("Conhecer o Lumen", conhecer)
+    AcessoLume("Faça parte do Lume.", "Crie sua conta gratuita para encontrar ou cadastrar um condomínio. Gestão para quem mora, administra ou cuida da portaria.", false) {
+        BotaoPrimario("Criar minha conta", cadastrar)
+        BotaoSecundario("Entrar", entrar)
+        LinkDeAcesso("Conhecer o Lume", conhecer)
     }
 }
 

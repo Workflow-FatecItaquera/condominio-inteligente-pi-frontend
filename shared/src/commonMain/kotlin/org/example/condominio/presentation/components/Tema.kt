@@ -64,7 +64,7 @@ private val formas = Shapes(
     large = FormaCartao, extraLarge = RoundedCornerShape(22.dp)
 )
 
-/** Tema único do aplicativo: diálogos, menus e controles do Material herdam a identidade do Lumen. */
+/** Tema único do aplicativo: diálogos, menus e controles do Material herdam a identidade do Lume. */
 @Composable
 fun TemaLume(conteudo: @Composable () -> Unit) {
     MaterialTheme(colorScheme = esquema, typography = tipografia, shapes = formas, content = conteudo)

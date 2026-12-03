@@ -197,6 +197,39 @@ class PortalContraBackendTest {
     }
 
     @Test
+    fun pedidoDePorteiroNaoConcedeNadaAntesDaAprovacao() = runBlocking {
+        if (url == null || senha == null) return@runBlocking
+        ApiConfig.baseUrl = url
+
+        val sufixo = Random.nextInt(100_000, 999_999)
+        val app = AppContainer()
+        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest("Porteiro Novo $sufixo", "74000$sufixo", "e2e.portaria.$sufixo@lumen.test", senha, null)), "Porteiro Novo")
+        val conta = Portal(app).also { it.estabilizar() }
+        val aurora = conta.get("/api/primeiro-acesso/condominios?q=Aurora").objetos().single()
+        conta.enviar(HttpMethod.Post, "/api/vinculos", mapOf("condominioId" to aurora.texto("id"), "papel" to "PORTARIA"))
+        conta.estabilizar()
+
+        // Pedido pendente é só intenção: sem condomínio, sem portaria e sem decidir o próprio pedido.
+        assertEquals("Aguardando", conta.me.lista("vinculos").single().texto("status"))
+        assertTrue(conta.condominios.isEmpty() && !conta.acessaPortaria)
+        assertEquals(setOf("condominios", "vinculos"), conta.modulos())
+        assertTrue(conta.get("/api/aprovacoes").objetos().isEmpty())
+        val meu = conta.listar("vinculos").single()
+        assertFails { conta.enviar(HttpMethod.Post, rota("vinculos") + "/" + meu.texto("id") + "/acoes/aprovar", mapOf("resposta" to "")) }
+        assertFails { conta.get("/api/condominios/${aurora.texto("id")}/visitantes") }
+
+        val sindico = entrar("sindico@lumen.test")
+        sindico.usarCondominio(sindico.idDoCondominio("Residencial Aurora"))
+        sindico.estabilizar()
+        sindico.enviar(HttpMethod.Post, rota("vinculos") + "/" + meu.texto("id") + "/acoes/aprovar", mapOf("resposta" to ""))
+
+        conta.estabilizar()
+        assertEquals(Papel.PORTARIA, app.sessao.papel)
+        assertEquals("Aprovado", conta.me.lista("vinculos").single().texto("status"))
+        assertTrue(conta.acessaPortaria)
+    }
+
+    @Test
     fun cadastroLoginPedidoEAprovacao() = runBlocking {
         if (url == null || senha == null) return@runBlocking
         ApiConfig.baseUrl = url

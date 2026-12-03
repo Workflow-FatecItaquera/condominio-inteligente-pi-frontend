@@ -19,18 +19,20 @@ fun InicioPortal(ir:(Destino)->Unit){
     val unidade=links.firstOrNull { it.texto("status")=="Aprovado" && it.id("condominioId")==ativo?.id() && it.id("apartamentoId")!=null }
     val semCondominio=p.papel==MORADOR && p.condominios.isEmpty()
     Pagina {
-        Cabecalho(if(p.papel==ADMIN)"Plataforma Lumen" else "Olá, ${p.me.texto("nome").substringBefore(' ')}.",
+        Cabecalho(if(p.papel==ADMIN)"Plataforma Lume" else "Olá, ${p.me.texto("nome").substringBefore(' ')}.",
             when{semCondominio->"Sua conta está pronta. Entre num condomínio ou cadastre o seu."
                 p.papel==PORTARIA->"Acompanhe o movimento da portaria."
                 p.papel==MORADOR->"Sua vida no condomínio, num só lugar."
                 p.papel==ADMIN->"Condomínios, contas e equipamentos da plataforma."
                 else->"Acompanhe a gestão do condomínio."},p.papel?.titulo)
         SeletorCondominioAtivo()
-        if(ativo?.texto("statusVerificacao")=="PENDENTE")Aviso("Este condomínio aguarda verificação: ainda não aparece na busca nem recebe pedidos.",TipoAviso.ATENCAO)
+        if(ativo?.texto("statusVerificacao")=="PENDENTE")Aviso("Condomínio cadastrado e aguardando verificação da plataforma: ainda não aparece na busca nem recebe pedidos.",TipoAviso.ATENCAO)
         if(semCondominio) {
             val pedido=links.any{it.texto("status")=="Aguardando"}
-            Destaque(if(pedido)"Pedido enviado" else "Primeiros passos",if(pedido)"Vínculo em análise" else "Participe de um condomínio",
-                if(pedido)"Consultar pedido" else "Buscar condomínio"){ir(Destino(PRIMEIRO_ACESSO))}
+            val recusado=!pedido && links.any{it.texto("status")=="Recusado"}
+            Destaque(if(pedido)"Solicitação enviada" else if(recusado)"Solicitação recusada" else "Primeiros passos",
+                if(pedido)"Aguardando aprovação" else if(recusado)"Pedido não aprovado" else "Encontre o seu condomínio",
+                if(pedido || recusado)"Acompanhar solicitações" else "Encontrar condomínio"){ir(Destino(PRIMEIRO_ACESSO))}
             Linha("Cadastrar meu condomínio","Você passa a ser o síndico; a plataforma verifica o cadastro","building"){ir(Destino(FORMULARIO,"condominios"))}
             Linha("Atualizar situação","Consultar a decisão sobre o pedido","refresh"){p.versao++}
             LinhasDeEquipamentos(ir)
@@ -89,7 +91,7 @@ private fun gruposDoPainel(papel:org.example.condominio.data.session.Papel?):Lis
 @Composable
 private fun LinhasDeEquipamentos(ir:(Destino)->Unit){
     val p=LocalPortal.current
-    if(p.gerenciaEquipamentos)Linha("Equipamentos","Ativar e configurar o Lumen Access","camera"){ir(Destino(EQUIPAMENTOS))}
+    if(p.gerenciaEquipamentos)Linha("Equipamentos","Ativar e configurar o Lume Access","camera"){ir(Destino(EQUIPAMENTOS))}
     if(p.administraPlataforma)Linha("Equipamentos da plataforma","Registrar, liberar e diagnosticar","camera"){ir(Destino(PLATAFORMA_IOT))}
 }
 

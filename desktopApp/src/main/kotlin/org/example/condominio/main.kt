@@ -15,7 +15,7 @@ fun main() = application {
             BitmapPainter(Image.makeFromEncoded(bytes).toComposeImageBitmap())
         },
         onCloseRequest = ::exitApplication,
-        title = "Lumen · Condomínio Inteligente",
+        title = "Lume · Condomínio Inteligente",
         state = androidx.compose.ui.window.rememberWindowState(width = 1100.dp, height = 760.dp),
     ) {
         App()

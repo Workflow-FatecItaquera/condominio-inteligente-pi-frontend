@@ -69,6 +69,8 @@ fun ListaPortal(d:Destino,ir:(Destino)->Unit){
         if(m.texto("criar")=="true")BotaoPrimario(if(k=="reservas")"Escolher espaço" else "Adicionar registro",{
             ir(when { k=="reservas"->Destino(AGENDA,"reservas");k=="vinculos"->Destino(PRIMEIRO_ACESSO);else->Destino(FORMULARIO,k) })
         })
+        // Ainda não há convites no servidor: a opção aparece desativada, sem simular envio.
+        if(k=="membros" && p.papel!=Papel.PORTARIA)OutlinedButton(onClick={},enabled=false,shape=FormaBotao,colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=CorTextoSecundario)){Text("Convidar por link ou e-mail · Em breve")}
         CampoTexto("Buscar",busca,{busca=it;pagina=0},"Nome, descrição ou código")
         val estados=when(k){
             "condominios"->listOf("Aguardando verificação","Verificado","Recusado","Suspenso")

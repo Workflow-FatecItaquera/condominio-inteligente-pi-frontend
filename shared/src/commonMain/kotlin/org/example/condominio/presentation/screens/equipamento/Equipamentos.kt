@@ -54,7 +54,7 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     }
     LaunchedEffect(vm, portal.versao) { vm.acompanhar() }
     Pagina {
-        Cabecalho("Equipamentos", "Ative e configure o Lumen Access deste condomínio.", "Gestão")
+        Cabecalho("Equipamentos", "Ative e configure o Lume Access deste condomínio.", "Gestão")
         SeletorCondominioAtivo()
         Text("O cadastro e o controle manual de visitantes são gratuitos e funcionam mesmo sem equipamentos.",
             color = CorTextoSecundario, fontSize = 13.sp)

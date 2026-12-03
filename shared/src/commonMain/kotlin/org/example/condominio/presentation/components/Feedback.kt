@@ -34,6 +34,7 @@ enum class TipoAviso(val icone: String, val cor: Color, val fundo: Color) {
 internal fun tipoDoAviso(titulo: String, mensagem: String): TipoAviso {
     val texto = "$titulo $mensagem".lowercase()
     return when {
+        titulo.endsWith("enviada!") -> TipoAviso.CONFIRMACAO
         listOf("sessão expir", "sem permissão", "não tem permissão", "acesso negado").any { it in texto } -> TipoAviso.ACESSO
         titulo.startsWith("Não foi") || listOf("falha", "sem conexão", "não foi possível conectar").any { it in texto } -> TipoAviso.ERRO
         else -> TipoAviso.INFORMACAO
@@ -47,7 +48,7 @@ private fun Selo(tipo: TipoAviso, tamanho: Int = 52) {
     }
 }
 
-/** Base dos avisos e confirmações do Lumen. */
+/** Base dos avisos e confirmações do Lume. */
 @Composable
 fun DialogoLume(
     titulo: String,

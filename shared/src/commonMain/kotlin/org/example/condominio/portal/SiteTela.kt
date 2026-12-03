@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
 /**
- * Landing page comercial do Lumen (web pública).
+ * Landing page comercial do Lume (web pública).
  *
  * Todo o conteúdo é estático: não depende da API. A navegação é decidida por quem chama.
  */
@@ -46,24 +46,24 @@ fun SiteTela(
         Espaco()
         ChamadaFinal(logado, entrar, aoCadastrarCondominio)
         HorizontalDivider(color = CorBorda)
-        Text("Lumen · Todo condomínio pode ser inteligente.", color = CorTextoSecundario, fontSize = 13.sp)
-        Text("Produtos Lumen Access, Sense, Delivery e Protect são conceituais e ainda não estão à venda.",
+        Text("Lume · Todo condomínio pode ser inteligente.", color = CorTextoSecundario, fontSize = 13.sp)
+        Text("Produtos Lume Access, Sense, Delivery e Protect são conceituais e ainda não estão à venda.",
             color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
     }
 }
 
 /** Produto do catálogo conceitual. Nenhum está disponível atualmente. */
 enum class ProdutoLumen(val nome: String, val funcao: String, val icone: String, val descricao: String, val situacao: String) {
-    ACCESS("Lumen Access", "Controle de acesso", "lock",
+    ACCESS("Lume Access", "Controle de acesso", "lock",
         "Sensor de presença, câmera e tranca eletrônica. O porteiro vê quem chegou, consulta visitantes esperados e autoriza a abertura do portão pelo painel.",
         "Primeiro produto da linha · em desenvolvimento"),
-    SENSE("Lumen Sense", "Monitoramento de ambientes", "chart",
+    SENSE("Lume Sense", "Monitoramento de ambientes", "chart",
         "Sensores de presença e contagem de pessoas para academias, salões e outras áreas comuns, mostrando ocupação e horários de maior movimento.",
         "Em planejamento"),
-    DELIVERY("Lumen Delivery", "Encomendas inteligentes", "box",
+    DELIVERY("Lume Delivery", "Encomendas inteligentes", "box",
         "Gestão de encomendas integrada a sensores ou armários inteligentes, para acompanhar recebimentos e retiradas.",
         "Em planejamento"),
-    PROTECT("Lumen Protect", "Monitoramento preventivo", "bell",
+    PROTECT("Lume Protect", "Monitoramento preventivo", "bell",
         "Sensores para identificar vazamentos, consumo de energia e outras condições que pedem atenção ou manutenção.",
         "Em planejamento")
 }
@@ -181,7 +181,7 @@ private fun Beneficios() {
 
 @Composable
 private fun FuncionalidadesGratuitas() {
-    TituloSecao("Lumen Free", "Funcionalidades gratuitas para todo condomínio",
+    TituloSecao("Lume Free", "Funcionalidades gratuitas para todo condomínio",
         "Disponíveis hoje, sem custo e sem precisar comprar equipamentos.")
     Grade(listOf(
         "Cadastro de condomínio" to "building", "Gestão de moradores" to "person", "Gestão de funcionários" to "link",
@@ -221,18 +221,18 @@ private fun Catalogo(aoSolicitar: ((ProdutoLumen) -> Unit)?) {
 @Composable
 private fun Planos(logado: Boolean, cadastrar: () -> Unit) {
     TituloSecao("Planos", "Comece grátis, expanda quando precisar",
-        "Estrutura comercial prevista. Somente o Lumen Free está disponível hoje.")
+        "Estrutura comercial prevista. Somente o Lume Free está disponível hoje.")
     Grade(listOf(0, 1, 2), largura = 260) { i ->
         when (i) {
-            0 -> CartaoPlano("Lumen Free", "Grátis", "Gestão condominial", true,
+            0 -> CartaoPlano("Lume Free", "Grátis", "Gestão condominial", true,
                 listOf("Cadastro de condomínio", "Moradores e funcionários", "Reservas de áreas comuns", "Visitantes, encomendas e ocorrências manuais")) {
                 if (!logado) BotaoPrimario("Começar grátis", cadastrar)
             }
-            1 -> CartaoPlano("Lumen Smart", "Por dispositivo", "Automação modular", false,
+            1 -> CartaoPlano("Lume Smart", "Por dispositivo", "Automação modular", false,
                 listOf("Controle de acesso inteligente*", "Integração com sensores*", "Monitoramento de ambientes*", "Funções essenciais do dispositivo sem assinatura")) {
                 Text("*Mediante aquisição dos dispositivos correspondentes.", color = CorTextoSecundario, fontSize = 12.sp)
             }
-            else -> CartaoPlano("Lumen Pro", "Assinatura", "Serviços avançados", false,
+            else -> CartaoPlano("Lume Pro", "Assinatura", "Serviços avançados", false,
                 listOf("Relatórios avançados", "Automações personalizadas", "Histórico ampliado de eventos", "Suporte prioritário")) {
                 Text("Não inclui necessariamente os equipamentos físicos.", color = CorTextoSecundario, fontSize = 12.sp)
             }
@@ -266,7 +266,7 @@ private fun ChamadaFinal(logado: Boolean, entrar: () -> Unit, cadastrar: () -> U
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CorAreia).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Transforme seu condomínio no seu próprio ritmo.", color = CorTexto, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp)
-        Text("Crie sua conta gratuita hoje. Moradores não encontraram o condomínio? Convide o síndico para conhecer o Lumen.",
+        Text("Crie sua conta gratuita hoje. Moradores não encontraram o condomínio? Convide o síndico para conhecer o Lume.",
             color = CorTexto, fontSize = 15.sp, lineHeight = 21.sp)
         Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (logado) BotaoPrimario("Voltar ao painel", entrar)

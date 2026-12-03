@@ -30,7 +30,7 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
                 listOf("cobrancas","pagamentos","despesas").mapNotNull(p::modulo).forEach { m->Linha(m.texto("titulo"),"Consultar lançamentos",m.texto("icone")){ir(Destino(LISTA,m.texto("id")))} }
             }
             APROVACOES->{
-                Cabecalho("Aprovações","Vínculos residenciais e reservas aguardando análise.")
+                Cabecalho("Aprovações","Pedidos de ingresso de moradores e porteiros, e reservas aguardando análise. Cada pedido mostra quem pede e a unidade ou portaria.")
                 if(p.papel==Papel.ADMIN)FiltroCondominio()
                 Remoto("/api/aprovacoes"+p.filtro()){v->val itens=v.objetos();if(itens.isEmpty())Text("Nenhuma aprovação pendente.")
                     itens.forEach { e->Linha(e.texto("tituloExibicao"),p.modulo(e.texto("recurso"))?.texto("titulo").orEmpty(),"check"){ir(Destino(DETALHE,e.texto("recurso"),e.id()))} }}
