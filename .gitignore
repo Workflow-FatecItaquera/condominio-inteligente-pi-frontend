@@ -17,3 +17,27 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+
+# Credenciais e configuracoes privadas
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+signing.properties
+secrets.properties
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+!.env.example
+
+# Arquivos gerados
+*.apk
+*.aab
+*.log
+__pycache__/
+*.pyc
+dados-demo/
