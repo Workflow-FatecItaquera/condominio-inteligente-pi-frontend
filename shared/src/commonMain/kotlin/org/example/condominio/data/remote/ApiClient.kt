@@ -20,6 +20,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import org.example.condominio.data.session.Papel
 import org.example.condominio.data.session.SessaoAuth
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -50,6 +51,9 @@ class ApiClient(private val sessao: SessaoAuth) {
             http.request(ApiConfig.baseUrl + caminho) {
                 method = metodo
                 tokenEnviado?.let { bearerAuth(it); sessao.papel?.let { papel -> header("X-Perfil",papel.name) } }
+                // O administrador consulta todos; o servidor trata o cabeçalho apenas como redução.
+                val emUso = sessao.condominio?.takeIf { sessao.papel != Papel.ADMIN && ApiConfig.ehColecao(caminho) }
+                if (tokenEnviado != null && emUso != null) header("X-Condominio", emUso.toString())
                 bloco()
             }
         } catch (e: CancellationException) {

@@ -54,9 +54,9 @@ fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, a
             }
             if (edicao && org.example.condominio.presentation.config.LocalCatalogo.current.papel == org.example.condominio.data.session.Papel.ADMIN) {
                 CampoSelecao(
-                    "Papel",
+                    "Acesso à plataforma",
                     viewModel.papeis,
-                    listOf("MORADOR" to "MORADOR", "PORTARIA" to "PORTARIA", "SINDICO" to "SINDICO", "ADMIN" to "ADMIN"),
+                    listOf("USUARIO" to "Usuário comum", "ADMIN" to "Administrador da plataforma"),
                     { viewModel.papeis = it },
                     "Selecione"
                 )

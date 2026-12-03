@@ -51,7 +51,7 @@ fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Uni
             CampoSelecao(
                 "Status",
                 viewModel.status,
-                listOf("Pendente" to "Pendente", "Recebida" to "Recebida", "Retirada" to "Retirada"),
+                listOf("Na portaria" to "Na portaria", "Retirada" to "Retirada"),
                 { viewModel.status = it },
                 "Selecione"
             )

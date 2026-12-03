@@ -95,7 +95,13 @@ fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
         }
         PAGAMENTOS -> {
             val vm = cat.modelo<PagamentoViewModel>(s)
-            preparar { if (item is Pagamento) vm.editar(item) else { vm.novo(); vm.confirmadoPorId = cat.euId?.toString().orEmpty() } }
+            preparar {
+                if (item is Pagamento) vm.editar(item) else {
+                    vm.novo()
+                    vm.confirmadoPorId = cat.euId?.toString().orEmpty()
+                    d.areaId?.let { vm.cobrancaId = it.toString() }
+                }
+            }
             PagamentoFormularioScreen(vm, voltar, concluir)
         }
         DESPESAS -> {

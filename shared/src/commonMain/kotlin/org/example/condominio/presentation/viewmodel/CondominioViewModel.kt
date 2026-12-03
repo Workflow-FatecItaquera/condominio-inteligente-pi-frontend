@@ -27,6 +27,9 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
     var cidade by mutableStateOf("")
     var cnpj by mutableStateOf("")
     var foto by mutableStateOf("")
+    var cep by mutableStateOf("")
+    var uf by mutableStateOf("")
+    var descricao by mutableStateOf("")
 
     // ----- Estado do formulário -----
     var carregando by mutableStateOf(false)
@@ -60,6 +63,9 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         cidade = item.cidade.orEmpty()
         cnpj = item.cnpj.orEmpty()
         foto = item.foto.orEmpty()
+        cep = item.cep.orEmpty()
+        uf = item.uf.orEmpty()
+        descricao = item.descricao.orEmpty()
     }
 
     fun limparCampos() {
@@ -70,6 +76,9 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         cidade = ""
         cnpj = ""
         foto = ""
+        cep = ""
+        uf = ""
+        descricao = ""
     }
 
     /** POST (novo) ou PUT (edição). */
@@ -109,6 +118,9 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         if (cidade.isBlank()) return "Informe Cidade."
         if (cnpj.isBlank()) return "Informe CNPJ."
         if (cnpj.isNotBlank() && cnpj.trim().length != 14) return "CNPJ deve ter 14 números."
+        if (cep.isNotBlank() && cep.trim().length != 8) return "CEP deve ter 8 números."
+        if (uf.isNotBlank() && uf.trim().length != 2) return "UF deve ter 2 letras."
+        if (descricao.trim().length > 500) return "Descrição aceita até 500 caracteres."
         return null
     }
 
@@ -120,6 +132,9 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         bairro = bairro.trim(),
         cidade = cidade.trim(),
         cnpj = cnpj.trim(),
-        foto = foto.trim().ifBlank { null }
+        foto = foto.trim().ifBlank { null },
+        cep = cep.trim().ifBlank { null },
+        uf = uf.trim().uppercase().ifBlank { null },
+        descricao = descricao.trim().ifBlank { null }
     )
 }

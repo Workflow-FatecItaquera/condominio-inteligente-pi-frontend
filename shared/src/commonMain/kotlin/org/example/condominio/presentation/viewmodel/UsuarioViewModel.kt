@@ -61,7 +61,7 @@ class UsuarioViewModel(private val repositorio: RepositorioRemotoUsuario) : Crud
         cpf = item.cpf.orEmpty()
         telefone = item.telefone.orEmpty()
         foto = item.foto.orEmpty()
-        papeis = item.papeis.orEmpty()
+        papeis = item.papelGlobal ?: "USUARIO"
         papelOriginal = papeis
         dataCadastro = item.dataCadastro?.paraTextoIso().orEmpty()
     }

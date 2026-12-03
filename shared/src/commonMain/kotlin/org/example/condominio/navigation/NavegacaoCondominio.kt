@@ -92,7 +92,7 @@ private fun SessaoCondominio(container: AppContainer) {
 }
 
 /** Cadastros com telas próprias (repositório, ViewModel, formulário e listagem). */
-private val CADASTROS: Set<Servico> = setOf(VISITANTES, VISITAS)
+private val CADASTROS: Set<Servico> = Servico.entries.toSet()
 
 /** Primeiro nível: troca de cadastro pelo menu. Segundo nível: listagem, detalhe e formulário. */
 @Composable

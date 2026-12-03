@@ -14,8 +14,9 @@ import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.data.remote.RegistroRequest
 import org.example.condominio.data.session.Papel
 import org.example.condominio.di.AppContainer
-import org.example.condominio.domain.model.NovaVisita
-import org.example.condominio.domain.model.VisitanteDados
+import org.example.condominio.domain.model.*
+import org.example.condominio.navigation.agora
+import kotlinx.datetime.*
 import org.example.condominio.portal.Portal
 import org.example.condominio.portal.id
 import org.example.condominio.portal.lista
@@ -54,12 +55,28 @@ class PortalContraBackendTest {
 
     private fun Portal.idDoCondominio(nome: String) = condominios.first { it.texto("nome") == nome }.id()!!
 
+    private fun Portal.cadastro(modulo: String): (suspend () -> Any)? = when (modulo) {
+        "usuarios" -> ({ app.usuarios.listar() })
+        "condominios" -> ({ app.condominios.listar() })
+        "apartamentos" -> ({ app.apartamentos.listar() })
+        "areascomuns" -> ({ app.areasComuns.listar() })
+        "reservas" -> ({ app.reservas.listar() })
+        "visitantes" -> ({ app.visitantes.listar() })
+        "visitas" -> ({ app.visitas.listar() })
+        "encomendas" -> ({ app.encomendas.listar() })
+        "ocorrencias" -> ({ app.ocorrencias.listar() })
+        "cobrancas" -> ({ app.cobrancas.listar() })
+        "pagamentos" -> ({ app.pagamentos.listar() })
+        "despesas" -> ({ app.despesas.listar() })
+        else -> null
+    }
+
     /** Toda lista que o menu oferece precisa abrir, e o primeiro item precisa ter detalhe. */
     private suspend fun Portal.percorrerMenu() {
         for (modulo in modulos()) {
             // Cadastros com telas próprias usam o repositório de cada entidade.
-            if (modulo == "visitantes") { app.visitantes.listar(); continue }
-            if (modulo == "visitas") { app.visitas.listar(); continue }
+            val repositorio = cadastro(modulo)
+            if (repositorio != null) { repositorio(); continue }
             val primeiro = listar(modulo).firstOrNull() ?: continue
             val detalhe = get(rota(modulo) + "/" + primeiro.texto("id")).jsonObject
             assertTrue(detalhe.texto("tituloExibicao").isNotBlank(), modulo)
@@ -102,6 +119,81 @@ class PortalContraBackendTest {
         assertTrue(morador.app.visitantes.listar().none { it.id == id })
 
         assertTrue(entrar("admin@condominio.com").modulos().none { it == "visitantes" || it == "visitas" })
+    }
+
+    /** Cria pelo repositório, confere a listagem, altera e exclui: o mesmo caminho dos ViewModels. */
+    private suspend fun <T : Entidade> ciclo(
+        nome: String, listar: suspend () -> List<T>, criar: suspend () -> Unit,
+        alterar: suspend (T) -> Unit, excluir: suspend (Long) -> Unit, excluirPor: suspend () -> Unit = {}
+    ) {
+        val antes = listar().map { it.id }.toSet()
+        criar()
+        val novo = listar().single { it.id !in antes }
+        alterar(novo)
+        assertTrue(listar().any { it.id == novo.id }, nome)
+        excluirPor()
+        excluir(novo.id!!)
+        assertTrue(listar().none { it.id == novo.id }, nome)
+    }
+
+    @Test
+    fun sindicoPortariaEAdministradorOperamOsCadastrosPeloAplicativo() = runBlocking {
+        if (url == null || senha == null) return@runBlocking
+        ApiConfig.baseUrl = url
+        val sindico = entrar("sindico@lumen.test")
+        sindico.usarCondominio(sindico.idDoCondominio("Residencial Aurora"))
+        sindico.estabilizar()
+        val app = sindico.app
+        val cid = app.sessao.condominio!!
+        val sufixo = Random.nextInt(1000, 9000)
+        val hoje = agora().date
+
+        ciclo("apartamentos", app.apartamentos::listar,
+            { app.apartamentos.criar(Apartamento(condominioId = cid, bloco = "Z", numero = sufixo, andar = "9", interfone = "9")) },
+            { app.apartamentos.atualizar(it.id!!, it.copy(andar = "10")) }, app.apartamentos::excluir)
+        ciclo("areas", app.areasComuns::listar,
+            { app.areasComuns.criar(AreaComum(condominioId = cid, nome = "Quadra $sufixo", tipo = "Esporte", capacidade = 10)) },
+            { app.areasComuns.atualizar(it.id!!, it.copy(capacidade = 12)) }, app.areasComuns::excluir)
+        val area = app.areasComuns.listar().first()
+        val inicio = LocalDateTime(hoje.plus(Random.nextInt(60, 900), DateTimeUnit.DAY), LocalTime(10, 0))
+        val fim = LocalDateTime(inicio.date, LocalTime(12, 0))
+        ciclo("reservas", app.reservas::listar,
+            { app.reservas.criar(Reserva(usuarioId = sindico.me.id()!!, areaComumId = area.id!!, inicio = inicio, fim = fim, motivo = "Reunião")) },
+            { app.reservas.atualizar(it.id!!, it.copy(motivo = "Assembleia")) }, app.reservas::excluir)
+        ciclo("ocorrencias", app.ocorrencias::listar,
+            { app.ocorrencias.criar(Ocorrencia(condominioId = cid, categoria = "Limpeza", descricao = "Corredor precisa de limpeza", status = "Aberta")) },
+            { app.ocorrencias.atualizar(it.id!!, it.copy(status = "Em andamento")) }, app.ocorrencias::excluir)
+        val unidade = app.apartamentos.listar().first()
+        ciclo("cobrancas", app.cobrancas::listar,
+            { app.cobrancas.criar(Cobranca(apartamentoId = unidade.id!!, competencia = "2026-12", descricao = "Taxa", valor = 100.0, vencimento = hoje)) },
+            { app.cobrancas.atualizar(it.id!!, it.copy(valor = 110.0)) }, app.cobrancas::excluir)
+        app.cobrancas.criar(Cobranca(apartamentoId = unidade.id!!, competencia = "2026-12", descricao = "Origem", valor = 50.0, vencimento = hoje))
+        val cobranca = app.cobrancas.listar().maxBy { it.id!! }
+        ciclo("pagamentos", app.pagamentos::listar,
+            { app.pagamentos.criar(Pagamento(cobrancaId = cobranca.id!!, valor = 50.0, dataPagamento = hoje, formaPagamento = "PIX", confirmadoPorId = sindico.me.id()!!)) },
+            { app.pagamentos.atualizar(it.id!!, it.copy(formaPagamento = "Boleto")) }, app.pagamentos::excluir)
+        ciclo("despesas", app.despesas::listar,
+            { app.despesas.criar(Despesa(condominioId = cid, descricao = "Material", categoria = "Limpeza", valor = 30.0, vencimento = hoje)) },
+            { app.despesas.atualizar(it.id!!, it.copy(valor = 35.0)) }, app.despesas::excluir)
+        assertTrue(app.apartamentos.listar().all { it.condominioId == cid })
+
+        val porteiro = entrar("porteiro@lumen.test")
+        val admin = entrar("admin@condominio.com")
+        val recebida = LocalDateTime(hoje.minus(1, DateTimeUnit.DAY), LocalTime(9, 0))
+        // A portaria registra e corrige; a exclusão é da plataforma.
+        val antes = porteiro.app.encomendas.listar().map { it.id }.toSet()
+        porteiro.app.encomendas.criar(Encomenda(apartamentoId = porteiro.app.apartamentos.listar().first().id!!, codigo = "E$sufixo", descricao = "Caixa", recebidaEm = recebida, status = "Na portaria"))
+        val encomenda = porteiro.app.encomendas.listar().single { it.id !in antes }
+        porteiro.app.encomendas.atualizar(encomenda.id!!, encomenda.copy(descricao = "Caixa grande"))
+        admin.app.encomendas.excluir(encomenda.id!!)
+        assertTrue(porteiro.app.encomendas.listar().none { it.id == encomenda.id })
+
+        val novoCondominio = Condominio(nome = "E2E $sufixo", rua = "Rua", numero = 1, bairro = "Centro", cidade = "SP", cnpj = "9900000000$sufixo", uf = "SP")
+        ciclo("condominios", admin.app.condominios::listar, { admin.app.condominios.criar(novoCondominio) },
+            { admin.app.condominios.atualizar(it.id!!, it.copy(nome = "E2E editado $sufixo")) }, admin.app.condominios::excluir)
+        ciclo("usuarios", admin.app.usuarios::listar,
+            { admin.app.usuarios.criar(Usuario(nome = "Conta E2E", cpf = "6100000$sufixo", email = "crud.$sufixo@lumen.test", senha = senha)) },
+            { admin.app.usuarios.atualizar(it.id!!, it.copy(nome = "Conta E2E editada")) }, admin.app.usuarios::excluir)
     }
 
     @Test

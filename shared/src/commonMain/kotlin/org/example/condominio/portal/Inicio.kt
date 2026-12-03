@@ -44,8 +44,8 @@ fun InicioPortal(ir:(Destino)->Unit){
             }
         }
         Secao("Acesso rápido")
-        val atalhos=when(p.papel){MORADOR->listOf("visitas","visitantes","areascomuns","encomendas","ocorrencias","condominios");PORTARIA->listOf("visitas","visitantes","encomendas","apartamentos","membros","ocorrencias")
-            SINDICO->listOf("vinculos","membros","ocupacoes","apartamentos","areascomuns","ocorrencias","encomendas","visitas");else->listOf("condominios","vinculos","membros")}
+        val atalhos=when(p.papel){MORADOR->listOf("visitas","visitantes","reservas","areascomuns","encomendas","ocorrencias","cobrancas","condominios");PORTARIA->listOf("visitas","visitantes","encomendas","apartamentos","membros","ocorrencias")
+            SINDICO->listOf("vinculos","membros","ocupacoes","apartamentos","areascomuns","reservas","ocorrencias","encomendas","visitas","visitantes","cobrancas","pagamentos","despesas","usuarios");else->listOf("condominios","usuarios","apartamentos","vinculos","membros")}
         Grade(atalhos.mapNotNull(p::modulo)){ m->Atalho(m.texto("titulo"),m.texto("icone"),{ir(Destino(LISTA,m.texto("id")))}) }
         if(p.me.texto("avisosAtivos")!="false")Linha("Notificações","Atividades recentes do seu perfil","bell"){ir(Destino(ATIVIDADES))}
         BotaoSecundario("Ver todos os serviços",{ir(Destino(SERVICOS))})

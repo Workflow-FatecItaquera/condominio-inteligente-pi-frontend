@@ -124,6 +124,8 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
         // No formulário de visita, areaId leva o visitante já escolhido.
         if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Autorizar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
         if (item is Visita) AcoesDaVisita(item)
+        // No formulário de pagamento, areaId leva a cobrança de origem.
+        if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })
         if (s == ENCOMENDAS || s == OCORRENCIAS || s == CONDOMINIOS) AcoesDoServidor(s.id, id)
         if (cat.podeEditar(s, item)) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })
         if (cat.podeExcluir(s, item)) TextButton(onClick = { confirmar = true }, enabled = !ocupado) { Text("Excluir registro", color = CorVermelho) }

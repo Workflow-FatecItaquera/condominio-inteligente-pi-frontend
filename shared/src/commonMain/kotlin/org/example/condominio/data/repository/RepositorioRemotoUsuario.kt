@@ -26,9 +26,9 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         return api.decodificarLista(resposta.bodyAsText(), Usuario.serializer())
     }
 
-    /** POST: cria um novo registro. */
+    /** POST: cria uma conta. Restrito ao administrador; o autocadastro usa a tela de registro. */
     suspend fun criar(usuario: Usuario) {
-        api.enviar(HttpMethod.Post, ApiConfig.CAMINHO_REGISTRO) {
+        api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)
             setBody(RegistroRequest(
                 nome = usuario.nome,

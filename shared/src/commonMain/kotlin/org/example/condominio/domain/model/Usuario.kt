@@ -14,6 +14,8 @@ data class Usuario(
     val senha: String? = null,
     val telefone: String? = null,
     val foto: String? = null,
+    /** "ADMIN" ou "USUARIO". Os papéis de cada condomínio ficam nos vínculos. */
+    val papelGlobal: String? = null,
     @Serializable(with = StringOuListaSerializer::class)
     val papeis: String? = null,
     @Serializable(with = LocalDateTimeLenientSerializer::class)
