@@ -1,6 +1,10 @@
 package org.example.condominio.presentation.imagem
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,9 +61,50 @@ private fun ler(contexto: Context, uri: Uri, limiteBytes: Int): ResultadoSelecao
         saida.toByteArray()
     }
     if (conteudo == null) falhaDaSelecao(MotivoFalhaSelecao.ERRO_LEITURA, limiteBytes)
-    else resultadoDaLeitura(nomeDoArquivo(contexto, uri), conteudo, limiteBytes)
+    else resultadoDaLeitura(
+        nomeDoArquivo(contexto, uri),
+        if (conteudo.size <= limiteBytes) prepararParaTela(conteudo) else conteudo,
+        limiteBytes
+    )
 } catch (e: Exception) {
     falhaDaSelecao(MotivoFalhaSelecao.ERRO_LEITURA, limiteBytes)
+}
+
+private const val LADO_MAXIMO = 4096
+private const val QUALIDADE_JPEG = 92
+
+private fun prepararParaTela(original: ByteArray): ByteArray {
+    val medidas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(original, 0, original.size, medidas)
+    val maiorLado = maxOf(medidas.outWidth, medidas.outHeight)
+    val jpeg = tipoPeloConteudo(original) == "image/jpeg"
+    val orientacao = if (jpeg) ExifInterface(ByteArrayInputStream(original))
+        .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    else ExifInterface.ORIENTATION_NORMAL
+    val giro = giroPara(orientacao)
+    if (maiorLado <= 0 || (maiorLado <= LADO_MAXIMO && giro.isIdentity)) return original
+    var amostra = 1
+    while (maiorLado / amostra > LADO_MAXIMO) amostra *= 2
+    val reduzida = BitmapFactory.decodeByteArray(
+        original, 0, original.size, BitmapFactory.Options().apply { inSampleSize = amostra }
+    ) ?: return original
+    val pronta = if (giro.isIdentity) reduzida
+    else Bitmap.createBitmap(reduzida, 0, 0, reduzida.width, reduzida.height, giro, true)
+    val saida = ByteArrayOutputStream()
+    pronta.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, QUALIDADE_JPEG, saida)
+    return saida.toByteArray()
+}
+
+private fun giroPara(orientacao: Int) = Matrix().apply {
+    when (orientacao) {
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
+        ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
+        ExifInterface.ORIENTATION_FLIP_VERTICAL -> postScale(1f, -1f)
+        ExifInterface.ORIENTATION_TRANSPOSE -> { postRotate(90f); postScale(-1f, 1f) }
+        ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
+        ExifInterface.ORIENTATION_TRANSVERSE -> { postRotate(270f); postScale(-1f, 1f) }
+        ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
+    }
 }
 
 private fun nomeDoArquivo(contexto: Context, uri: Uri): String =

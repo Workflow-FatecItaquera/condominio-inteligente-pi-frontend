@@ -3,6 +3,7 @@ package org.example.condominio.data.repository
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.accept
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -18,6 +19,7 @@ import org.example.condominio.data.session.SessaoAuth
 import org.example.condominio.presentation.imagem.ImagemSelecionada
 
 private const val LIMITE_GUARDADAS = 40
+private const val ESPERA_DE_FOTO_MS = 120_000L
 
 /**
  * Fotografias guardadas no servidor. Toda chamada leva o token da sessão; nada é público. A cópia em
@@ -49,7 +51,10 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
     suspend fun baixar(referencia: String): ByteArray {
         val pedido = conferirContexto()
         guardadas[referencia]?.let { return it }
-        val bytes = api.enviar(HttpMethod.Get, rotaDe(referencia)) { accept(ContentType.Image.Any) }.readRawBytes()
+        val bytes = api.enviar(HttpMethod.Get, rotaDe(referencia)) {
+            accept(ContentType.Image.Any)
+            timeout { requestTimeoutMillis = ESPERA_DE_FOTO_MS }
+        }.readRawBytes()
         // Uma resposta que chega depois da troca de contexto não é entregue nem guardada.
         if (conferirContexto() != pedido) throw ApiException("A sessão ou o condomínio mudou.")
         guardadas[referencia] = bytes
@@ -61,6 +66,7 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
         val nome = imagem.nome.filter { it.isLetterOrDigit() && it.code < 128 || it in ".-_" }.take(80)
             .ifBlank { if (imagem.tipoMime == "image/png") "foto.png" else "foto.jpg" }
         api.enviar(HttpMethod.Post, rotaDe(rota)) {
+            timeout { requestTimeoutMillis = ESPERA_DE_FOTO_MS }
             setBody(MultiPartFormDataContent(formData {
                 append("arquivo", imagem.bytes, Headers.build {
                     append(HttpHeaders.ContentType, imagem.tipoMime)

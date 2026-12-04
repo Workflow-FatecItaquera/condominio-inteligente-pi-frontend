@@ -50,11 +50,6 @@ fun ComparacaoVisualPortaria(estado: EstadoCentralPortaria, modifier: Modifier =
             }
         }
         UltimaMovimentacaoEmDestaque(estado.selecionado)
-        Text(
-            "A imagem da câmera é demonstrativa, uma ilustração local e não uma captura; no protótipo, o LED amarelo representa a foto. " +
-                "A comparação é sua: o sistema não reconhece rostos nem aprova entradas.",
-            color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 16.sp
-        )
     }
 }
 

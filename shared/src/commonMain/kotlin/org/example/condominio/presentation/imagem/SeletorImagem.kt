@@ -2,7 +2,7 @@ package org.example.condominio.presentation.imagem
 
 import androidx.compose.runtime.Composable
 
-const val LIMITE_IMAGEM_PADRAO_BYTES: Int = 1024 * 1024
+const val LIMITE_IMAGEM_PADRAO_BYTES: Int = 10 * 1024 * 1024
 
 val TIPOS_IMAGEM_ACEITOS: List<String> = listOf("image/jpeg", "image/png")
 
@@ -81,9 +81,14 @@ fun validarImagem(
     else -> null
 }
 
+fun tamanhoPorExtenso(bytes: Int): String {
+    val mega = 1024 * 1024
+    return if (bytes >= mega && bytes % mega == 0) "${bytes / mega} MB" else "${(bytes + 1023) / 1024} KB"
+}
+
 fun mensagemDaFalha(motivo: MotivoFalhaSelecao, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES): String = when (motivo) {
     MotivoFalhaSelecao.TIPO_NAO_SUPORTADO -> "Formato não suportado. Escolha uma imagem JPEG ou PNG."
-    MotivoFalhaSelecao.ARQUIVO_MUITO_GRANDE -> "A imagem excede o limite de ${limiteBytes / 1024} KB."
+    MotivoFalhaSelecao.ARQUIVO_MUITO_GRANDE -> "A imagem excede o limite de ${tamanhoPorExtenso(limiteBytes)}."
     MotivoFalhaSelecao.ARQUIVO_VAZIO -> "O arquivo selecionado está vazio."
     MotivoFalhaSelecao.ERRO_LEITURA -> "Não foi possível ler o arquivo selecionado."
     MotivoFalhaSelecao.SELETOR_INDISPONIVEL -> "O seletor de arquivos não está disponível neste dispositivo."

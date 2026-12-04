@@ -16,7 +16,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.example.condominio.presentation.imagem.LIMITE_IMAGEM_PADRAO_BYTES
 import org.example.condominio.presentation.imagem.rememberSeletorImagem
+import org.example.condominio.presentation.imagem.tamanhoPorExtenso
 import org.example.condominio.presentation.viewmodel.EdicaoDeFoto
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -61,7 +63,7 @@ fun CampoFotografia(edicao: EdicaoDeFoto, nome: String, habilitado: Boolean = tr
                 }
             }
         }
-        Text("JPEG ou PNG, até 1 MB.", color = CorTextoSecundario, fontSize = 12.sp)
+        Text("JPEG ou PNG, até ${tamanhoPorExtenso(LIMITE_IMAGEM_PADRAO_BYTES)}.", color = CorTextoSecundario, fontSize = 12.sp)
         edicao.aviso?.let { Text(it, color = CorVermelho, fontSize = 13.sp) }
         if (edicao.enviando) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CorTerracota, trackColor = CorAreia)
     }
