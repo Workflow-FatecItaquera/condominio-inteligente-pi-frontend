@@ -21,7 +21,6 @@ import org.example.condominio.presentation.screens.visita.VisitaFormularioScreen
 import org.example.condominio.presentation.screens.visitante.VisitanteFormularioScreen
 import org.example.condominio.presentation.viewmodel.*
 
-/** Segundo nível de navegação: o formulário de um CRUD, de onde se volta para a listagem. */
 @Composable
 fun FormularioModulo(d: Destino, ir: (Destino) -> Unit, voltar: () -> Unit, salvo: () -> Unit) {
     val cat = LocalCatalogo.current
@@ -31,7 +30,6 @@ fun FormularioModulo(d: Destino, ir: (Destino) -> Unit, voltar: () -> Unit, salv
         Pagina { Cabecalho(cat[s].erro ?: if (cat[s].carregando) "Carregando…" else "Registro indisponível"); BotaoSecundario("Voltar", voltar) }
         return
     }
-    // Preenche os campos uma única vez: girar a tela não apaga o que foi digitado.
     var preparado by rememberSaveable(d.servicoId, d.id, d.areaId, d.inicio) { mutableStateOf(false) }
     val concluir = { cat.modelo<CrudViewModel<out Entidade>>(s).atualizarLista(); salvo() }
     @Composable

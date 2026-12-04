@@ -132,13 +132,11 @@ fun CampoTexto(
             keyboardOptions = KeyboardOptions(
                 keyboardType = tipoDoTeclado,
                 capitalization = if (rotulo.startsWith("Nome")) KeyboardCapitalization.Words else KeyboardCapitalization.Unspecified,
-                // "Próximo" leva ao campo seguinte; no último campo, "Concluir" executa a ação da tela.
                 imeAction = when { longo -> ImeAction.Default; aoConcluir != null -> ImeAction.Done; else -> ImeAction.Next }
             ),
             keyboardActions = KeyboardActions(onDone = { aoConcluir?.invoke() }),
             value = valor,
             onValueChange = { novo ->
-                // No limite, digitar não tem efeito; um texto colado é aceito até onde couber.
                 if (limite == null || novo.length <= limite || novo.length < valor.length) aoAlterar(novo)
                 else if (novo.length - valor.length > 1) aoAlterar(novo.take(limite))
             },

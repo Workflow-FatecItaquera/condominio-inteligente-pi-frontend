@@ -21,11 +21,9 @@ class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : 
     var tipo by mutableStateOf("")
     var capacidade by mutableStateOf("")
     var foto by mutableStateOf("")
-    /** Fotografia gravada do registro em edição; é enviada à parte. */
     var fotoGravada by mutableStateOf<String?>(null)
         private set
 
-    /** Condomínio da área gravada: não muda enquanto o campo é editado. */
     var condominioDaFoto by mutableStateOf<Long?>(null)
         private set
 

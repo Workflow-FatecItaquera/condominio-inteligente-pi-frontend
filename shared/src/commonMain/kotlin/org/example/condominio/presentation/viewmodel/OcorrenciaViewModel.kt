@@ -20,7 +20,6 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     var categoria by mutableStateOf("")
     var descricao by mutableStateOf("")
     var status by mutableStateOf("")
-    /** Em branco: restrita na criação; na edição, a atual é mantida. */
     var visibilidade by mutableStateOf("")
 
     var carregando by mutableStateOf(false)
@@ -35,7 +34,6 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
 
     private var emEdicao by mutableStateOf<Ocorrencia?>(null)
 
-    /** Só a administração muda o status; os demais reenviam o que está gravado. */
     val alteraStatus: Boolean
         get() = emEdicao?.podeGerenciar == true
 

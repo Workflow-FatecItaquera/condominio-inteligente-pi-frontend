@@ -10,10 +10,6 @@ import kotlinx.coroutines.launch
 import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.domain.model.Entidade
 
-/**
- * Base dos ViewModels de CRUD: guarda o estado da listagem. Cada subclasse acrescenta o estado dos
- * campos do formulário e diz como buscar e excluir os registros no seu repositório remoto.
- */
 abstract class CrudViewModel<T : Entidade> : ViewModel() {
 
     var itens by mutableStateOf<List<T>>(emptyList())
@@ -28,7 +24,6 @@ abstract class CrudViewModel<T : Entidade> : ViewModel() {
 
     protected abstract suspend fun remover(id: Long)
 
-    /** Uma resposta atrasada não substitui a mais nova. */
     suspend fun recarregar() {
         val atual = ++versao
         carregandoLista = true
@@ -45,7 +40,6 @@ abstract class CrudViewModel<T : Entidade> : ViewModel() {
         }
     }
 
-    /** Recarrega sem depender da tela que pediu: usado depois de gravar. */
     fun atualizarLista() {
         viewModelScope.launch { recarregar() }
     }

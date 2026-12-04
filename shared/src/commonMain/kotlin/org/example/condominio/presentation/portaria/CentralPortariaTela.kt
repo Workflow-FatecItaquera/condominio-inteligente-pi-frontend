@@ -17,7 +17,6 @@ import org.example.condominio.portal.Portal
 import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
-/** Um ViewModel por sessão e condomínio, com repositórios presos a ele: nada atravessa a troca. */
 @Composable
 private fun modeloDaPortaria(portal: Portal, condominio: Long): PortariaViewModel =
     viewModel(key = "portaria-${portal.app.sessao.token.hashCode()}-$condominio") {
@@ -27,7 +26,6 @@ private fun modeloDaPortaria(portal: Portal, condominio: Long): PortariaViewMode
         )
     }
 
-/** Mostra o conteúdo a quem opera ou administra a portaria do condomínio em uso; aos demais, a explicação. */
 @Composable
 private fun ComPortaria(titulo: String, conteudo: @Composable (Portal, Long) -> Unit) {
     val portal = LocalPortal.current
@@ -38,10 +36,6 @@ private fun ComPortaria(titulo: String, conteudo: @Composable (Portal, Long) -> 
     } else conteudo(portal, condominio)
 }
 
-/**
- * Liga o controle de acesso ao condomínio em uso. A atualização periódica só existe enquanto esta tela
- * está visível. [dispositivoId] é o equipamento escolhido na lista, quando houver.
- */
 @Composable
 fun CentralPortariaTela(ir: (Destino) -> Unit, dispositivoId: Long? = null) = ComPortaria("Controle de acesso") { portal, condominio ->
     val vm = modeloDaPortaria(portal, condominio)
@@ -69,7 +63,6 @@ fun CentralPortariaTela(ir: (Destino) -> Unit, dispositivoId: Long? = null) = Co
     )
 }
 
-/** Lista dos equipamentos do condomínio em uso, com a última movimentação recebida de cada um. */
 @Composable
 fun DispositivosPortariaTela(ir: (Destino) -> Unit) = ComPortaria("Dispositivos") { portal, condominio ->
     val vm = modeloDaPortaria(portal, condominio)

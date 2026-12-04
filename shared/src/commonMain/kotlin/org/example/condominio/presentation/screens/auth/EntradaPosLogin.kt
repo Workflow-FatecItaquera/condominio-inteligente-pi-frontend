@@ -14,7 +14,6 @@ import org.example.condominio.presentation.components.*
 
 private data class Escolha(val titulo: String, val descricao: String, val icone: String, val acao: () -> Unit)
 
-/** Primeira utilização. A escolha define o próximo passo, não um perfil da conta. */
 @Composable
 fun ComoDesejaComecar(
     aoMorador: () -> Unit, aoPorteiro: () -> Unit, aoCondominio: () -> Unit,
@@ -49,10 +48,6 @@ private fun CartaoEscolha(e: Escolha) {
     }
 }
 
-/**
- * Escolha do condomínio em que se quer entrar. Escolher aqui não concede nada: o servidor já decidiu.
- * [solicitacoes] traz os pedidos que ainda não dão acesso.
- */
 @Composable
 fun MeusCondominios(
     itens: List<CondominioDoAcesso>, emUso: Long?, aoEntrar: (Long) -> Unit, aoAdicionar: () -> Unit,

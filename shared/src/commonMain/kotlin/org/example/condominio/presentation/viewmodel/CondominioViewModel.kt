@@ -23,7 +23,6 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
     var cidade by mutableStateOf("")
     var cnpj by mutableStateOf("")
     var foto by mutableStateOf("")
-    /** Fotografia gravada do registro em edição; é enviada à parte. */
     var fotoGravada by mutableStateOf<String?>(null)
         private set
     var cep by mutableStateOf("")

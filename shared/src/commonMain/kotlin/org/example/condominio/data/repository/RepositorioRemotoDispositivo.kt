@@ -20,14 +20,12 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
 
     suspend fun situacao(id: Long): SituacaoDoDispositivo = ler("$caminho/$id/status", SituacaoDoDispositivo.serializer())
 
-    /** Mais recentes primeiro. O servidor limita [tamanho] a 100. */
     suspend fun eventos(id: Long, tamanho: Int): Paginado<EventoDispositivo> =
         ler("$caminho/$id/eventos?pagina=0&tamanho=$tamanho", Paginado.serializer(EventoDispositivo.serializer()))
 
     suspend fun comandos(id: Long, tamanho: Int): Paginado<ComandoDispositivo> =
         ler("$caminho/$id/comandos?pagina=0&tamanho=$tamanho", Paginado.serializer(ComandoDispositivo.serializer()))
 
-    /** Somente a portaria. Falha de comunicação (502) ou envio desligado (503) chegam como erro. */
     suspend fun solicitarAbertura(id: Long, visitaId: Long?): ComandoDispositivo = ler(
         "$caminho/$id/comandos", ComandoDispositivo.serializer(), HttpMethod.Post,
         corpo(PedidoDeComando(visitaId), PedidoDeComando.serializer())
@@ -37,19 +35,16 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
         "$caminho/$id", Dispositivo.serializer(), HttpMethod.Put, corpo(configuracao, ConfiguracaoDoDispositivo.serializer())
     )
 
-    /** Somente o síndico. Associa um equipamento livre ou reativa um desativado deste condomínio. */
     suspend fun associar(associacao: AssociacaoDeDispositivo): Dispositivo = ler(
         caminho, Dispositivo.serializer(), HttpMethod.Post, corpo(associacao, AssociacaoDeDispositivo.serializer())
     )
 
     suspend fun desativar(id: Long): Dispositivo = ler("$caminho/$id/desativar", Dispositivo.serializer(), HttpMethod.Post)
 
-    /** O equipamento fica livre para nova associação; as movimentações já recebidas continuam gravadas. */
     suspend fun desvincular(id: Long) {
         api.enviar(HttpMethod.Delete, "$caminho/$id")
     }
 
-    /** Situação do recebimento por MQTT e do envio do comando demonstrativo neste servidor. */
     suspend fun integracao(): DiagnosticoIot = ler("$caminho/integracao", DiagnosticoIot.serializer())
 
     private fun <T> corpo(valor: T, serializador: KSerializer<T>) = api.corpoJson(valor, serializador)

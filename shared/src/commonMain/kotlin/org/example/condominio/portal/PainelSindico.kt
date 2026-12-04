@@ -18,7 +18,6 @@ import org.example.condominio.presentation.components.*
 
 private val modulosDoCartao = mapOf("moradores" to "membros", "porteiros" to "membros")
 
-/** Papéis de cada membro ativo do condomínio em uso; o servidor entrega no máximo 100 por página. */
 private suspend fun papeisDosMembros(p: Portal): List<List<String>> {
     val papeis = mutableListOf<List<String>>()
     var pagina = 0
@@ -31,14 +30,9 @@ private suspend fun papeisDosMembros(p: Portal): List<List<String>> {
     return papeis
 }
 
-/**
- * Painel do síndico. Os números vêm do servidor (total de cada cadastro no condomínio em uso);
- * quando um deles não pode ser lido, aparece "—", nunca um valor inventado.
- */
 @Composable
 fun PainelSindico(ir: (Destino) -> Unit) {
     val p = LocalPortal.current
-    // Vazio enquanto carrega; depois, um total por cadastro (nulo quando a leitura falhou).
     var totais by remember(p.cond, p.versao) { mutableStateOf<Map<String, Long?>>(emptyMap()) }
     LaunchedEffect(p.cond, p.versao) {
         val estados = mapOf("membros" to "Ativo")
@@ -52,7 +46,6 @@ fun PainelSindico(ir: (Destino) -> Unit) {
                     }.getOrNull()
                 }
             }
-            // Reservas, cobranças, despesas, pedidos e equipamentos têm rotas próprias, que devolvem a lista inteira.
             val listas = listOf<Pair<String, suspend () -> Int>>(
                 "reservas" to { p.app.reservas.listar().size },
                 "cobrancas" to { p.app.cobrancas.listar().size },
@@ -100,7 +93,6 @@ fun PainelSindico(ir: (Destino) -> Unit) {
         Indicador(valor(chave), rotulo, destino.first) { ir(destino.second) }
     }
 
-    // Só aparece o que o servidor confirmou estar vazio.
     val passos = listOfNotNull(
         Triple("Cadastre as unidades", "Moradores escolhem a unidade ao pedir ingresso", "home" to Destino(FORMULARIO, "apartamentos"))
             .takeIf { totais["apartamentos"] == 0L },

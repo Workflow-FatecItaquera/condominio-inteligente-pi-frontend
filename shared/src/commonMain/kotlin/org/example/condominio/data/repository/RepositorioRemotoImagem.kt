@@ -21,13 +21,8 @@ import org.example.condominio.presentation.imagem.ImagemSelecionada
 private const val LIMITE_GUARDADAS = 40
 private const val ESPERA_DE_FOTO_MS = 120_000L
 
-/**
- * Fotografias guardadas no servidor. Toda chamada leva o token da sessão; nada é público. A cópia em
- * memória vale somente para o token e o condomínio atuais e é descartada quando eles mudam.
- */
 class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: SessaoAuth) {
 
-    /** Muda a cada gravação ou remoção feita neste aparelho. */
     var alteracoes by mutableIntStateOf(0)
         private set
 
@@ -47,7 +42,6 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
         return atual
     }
 
-    /** [referencia] é a rota informada pela API, opcionalmente seguida de `#versão`. */
     suspend fun baixar(referencia: String): ByteArray {
         val pedido = conferirContexto()
         guardadas[referencia]?.let { return it }
@@ -55,7 +49,6 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
             accept(ContentType.Image.Any)
             timeout { requestTimeoutMillis = ESPERA_DE_FOTO_MS }
         }.readRawBytes()
-        // Uma resposta que chega depois da troca de contexto não é entregue nem guardada.
         if (conferirContexto() != pedido) throw ApiException("A sessão ou o condomínio mudou.")
         guardadas[referencia] = bytes
         if (guardadas.size > LIMITE_GUARDADAS) guardadas.remove(guardadas.keys.first())

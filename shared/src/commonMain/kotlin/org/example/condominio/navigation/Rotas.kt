@@ -13,7 +13,6 @@ enum class PaginaLume { BOAS_VINDAS, INTRO, LOGIN, CADASTRO, INICIO, SERVICOS, P
 data class Destino(
     val pagina: PaginaLume, val servicoId: String? = null, val id: Long? = null,
     val areaId: Long? = null, val inicio: String? = null, val fim: String? = null,
-    /** Papel pretendido ao pedir acesso a um condomínio. */
     val perfil: String? = null
 ) : NavKey {
     val servico get() = Servico.entries.find { it.id == servicoId }

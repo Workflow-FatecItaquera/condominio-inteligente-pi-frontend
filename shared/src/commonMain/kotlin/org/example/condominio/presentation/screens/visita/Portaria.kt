@@ -52,7 +52,6 @@ fun AcoesDaVisita(visita: Visita) {
     val id = visita.id ?: return
     var acao by remember(id) { mutableStateOf<String?>(null) }
     var texto by remember(acao) { mutableStateOf("") }
-    // Decidir e registrar acesso é do porteiro; o síndico e o morador consultam e cancelam.
     val porteiro = cat.papel == Papel.PORTARIA
     if (porteiro) when (visita.status) {
         "AUTORIZADA" -> BotaoPrimario(if (vm.carregando) "Registrando…" else "Autorizar entrada", { vm.liberar(id) }, !vm.carregando)

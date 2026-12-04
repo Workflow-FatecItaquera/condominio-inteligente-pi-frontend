@@ -44,10 +44,8 @@ class Portal(val app:AppContainer) {
     suspend fun get(path:String)=enviar(HttpMethod.Get,path)
     val condominios get()=me.lista("condominios")
     val condominioAtivo get()=condominios.firstOrNull { it.id()==app.sessao.condominio }
-    /** Unidade aprovada do morador no condomínio em uso. */
     val unidadeAtiva get()=me.lista("vinculos").filter { it.texto("status")=="Aprovado" && it.id("condominioId")==app.sessao.condominio && it.id("apartamentoId")!=null }
         .map { it.texto("unidade") }.distinct().joinToString(", ").ifBlank { null }
-    /** Porteiro ou síndico no condomínio em uso. O servidor confere de novo cada operação. */
     val acessaPortaria get()=papeisEm(condominioAtivo).any { it==Papel.PORTARIA || it==Papel.SINDICO }
     val gerenciaEquipamentos get()=Papel.SINDICO in papeisEm(condominioAtivo)
     fun papeisEm(condominio:JsonObject?):List<Papel> =
@@ -63,8 +61,6 @@ class Portal(val app:AppContainer) {
         val ativo=disponiveis.firstOrNull { it.id()==sessao.condominio } ?: disponiveis.firstOrNull()
         val antes=sessao.condominio to sessao.papel
         sessao.usarCondominio(ativo?.id(),papeisEm(ativo))
-        // Mudar condomínio ou papel faz a navegação recriar o portal: a carga seguinte aproveita, uma
-        // única vez, a identidade recém-lida em vez de pedi-la de novo ao servidor.
         if(token!=null && antes!=(sessao.condominio to sessao.papel)) app.identidadeEmTransito=token to identidade
         val parametros=listOfNotNull(ativo?.id()?.let { "condominioId=$it" },sessao.papel?.let { "perfil=${it.name}" })
         val modulos=get("/api/menu"+parametros.joinToString("&").let { if(it.isEmpty())"" else "?$it" }).objetos()

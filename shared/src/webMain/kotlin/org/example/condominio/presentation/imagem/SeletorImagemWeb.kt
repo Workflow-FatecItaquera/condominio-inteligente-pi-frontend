@@ -5,14 +5,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 
-/*
- * Fica em `webMain`, compartilhado por `js` e `wasmJs`: usa apenas `JsAny` e `js("...")` em funções de nível
- * superior, o formato aceito pelo Kotlin/Wasm. Os bytes chegam do navegador como texto binário.
- */
-
 private const val ATRIBUTO_ACCEPT = "image/jpeg,image/png"
 
-/** Chame `abrir()` somente a partir de um clique: o navegador bloqueia o seletor sem interação do usuário. */
 @Composable
 actual fun rememberSeletorImagem(
     limiteBytes: Int,
@@ -55,7 +49,6 @@ private fun converter(objeto: JsAny?, limiteBytes: Int): ResultadoSelecao {
             "ok" -> {
                 val dados = campoTexto(objeto, "dados")
                 val bytes = ByteArray(dados.length) { indice -> dados[indice].code.toByte() }
-                // O tipo informado pelo navegador vem da extensao: vale o conteudo.
                 resultadoDaLeitura(campoTexto(objeto, "nome"), bytes, limiteBytes)
             }
             else -> falhaDaSelecao(MotivoFalhaSelecao.ERRO_LEITURA, limiteBytes)
@@ -68,10 +61,6 @@ private fun converter(objeto: JsAny?, limiteBytes: Int): ResultadoSelecao {
 private fun campoTexto(objeto: JsAny, campo: String): String =
     js("(objeto[campo] === undefined || objeto[campo] === null) ? '' : String(objeto[campo])")
 
-/**
- * Cria um `<input type="file">` novo a cada chamada, para que escolher o mesmo arquivo dispare de novo.
- * Tipo e tamanho são conferidos antes da leitura.
- */
 private fun abrirSeletorJs(
     aceitar: String,
     tiposPermitidos: String,

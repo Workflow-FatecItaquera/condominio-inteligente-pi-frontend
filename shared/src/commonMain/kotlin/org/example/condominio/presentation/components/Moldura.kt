@@ -55,7 +55,6 @@ private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destin
     }
 }
 
-/** Condomínio, perfil e unidade em uso, sempre à vista, com a troca a um toque. */
 @Composable
 private fun FaixaDoCondominio(nome: String, contexto: String, compacto: Boolean, trocar: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(CorAreiaSuave).padding(horizontal = if (compacto) 12.dp else 24.dp, vertical = 4.dp),
@@ -83,7 +82,6 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
     var contaAberta by remember { mutableStateOf(false) }
     var busca by remember { mutableStateOf("") }
     fun ativo(link:Link) = atual==link.destino || link.destino.pagina==SERVICOS && atual.servicoId!=null
-    // Sem condomínio não há serviços nem portaria para abrir.
     val principais = when {
         cat.condominioAtivo==null -> listOf(principais.first(),linkPerfil)
         cat.papel==Papel.PORTARIA -> listOf(principais.first(),linkDispositivos,linkPortaria)+principais.drop(1)

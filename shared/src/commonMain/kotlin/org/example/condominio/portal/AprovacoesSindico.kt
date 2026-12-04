@@ -16,17 +16,10 @@ import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.presentation.components.*
 
-/**
- * Solicitações de ingresso e membros do condomínio em uso, para o síndico.
- *
- * Os pedidos vêm de `/api/aprovacoes` e a decisão usa `POST /api/portal/vinculos/{id}/acoes/aprovar|recusar`.
- * Nada é decidido aqui: o servidor confere o vínculo de síndico e recusa o que não valer.
- */
 @Composable
 fun PainelAprovacoes(ir: (Destino) -> Unit) {
     val p = LocalPortal.current
     Secao("Solicitações pendentes")
-    // A lista traz só o que esta conta pode decidir; os próprios pedidos dela ficam de fora.
     Remoto("/api/aprovacoes" + p.filtro()) { v ->
         val pedidos = v.objetos()
         if (pedidos.isEmpty()) {
@@ -63,7 +56,6 @@ fun PainelAprovacoes(ir: (Destino) -> Unit) {
         }
 }
 
-/** Perfil pedido: o servidor envia o papel do pedido; sem ele, vale a regra do contrato (porteiro não informa unidade). */
 private fun perfilDoPedido(r: JsonObject, unidade: String): String {
     val bruto = r.texto("papel").ifBlank { r.texto("papeis") }
     if (bruto.isNotBlank())

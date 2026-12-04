@@ -19,10 +19,6 @@ import org.example.condominio.data.repository.RepositorioRemotoVisita
 import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.data.session.SessaoAuth
 
-/**
- * Contêiner de dependências da aplicação. É um ViewModel para sobreviver a rotações de tela no Android.
- * Mantém a sessão de autenticação (token JWT) e os repositórios remotos compartilhados.
- */
 class AppContainer : ViewModel() {
     val sessao = SessaoAuth()
     val api = ApiClient(sessao)
@@ -42,7 +38,6 @@ class AppContainer : ViewModel() {
     val encomendas = RepositorioRemotoEncomenda(api)
     val imagens = RepositorioRemotoImagem(api, sessao)
 
-    /** Identidade (token e dados) entregue de uma carga do portal à seguinte; vale uma única vez. */
     var identidadeEmTransito: Pair<String, JsonObject>? = null
 
     override fun onCleared() {

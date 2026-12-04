@@ -23,7 +23,6 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         return api.decodificarLista(resposta.bodyAsText(), Usuario.serializer())
     }
 
-    /** O síndico cadastra um morador ou porteiro já ligado ao condomínio informado. */
     suspend fun cadastrarNoCondominio(condominioId: Long?, pessoa: NovaPessoa) {
         api.enviar(HttpMethod.Post, ApiConfig.doCondominio(condominioId, "usuarios")) {
             contentType(ContentType.Application.Json)
@@ -31,7 +30,6 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         }
     }
 
-    /** Somente a própria conta: o servidor recusa alterar a de outra pessoa. */
     suspend fun atualizar(id: Long, usuario: Usuario) {
         api.enviar(HttpMethod.Put, "$caminho/$id") {
             contentType(ContentType.Application.Json)

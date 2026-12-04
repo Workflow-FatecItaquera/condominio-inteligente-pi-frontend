@@ -8,10 +8,6 @@ import org.example.condominio.data.repository.RepositorioRemotoImagem
 import org.example.condominio.presentation.imagem.ImagemSelecionada
 import org.example.condominio.presentation.imagem.ResultadoSelecao
 
-/**
- * Fotografia de um formulário: a já gravada no servidor, a escolhida e ainda não enviada e o pedido
- * de remoção. Nada é enviado antes de [aplicar].
- */
 class EdicaoDeFoto(private val imagens: RepositorioRemotoImagem) {
 
     var gravada by mutableStateOf<String?>(null)
@@ -59,7 +55,6 @@ class EdicaoDeFoto(private val imagens: RepositorioRemotoImagem) {
         remover = false
     }
 
-    /** Envia ou remove em [rota]. Se falhar, a pendência continua disponível para nova tentativa. */
     suspend fun aplicar(rota: String) {
         val nova = selecionada
         enviando = true

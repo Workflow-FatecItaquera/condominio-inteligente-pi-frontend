@@ -24,10 +24,6 @@ import org.example.condominio.presentation.components.*
 
 private const val LIMITE_NOME = 100
 
-/**
- * Nome (editável quando [aoRenomear] != null), localização, situação e identificador do equipamento.
- * A edição só fecha quando o nome recebido passa a ser o digitado, ou seja, depois da gravação.
- */
 @Composable
 fun CabecalhoDispositivoPortaria(
     dispositivo: DispositivoPortaria,

@@ -22,7 +22,6 @@ class RepositorioRemotoVisitante(private val api: ApiClient, private val condomi
     suspend fun buscarPorId(id: Long): Visitante =
         api.conversor.decodeFromString(Visitante.serializer(), api.enviar(HttpMethod.Get, "$caminho/$id").bodyAsText())
 
-    /** Devolve o registro criado, para enviar em seguida a fotografia. */
     suspend fun criar(dados: VisitanteDados): Visitante {
         val resposta = api.enviar(HttpMethod.Post, caminho) {
             contentType(ContentType.Application.Json)

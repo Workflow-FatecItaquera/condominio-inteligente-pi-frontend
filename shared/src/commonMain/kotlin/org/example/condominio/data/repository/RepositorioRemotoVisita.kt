@@ -15,7 +15,6 @@ class RepositorioRemotoVisita(private val api: ApiClient, private val condominio
     suspend fun listar(): List<Visita> =
         api.decodificarLista(api.enviar(HttpMethod.Get, caminho).bodyAsText(), Visita.serializer())
 
-    /** Exclusivo de portaria e síndico. [data] no formato AAAA-MM-DD; vazia significa hoje. */
     suspend fun esperadas(data: String): List<VisitaEsperada> {
         val filtro = if (data.isBlank()) "" else "?data=${data.trim()}"
         return api.decodificarLista(api.enviar(HttpMethod.Get, "$caminho/esperadas$filtro").bodyAsText(), VisitaEsperada.serializer())
@@ -27,7 +26,6 @@ class RepositorioRemotoVisita(private val api: ApiClient, private val condominio
 
     suspend fun recusar(id: Long, motivo: String): Visita = enviar("/$id/recusar", MotivoDeVisita(motivo), MotivoDeVisita.serializer())
 
-    /** Decisão do porteiro de autorizar a entrada; ela fica registrada no servidor. */
     suspend fun liberar(id: Long): Visita = semCorpo("/$id/autorizar")
 
     suspend fun registrarEntrada(id: Long): Visita = semCorpo("/$id/entrada")

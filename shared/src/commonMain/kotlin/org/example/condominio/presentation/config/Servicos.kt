@@ -27,5 +27,4 @@ enum class Servico(val id: String, val titulo: String, val singular: String, val
         }
 }
 
-/** O que a conta pode fazer com um cadastro, conforme o menu enviado pelo servidor. */
 data class Acesso(val consultar: Boolean, val criar: Boolean, val editar: Boolean, val excluir: Boolean)

@@ -29,7 +29,6 @@ fun Predios(modifier: Modifier) {
 
 @Composable
 fun Icone(nome: String, cor: Color = CorTerracota, modifier: Modifier = Modifier.size(22.dp)) {
-    // O nome vem do menu do servidor: um ícone desconhecido não pode derrubar a tela.
     Icon(icones[nome] ?: icones.getValue("grid"), contentDescription = null, modifier = modifier, tint = cor)
 }
 
@@ -88,7 +87,6 @@ fun Pagina(conteudo: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** Duas colunas em telas largas; nas estreitas, a segunda vem logo abaixo da primeira. */
 @Composable
 fun DuasColunas(principal: @Composable ColumnScope.() -> Unit, lateral: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -99,7 +97,6 @@ fun DuasColunas(principal: @Composable ColumnScope.() -> Unit, lateral: @Composa
     }
 }
 
-/** Um grupo de informações com título; os pares rótulo e valor se distribuem conforme a largura. */
 @Composable
 fun GrupoDeDados(titulo: String, dados: List<Pair<String, String>>) {
     Painel(Modifier.fillMaxWidth()) {
@@ -119,7 +116,6 @@ fun <T> Grade(itens: List<T>, largura: Int = 155, alturaIgual: Boolean = false, 
         val colunas = ((maxWidth.value + 10) / (largura + 10)).toInt().coerceIn(1, minOf(4, itens.size.coerceAtLeast(1)))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itens.chunked(colunas).forEach { linha ->
-                // alturaIgual exige conteúdo sem BoxWithConstraints (medida intrínseca).
                 val altura = if (alturaIgual) Modifier.height(IntrinsicSize.Max) else Modifier
                 Row(Modifier.fillMaxWidth().then(altura), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     linha.forEach { item ->

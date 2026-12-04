@@ -2,7 +2,6 @@ package org.example.condominio.data.session
 
 import org.example.condominio.data.remote.ApiException
 
-/** Por que a sessão não pôde ser usada. Só [SESSAO_INVALIDA] justifica pedir um novo login. */
 enum class FalhaDeSessao { SESSAO_INVALIDA, SEM_AUTORIZACAO, SERVIDOR_INDISPONIVEL, OUTRA }
 
 fun Throwable.falhaDeSessao(): FalhaDeSessao {

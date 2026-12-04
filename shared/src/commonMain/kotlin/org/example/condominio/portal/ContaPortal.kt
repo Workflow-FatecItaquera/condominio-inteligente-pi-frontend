@@ -27,7 +27,6 @@ fun PerfilPortal(ir:(Destino)->Unit){
     val p=LocalPortal.current;val me=p.me;val s=p.app.sessao
     var nome by remember(me){mutableStateOf(me.texto("nome"))};var tel by remember(me){mutableStateOf(me.texto("telefone").filter(Char::isDigit))}
     val erroDoNome="Informe o nome com 3 a 100 letras.".takeIf { !nomeDePessoaValido(nome) && nome!=me.texto("nome") }
-    // Um telefone antigo, gravado com outro tamanho, não impede a pessoa de corrigir o nome.
     val erroDoTelefone="Informe o DDD e o número, com 10 ou 11 dígitos.".takeIf { tel.isNotEmpty() && tel.length !in 10..11 && tel!=me.texto("telefone").filter(Char::isDigit) }
     var salvo by remember {mutableStateOf(false)}
     Pagina {
@@ -68,12 +67,6 @@ fun PerfilPortal(ir:(Destino)->Unit){
 
 private enum class Etapa { COMECAR, MEUS, ACOMPANHAR, FORMULARIO }
 
-/**
- * Jornada de ingresso, escolhida por [perfil] (campo do Destino, só uma intenção de tela):
- * "COMECAR" = Como deseja começar?; "MEUS" = Meus condomínios; "MORADOR"/"PORTARIA" = pedido direto;
- * nulo = acompanhamento, ou Como deseja começar? quando a conta ainda não tem pedido algum.
- * Nada aqui concede acesso: só o servidor aprova, e só um acesso aprovado abre o condomínio.
- */
 @Composable
 fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit,perfil:String?=null){
     val p=LocalPortal.current;val escopo=rememberCoroutineScope()
@@ -146,7 +139,6 @@ fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit,perfil:String?=null){
     if(avisar)MensagemDialogo("Solicitação enviada!","O responsável pelo condomínio analisará seu pedido de ingresso. Você poderá acessar os recursos do condomínio após a aprovação.",{avisar=false},"Acompanhar solicitação")
 }
 
-/** Busca o condomínio, confirma o perfil pretendido e, para morador, a unidade cadastrada pelo síndico. */
 @Composable
 private fun PedidoDeIngresso(morador:Boolean,aoEnviar:()->Unit,aoVoltar:()->Unit){
     val p=LocalPortal.current;val escopo=rememberCoroutineScope()
@@ -155,7 +147,6 @@ private fun PedidoDeIngresso(morador:Boolean,aoEnviar:()->Unit,aoVoltar:()->Unit
     var escolhido by remember{mutableStateOf<LinhaJson?>(null)}
     var bloco by remember(escolhido){mutableStateOf("")};var unidade by remember(escolhido){mutableStateOf("")}
     var enviando by remember{mutableStateOf(false)};var erroEnvio by remember{mutableStateOf<String?>(null)}
-    // A busca só vai ao servidor depois de uma pausa na digitação.
     LaunchedEffect(busca){ if(busca.isNotEmpty())delay(350);termo=busca }
     val condominioId=escolhido?.texto("id").orEmpty()
 
@@ -165,7 +156,6 @@ private fun PedidoDeIngresso(morador:Boolean,aoEnviar:()->Unit,aoVoltar:()->Unit
         escopo.launch{
             try{
                 p.enviar(HttpMethod.Post,"/api/vinculos",if(morador)mapOf("apartamentoId" to unidade) else mapOf("condominioId" to condominioId,"papel" to "PORTARIA"))
-                // O pedido já foi aceito: se só a releitura falhar, a navegação principal tenta de novo.
                 try{p.carregar()}catch(e:CancellationException){throw e}catch(e:Exception){p.versao++}
                 aoEnviar()
             }catch(e:CancellationException){throw e}
@@ -220,7 +210,6 @@ private fun PedidoDeIngresso(morador:Boolean,aoEnviar:()->Unit,aoVoltar:()->Unit
     erroEnvio?.let { MensagemDialogo("Não foi possível enviar o pedido",it,{erroEnvio=null}) }
 }
 
-/** Só identificação: nome, localização e foto. Nada sobre quem mora lá. */
 @Composable
 private fun ResultadoDaBusca(c:LinhaJson,escolher:()->Unit){
     Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao,CorCampo,acao=escolher).padding(14.dp),
@@ -234,7 +223,6 @@ private fun ResultadoDaBusca(c:LinhaJson,escolher:()->Unit){
     }
 }
 
-/** Situação real informada pelo servidor; só um acesso aprovado abre o condomínio. */
 @Composable
 private fun AcompanhamentoDoPedido(v:LinhaJson,abrir:(Long)->Unit,pedirDeNovo:()->Unit){
     val p=LocalPortal.current

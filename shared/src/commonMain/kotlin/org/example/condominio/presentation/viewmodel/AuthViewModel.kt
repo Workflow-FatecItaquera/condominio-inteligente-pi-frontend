@@ -32,10 +32,8 @@ class AuthViewModel(
         private set
     var mensagem by mutableStateOf<String?>(null)
         private set
-    /** Confirmação exibida na entrada, por exemplo depois de criar a conta. */
     var aviso by mutableStateOf<String?>(null)
         private set
-    /** Problemas por campo: "nome", "email", "senha", "confirmacao". */
     var erros by mutableStateOf<Map<String, String>>(emptyMap())
         private set
 
@@ -84,7 +82,6 @@ class AuthViewModel(
         }
     }
 
-    /** Cria a conta e entra. Se só a entrada falhar, [aoCriarSemEntrar] leva ao login com o e-mail preenchido. */
     fun registrar(aoSucesso: () -> Unit, aoCriarSemEntrar: () -> Unit = {}) {
         if (carregando) return
         aviso = null

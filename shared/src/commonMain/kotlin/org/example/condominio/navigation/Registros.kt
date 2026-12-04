@@ -125,16 +125,13 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
         Cabecalho(ficha.titulo, ficha.grupo, s.titulo)
         DuasColunas(principal = {
             foto?.let { (referencia, nome) -> FotoDoVisitante(referencia, nome, Modifier.size(180.dp)) }
-            // A própria imagem já diz se há fotografia.
             ficha.campos.filter { foto == null || it.first != "Foto" }.groupBy { grupoDoCampo(it.first) }
                 .forEach { (titulo, dados) -> GrupoDeDados(titulo, dados) }
             Text("Registro nº $id", color = CorTextoSecundario, fontSize = 12.sp)
         }, lateral = {
             if (item is AreaComum && cat.acesso(RESERVAS).criar) BotaoPrimario("Consultar agenda e reservar", { abrir(Destino(PaginaLume.AGENDA, RESERVAS.id, areaId = id)) })
-            // No formulário de visita, areaId leva o visitante já escolhido.
             if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Agendar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
             if (item is Visita) AcoesDaVisita(item)
-            // No formulário de pagamento, areaId leva a cobrança de origem.
             if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })
             if (s == ENCOMENDAS || s == OCORRENCIAS || s == CONDOMINIOS) AcoesDoServidor(s.id, id)
             if (cat.podeEditar(s, item)) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })

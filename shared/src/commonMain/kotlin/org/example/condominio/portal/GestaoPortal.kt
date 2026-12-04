@@ -27,7 +27,6 @@ fun GestaoPortal(d:Destino,ir:(Destino)->Unit){
     }
 }
 
-/** Resumo calculado dos lançamentos que esta conta pode consultar, com acesso a cada cadastro. */
 @Composable
 private fun Financas(ir:(Destino)->Unit){
     val p=LocalPortal.current

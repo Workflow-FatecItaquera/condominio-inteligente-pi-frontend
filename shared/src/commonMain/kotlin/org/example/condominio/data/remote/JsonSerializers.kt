@@ -10,7 +10,6 @@ import kotlinx.serialization.encoding.Encoder
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
 
-/** Aceita data/hora ISO com frações de segundo, "Z" ou deslocamento de fuso. */
 object LocalDateTimeLenientSerializer : KSerializer<LocalDateTime> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("LocalDateTimeLenient", PrimitiveKind.STRING)

@@ -11,7 +11,6 @@ import org.example.condominio.data.session.manterSessaoNoAndroid
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // No emulador Android, o "localhost" do computador é acessado por 10.0.2.2.
         ApiConfig.baseUrl = ApiConfig.URL_EMULADOR_ANDROID
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

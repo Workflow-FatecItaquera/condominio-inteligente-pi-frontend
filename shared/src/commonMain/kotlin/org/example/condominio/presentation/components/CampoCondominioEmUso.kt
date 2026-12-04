@@ -8,16 +8,6 @@ import org.example.condominio.presentation.config.LocalCatalogo
 import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.config.ficha
 
-/**
- * Condomínio de um cadastro administrativo: é sempre o que está em uso na sessão.
- *
- * Substitui o seletor de condomínios nos formulários do síndico por dois motivos:
- * - o síndico só administra o condomínio em que tem vínculo, então escolher outro nunca daria certo;
- * - "Limpar Campos" apagava o condomínio e o formulário não conseguia mais gravar. Quando o valor
- *   fica em branco, o campo o preenche de novo com o condomínio em uso.
- *
- * O servidor continua decidindo o acesso: o valor enviado vem da rota/sessão e é conferido lá.
- */
 @Composable
 fun CampoCondominioEmUso(valor: String, alterar: (String) -> Unit) {
     val cat = LocalCatalogo.current

@@ -49,7 +49,6 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
-            // Seletor de fotos do sistema (não exige permissão de armazenamento).
             implementation(libs.androidx.activity.compose)
         }
         jvmMain.dependencies {
@@ -83,7 +82,6 @@ kotlin {
             implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
-            // Dispatcher principal para testar ViewModels; o aplicativo desktop já usa a mesma biblioteca.
             implementation(libs.kotlinx.coroutinesSwing)
         }
     }

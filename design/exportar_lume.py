@@ -38,7 +38,6 @@ internal val tracosLume = mapOf(
 """ + layers + "\n)")
 
 def silhouette(data):
-    # Todos os contornos originais do protótipo usam Béziers cúbicas absolutas.
     tokens = iter(re.findall(r"[a-zA-Z]|-?\d+(?:\.\d+)?", data))
     points = []
     for t in tokens:
@@ -54,7 +53,6 @@ def silhouette(data):
             raise ValueError("Comando de traçado incompatível: " + t)
     return points
 
-# A cabeça com os dois olhos continua legível no favicon de 16 px.
 shapes = [(p, color) for key, color in [("cabeca", BODY), ("olhos_normal", FACE)] for p in LAYERS[key]]
 polygons = [(silhouette(p), col) for p, col in shapes]
 head = polygons[0][0]

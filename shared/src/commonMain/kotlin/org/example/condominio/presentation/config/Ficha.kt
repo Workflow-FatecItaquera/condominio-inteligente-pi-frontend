@@ -13,7 +13,6 @@ private fun situacaoDaFoto(temFoto: Boolean, referenciaAntiga: String?) =
 fun Entidade.fotografia(): Pair<String?, String>? = when (this) {
     is Visitante -> referenciaDaFoto to nome
     is Visita -> visitante.referenciaDaFoto to nome
-    // Nos demais cadastros o quadro só aparece quando há fotografia.
     is AreaComum -> referenciaDaFoto?.let { it to nome }
     is Condominio -> referenciaDaFoto?.let { it to nome }
     is Usuario -> referenciaDaFoto?.let { it to nome }

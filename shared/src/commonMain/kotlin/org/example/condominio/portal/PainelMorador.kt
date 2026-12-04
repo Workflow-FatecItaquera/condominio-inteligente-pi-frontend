@@ -38,10 +38,6 @@ private suspend fun <T> tentar(ler: suspend () -> T): Result<T> = try {
     Result.failure(e)
 }
 
-/**
- * Resumo do morador na tela inicial: próximas visitas, próximas reservas e cobranças em aberto.
- * Encomendas e ocorrências aparecem nos indicadores logo abaixo.
- */
 @OptIn(kotlin.time.ExperimentalTime::class)
 @Composable
 fun PainelMorador(ir: (Destino) -> Unit) {

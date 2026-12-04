@@ -18,11 +18,6 @@ import org.example.condominio.presentation.portaria.VisitanteEsperado
 import org.example.condominio.presentation.portaria.comSegundos
 import org.example.condominio.presentation.portaria.paraPortaria
 
-/**
- * Resumo do porteiro na tela inicial: visitantes esperados e presentes, equipamentos e últimas
- * movimentações. Encomendas e ocorrências aparecem nos indicadores já existentes logo abaixo.
- * Só consulta o servidor (leitura); a operação continua na central de portaria.
- */
 @Composable
 fun PainelPorteiro(ir: (Destino) -> Unit) {
     val portal = LocalPortal.current

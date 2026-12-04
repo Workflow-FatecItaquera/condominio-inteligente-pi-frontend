@@ -24,10 +24,6 @@ import org.example.condominio.presentation.portaria.*
 import org.example.condominio.presentation.viewmodel.EquipamentosViewModel
 import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
-/**
- * Ciclo de um equipamento pelas telas do síndico contra o backend de desenvolvimento.
- * Usa um identificador novo a cada execução e o desvincula ao final.
- */
 class EquipamentosContraBackendTest {
 
     private val url = System.getenv("LUMEN_E2E_URL")
@@ -124,7 +120,6 @@ class EquipamentosContraBackendTest {
         vm.desvincular()
         esperar { !vm.ocupado && vm.dispositivos.valorOuNull!!.none { it.deviceId == deviceId } }
 
-        // Livre outra vez, o equipamento pode ser associado por outro condomínio.
         val noJardim = jardim.associar(AssociacaoDeDispositivo(deviceId))
         assertEquals("ATIVADO", noJardim.statusAtivacao)
         jardim.desvincular(noJardim.id)

@@ -27,11 +27,6 @@ import org.example.condominio.portal.objetos
 import org.example.condominio.portal.rota
 import org.example.condominio.portal.texto
 
-/**
- * Usa o cliente e o estado reais do aplicativo contra o backend de desenvolvimento (`bootTestRun`).
- * Só executa quando `LUMEN_E2E_URL` e `LUMEN_E2E_SENHA` estão definidas; sem elas, não faz nada.
- * Use exclusivamente com o H2 de desenvolvimento: o teste cria contas e decide pedidos.
- */
 class PortalContraBackendTest {
 
     private val url = System.getenv("LUMEN_E2E_URL")
@@ -43,7 +38,6 @@ class PortalContraBackendTest {
         return Portal(app).also { it.estabilizar() }
     }
 
-    /** A navegação recria o portal quando condomínio ou papel mudam; carregar de novo não pode alterá-los. */
     private suspend fun Portal.estabilizar() {
         carregar()
         val antes = app.sessao.condominio to app.sessao.papel
@@ -183,7 +177,6 @@ class PortalContraBackendTest {
         app.encomendas.excluir(encomenda.id!!)
         assertTrue(porteiro.app.encomendas.listar().none { it.id == encomenda.id })
 
-        // O síndico cadastra um morador no próprio condomínio; só a própria pessoa altera os dados dela.
         val email = "crud.$sufixo@lumen.test"
         app.usuarios.cadastrarNoCondominio(
             cid, NovaPessoa("Conta E2E", "6100000$sufixo", email, senha, "MORADOR", apartamentoId = unidade.id)
@@ -196,7 +189,6 @@ class PortalContraBackendTest {
         pessoa.carregar()
         assertEquals("Conta E2E editada", pessoa.me.texto("nome"))
 
-        // Quem cadastra um condomínio passa a ser o síndico dele e pode editar e arquivar.
         val novoCondominio = Condominio(nome = "E2E $sufixo", rua = "Rua", numero = 1, bairro = "Centro", cidade = "SP", cnpj = "9900000000$sufixo", uf = "SP")
         app.condominios.criar(novoCondominio)
         sindico.estabilizar()

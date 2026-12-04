@@ -18,18 +18,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Como desenhar uma fotografia guardada no servidor (referência iniciada por `/api/`). É fornecido
- * uma única vez na raiz do aplicativo; o carregador preenche o [Modifier] recebido e trata as próprias
- * falhas.
- */
 val LocalCarregadorDeFoto =
     staticCompositionLocalOf<(@Composable (foto: String, descricao: String, modifier: Modifier) -> Unit)?> { null }
 
-/**
- * Fotografia de uma pessoa ou registro, ou um espaço reservado com as iniciais quando não há como
- * exibi-la. Endereços antigos do campo textual `foto` não são abertos: o token nunca sai para fora da API.
- */
 @Composable
 fun FotoDoVisitante(foto: String?, nome: String, modifier: Modifier = Modifier.size(64.dp)) {
     val forma = RoundedCornerShape(13.dp)

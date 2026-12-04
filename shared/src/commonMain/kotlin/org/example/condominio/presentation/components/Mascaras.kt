@@ -5,7 +5,6 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
-/** Exibe os dígitos no formato escolhido ('#' é um dígito). O valor do campo continua só com dígitos. */
 class Mascara(private val formato: (Int) -> String) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val digitos = text.text
@@ -38,5 +37,4 @@ val MascaraCpf = Mascara { "###.###.###-##" }
 val MascaraCnpj = Mascara { "##.###.###/####-##" }
 val MascaraTelefone = Mascara { if (it > 10) "(##) #####-####" else "(##) ####-####" }
 
-/** Mantém só os dígitos, até o tamanho do documento ou telefone. */
 fun apenasDigitos(texto: String, maximo: Int) = texto.filter(Char::isDigit).take(maximo)

@@ -25,7 +25,6 @@ data class Usuario(
     val referenciaDaFoto: String? get() = referenciaDeFoto(fotoUrl, fotoVersao)
 }
 
-/** Morador ou porteiro que o síndico cadastra no próprio condomínio; o condomínio vai na rota. */
 @Serializable
 data class NovaPessoa(
     val nome: String,

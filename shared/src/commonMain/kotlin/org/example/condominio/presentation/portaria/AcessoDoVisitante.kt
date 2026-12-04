@@ -13,7 +13,6 @@ import org.example.condominio.presentation.components.*
 
 private enum class Operacao(val titulo: String) { ENTRADA("Registrar entrada"), SAIDA("Registrar saída"), RECUSA("Recusar entrada") }
 
-/** O que o porteiro pode fazer agora, conforme a situação da visita. */
 private fun proximoPasso(v: VisitanteEsperado?) = when (v?.status) {
     null -> "Selecione um visitante na lista para liberar as ações."
     "AUTORIZADA" -> "Aguarda a sua decisão: autorize ou recuse."
@@ -22,10 +21,6 @@ private fun proximoPasso(v: VisitanteEsperado?) = when (v?.status) {
     else -> "Esta visita já foi encerrada."
 }
 
-/**
- * Decisão e registro de acesso da visita selecionada. Autorizar, acionar o portão, registrar a entrada
- * e registrar a saída são operações separadas; o servidor confere cada uma.
- */
 @Composable
 fun AcessoDoVisitante(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, emLinha: Boolean, modifier: Modifier = Modifier) {
     val visita = estado.visitaSelecionada
@@ -36,7 +31,6 @@ fun AcessoDoVisitante(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria
         if (!acoes.operaVisitas) {
             Text("Consulta. Quem autoriza, recusa e registra entradas é o porteiro.", color = CorTextoSecundario, fontSize = 13.sp)
         } else {
-            // O aviso de envio fica no texto: o mesmo estado cobre autorizar, recusar, entrada e saída.
             Text(if (estado.registrandoVisita) "Registrando…" else proximoPasso(visita),
                 color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
             val livre = !estado.registrandoVisita

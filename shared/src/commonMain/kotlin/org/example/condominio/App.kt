@@ -19,7 +19,6 @@ import org.example.condominio.presentation.components.CorFundo
 @Composable
 fun App(plataforma: Plataforma = Plataforma.DESKTOP) {
     TemaLume {
-        // No Android as faixas das barras do sistema ficam fora da área segura: recebem o bege do topo.
         Box(Modifier.fillMaxSize().background(CorAreia)) {
             Surface(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding(),
@@ -27,7 +26,6 @@ fun App(plataforma: Plataforma = Plataforma.DESKTOP) {
             ) {
                 val container = viewModel { AppContainer() }
                 val carregador = remember(container) { carregadorDeFoto(container.imagens) }
-                // As fotografias guardadas na memória valem só para a sessão e o condomínio atuais.
                 LaunchedEffect(container.sessao.token, container.sessao.condominio) { container.imagens.conferirContexto() }
                 CompositionLocalProvider(LocalPlataforma provides plataforma, LocalCarregadorDeFoto provides carregador) {
                     NavegacaoCondominio(container)

@@ -44,7 +44,6 @@ fun SiteTela(
     }
 }
 
-/** Produto do catálogo conceitual. Nenhum está disponível atualmente. */
 enum class ProdutoLumen(val nome: String, val funcao: String, val icone: String, val descricao: String, val situacao: String) {
     ACCESS("Lume Access", "Controle de acesso", "lock",
         "Sensor de presença, câmera e tranca eletrônica. O porteiro vê quem chegou, consulta visitantes esperados e autoriza a abertura do portão pelo painel.",

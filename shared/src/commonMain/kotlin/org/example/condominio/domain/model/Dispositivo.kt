@@ -2,8 +2,6 @@ package org.example.condominio.domain.model
 
 import kotlinx.serialization.Serializable
 
-/* Respostas dos endpoints de IoT. Instantes em ISO-8601 UTC. */
-
 @Serializable
 data class ProdutoIot(
     val id: Long = 0,
@@ -16,7 +14,6 @@ data class ProdutoIot(
 @Serializable
 data class Dispositivo(
     val id: Long,
-    /** Identificador físico usado nos tópicos MQTT; nunca é editado. */
     val deviceId: String = "",
     val nome: String = "",
     val localizacao: String? = null,
@@ -43,12 +40,10 @@ data class EventoDispositivo(
     val sensor: String = "",
     val macAddress: String = "",
     val ipAddress: String = "",
-    /** Hora local do equipamento, sem fuso; nula se ele não tinha relógio. */
     val timestamp: String? = null,
     val ocorridoEm: String? = null,
     val horarioDisponivel: Boolean = false,
     val receivedAt: String = "",
-    /** O LED da câmera foi acionado; não existe fotografia. */
     val cameraTriggered: Boolean = false,
     val imagemReal: Boolean = false
 )
@@ -82,11 +77,9 @@ data class ComandoDispositivo(
 @Serializable
 data class PedidoDeComando(val visitaId: Long? = null)
 
-/** Campos que o síndico pode alterar. Os três são regravados: envie também o que não mudou. */
 @Serializable
 data class ConfiguracaoDoDispositivo(val nome: String, val localizacao: String? = null, val areaComumId: Long? = null)
 
-/** O síndico associa um equipamento pelo mesmo DEVICE_ID gravado no programa do Arduino. */
 @Serializable
 data class AssociacaoDeDispositivo(val identificadorExterno: String, val nome: String? = null, val localizacao: String? = null)
 

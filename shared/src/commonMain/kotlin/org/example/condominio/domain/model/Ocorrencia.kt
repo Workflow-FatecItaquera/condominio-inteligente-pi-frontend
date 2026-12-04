@@ -13,9 +13,7 @@ data class Ocorrencia(
     val status: String = "",
     @Serializable(with = LocalDateTimeLenientSerializer::class)
     val criadaEm: LocalDateTime? = null,
-    /** Chave de [VISIBILIDADES]. Nula no envio: o servidor mantém a atual (ou restringe, na criação). */
     val visibilidade: String? = null,
-    /** Vêm do servidor conforme a sessão; ignorados no envio. */
     val podeEditar: Boolean = false,
     val podeExcluir: Boolean = false,
     val podeGerenciar: Boolean = false

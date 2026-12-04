@@ -22,7 +22,6 @@ class RepositorioRemotoAutenticacao(private val api: ApiClient) {
             ?: throw ApiException("A resposta do servidor não trouxe o token de autenticação.")
     }
 
-    /** Cria a conta. O servidor não devolve token: a entrada é feita em seguida com [login]. */
     suspend fun criarConta(dados: RegistroRequest) {
         api.enviar(HttpMethod.Post, ApiConfig.CAMINHO_REGISTRO) {
             contentType(ContentType.Application.Json)

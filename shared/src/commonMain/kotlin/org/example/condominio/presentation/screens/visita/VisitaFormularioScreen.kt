@@ -21,7 +21,6 @@ import org.example.condominio.presentation.config.LocalCatalogo
 import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.viewmodel.VisitaViewModel
 
-/** Agendamento de visita: o morador escolhe um visitante já cadastrado e apenas entre as próprias unidades. */
 @Composable
 fun VisitaFormularioScreen(
     viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit, aoCadastrarVisitante: () -> Unit

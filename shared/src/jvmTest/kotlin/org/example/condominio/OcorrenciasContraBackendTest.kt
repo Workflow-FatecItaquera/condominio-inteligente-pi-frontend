@@ -20,10 +20,6 @@ import org.example.condominio.portal.id
 import org.example.condominio.portal.texto
 import org.example.condominio.presentation.viewmodel.OcorrenciaViewModel
 
-/**
- * Ocorrências pelo formulário do aplicativo contra o backend de desenvolvimento. Só executa quando
- * `LUMEN_E2E_URL` e `LUMEN_E2E_SENHA` existem.
- */
 class OcorrenciasContraBackendTest {
 
     private val url = System.getenv("LUMEN_E2E_URL")
@@ -42,7 +38,6 @@ class OcorrenciasContraBackendTest {
         return portal
     }
 
-    /** A gravação roda em outra thread: espera o retorno de sucesso ou a mensagem de falha. */
     private suspend fun OcorrenciaViewModel.gravarEEsperar(): Boolean {
         val concluido = AtomicBoolean()
         gravar { concluido.set(true) }
@@ -80,7 +75,6 @@ class OcorrenciasContraBackendTest {
         val naPortaria = assertNotNull(visto(porteiro))
         assertTrue(!naPortaria.podeEditar && !naPortaria.podeExcluir)
 
-        // "Limpar campos" na edição e gravar sem escolher: status e visibilidade continuam os gravados.
         vm.editar(assertNotNull(visto(morador)))
         vm.limparCampos()
         vm.condominioId = morador.app.sessao.condominio.toString()

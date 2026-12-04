@@ -21,16 +21,12 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// Cenário das telas de acesso: casa, prédio e árvores sobre uma colina, em cores opacas da paleta.
-// Coordenadas do desenho: 1000 x 480, com o solo em y = 470.
 private const val LarguraCenario = 1000f
 private const val AlturaCenario = 480f
 private const val SoloCenario = 470f
-// Faixa vazia no topo do desenho (acima do telhado do prédio): não ocupa altura na tela.
 private const val TopoCenario = 60f
 private const val ProporcaoCenario = (AlturaCenario - TopoCenario) / LarguraCenario
 
-/** Abaixo disto o desenho perde os detalhes; melhor não mostrar. */
 private val AlturaMinimaCenario = 120.dp
 
 private fun tom(cor: Color, quanto: Float) = lerp(CorAreia, cor, quanto)
@@ -45,10 +41,8 @@ private class FormaCenario(d: String, val fundo: Color? = null, val traco: Color
 
 private val formasCenario by lazy {
     listOf(
-        // Colinas
         FormaCenario("M-2000 470 L-2000 350 C-1200 350 -500 322 -80 338 C180 348 330 372 520 352 C700 332 840 296 1040 312 C1400 340 2000 330 3000 330 L3000 470 Z", fundo = tom(CorCoral, .07f)),
         FormaCenario("M-2000 470 L-2000 392 C-1500 392 -1100 372 -600 378 C-250 382 -40 410 250 396 C560 380 760 350 1000 372 C1300 398 1700 380 3000 380 L3000 470 Z", fundo = tom(CorCoral, .17f)),
-        // Prédio
         FormaCenario("M585 108 L847 108 L847 470 L585 470 Z", fundo = tom(CorFundo, .42f), traco = TracoDistante),
         FormaCenario("M571 108 L716 68 L861 108 Z", fundo = tom(CorTerracota, .36f), traco = TracoDistante),
         FormaCenario("M619 146 L663 146 L663 188 L619 188 Z", fundo = tom(CorFundo, .85f), traco = TracoDistante),
@@ -61,7 +55,6 @@ private val formasCenario by lazy {
         FormaCenario("M693 298 L737 298 L737 340 L693 340 Z", fundo = tom(CorFundo, .85f), traco = TracoDistante),
         FormaCenario("M767 298 L811 298 L811 340 L767 340 Z", fundo = tom(CorFundo, .85f), traco = TracoDistante),
         FormaCenario("M688 382 L744 382 L744 470 L688 470 Z", fundo = tom(CorCoral, .45f), traco = TracoDistante),
-        // Casa
         FormaCenario("M138 292 L498 292 L498 470 L138 470 Z", fundo = tom(CorFundo, .85f), traco = TracoCenario),
         FormaCenario("M116 292 L318 146 L520 292 Z", fundo = tom(CorTerracota, .74f), traco = TracoCenario),
         FormaCenario("M259.9 188 L376.1 188 M210.1 224 L425.9 224 M163 258 L473 258", traco = TracoFinoCenario, espessura = 1.3f),
@@ -78,7 +71,6 @@ private val formasCenario by lazy {
         FormaCenario("M393 326 L451 326 L451 396 L393 396 Z", fundo = CorFundo, traco = TracoCenario),
         FormaCenario("M422 326 L422 396 M393 361 L451 361", traco = TracoFinoCenario, espessura = 1.3f),
         FormaCenario("M388 401 L456 401", traco = TracoCenario),
-        // Árvores
         FormaCenario("M57 404 L57 470 L67 470 L67 404 Z", fundo = tom(CorTexto, .35f), traco = TracoCenario, espessura = 1.4f),
         FormaCenario("M22 352 C22 323.3 39.9 300 62 300 C84.1 300 102 323.3 102 352 C102 380.7 84.1 404 62 404 C39.9 404 22 380.7 22 352 Z", fundo = tom(CorCoral, .46f), traco = TracoCenario),
         FormaCenario("M925 406 L925 470 L935 470 L935 406 Z", fundo = tom(CorTexto, .35f), traco = TracoCenario, espessura = 1.4f),

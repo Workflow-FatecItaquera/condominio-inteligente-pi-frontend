@@ -68,7 +68,6 @@ fun ListaPortal(d:Destino,ir:(Destino)->Unit){
         if(m.texto("criar")=="true")BotaoPrimario("Adicionar registro",{
             ir(if(k=="vinculos")Destino(PRIMEIRO_ACESSO) else Destino(FORMULARIO,k))
         })
-        // Ainda não há convites no servidor: a opção aparece desativada, sem simular envio.
         if(k=="membros" && p.papel!=Papel.PORTARIA)OutlinedButton(onClick={},enabled=false,shape=FormaBotao,colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=CorTextoSecundario)){Text("Convidar por link ou e-mail · Em breve")}
         CampoTexto("Buscar",busca,{busca=it;pagina=0},"Nome, descrição ou código")
         val estados=when(k){
@@ -90,7 +89,6 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
     val path=rota(k)+"/${d.id}"
     Pagina { Remoto(path){v->
         val obj=v.jsonObject;Cabecalho(obj.texto("tituloExibicao"),obj.texto("status"),m.texto("titulo"))
-        // Identificadores internos só aparecem quando o servidor informa o nome correspondente.
         val referencias=obj["referenciasExibicao"] as? JsonObject
         val dados=obj.mapNotNull { (campo,raw)->
             if(campo in setOf("id","tituloExibicao","status","acoes","podeEditar","podeExcluir","active","visitaAutorizada") || raw !is JsonPrimitive || raw.contentOrNull.isNullOrBlank()) return@mapNotNull null
@@ -122,7 +120,6 @@ fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arq
             if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf("resposta" to valor))
             acao=null
             p.confirmar(when(op){"arquivar"->"Registro arquivado.";"aprovar"->"Solicitação aprovada.";"recusar"->"Solicitação recusada.";else->"Situação atualizada."})
-            // Um pedido decidido sai da fila: a tela de detalhe não tem mais o que mostrar.
             if(op=="arquivar" || (k=="vinculos" && op in listOf("aprovar","recusar")))arquivado?.invoke()
         }},dismissButton={TextButton(onClick={acao=null}, modifier = Modifier.mao()){Text("Cancelar")}})
     }

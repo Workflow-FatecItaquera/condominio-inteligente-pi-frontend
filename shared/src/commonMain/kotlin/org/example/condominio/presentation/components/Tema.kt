@@ -25,7 +25,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** Tons derivados da paleta oficial (marfim, bege, coral, vermelho e marrom). */
 val CorAreiaClara = Color(0xFFF9E7C9)
 val CorAreiaSuave = Color(0xFFFBEFD8)
 val CorBordaCampo = Color(0xFFD9BE9C)
@@ -68,7 +67,6 @@ fun TemaLume(conteudo: @Composable () -> Unit) {
     MaterialTheme(colorScheme = esquema, typography = tipografia, shapes = formas, content = conteudo)
 }
 
-/** Cursor de mão na Web e no Desktop. Em controles desabilitados, mantém o cursor comum. */
 fun Modifier.mao(ativo: Boolean = true): Modifier = if (ativo) pointerHoverIcon(PointerIcon.Hand) else this
 
 @Composable

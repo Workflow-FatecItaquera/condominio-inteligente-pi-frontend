@@ -25,7 +25,6 @@ class VisitanteViewModel(
     var documento by mutableStateOf("")
     var telefone by mutableStateOf("")
     var email by mutableStateOf("")
-    /** Campo textual antigo: preservado nos registros que já o têm. */
     var foto by mutableStateOf("")
     val fotografia = EdicaoDeFoto(imagens)
 
@@ -69,10 +68,6 @@ class VisitanteViewModel(
         fotografia.limpar()
     }
 
-    /**
-     * A fotografia pendente é enviada depois, porque precisa do identificador. Se só ela falhar, o formulário
-     * passa a editar o registro já gravado, para nova tentativa.
-     */
     fun gravar(aoConcluir: () -> Unit) {
         if (carregando) return
         val erro = validar()

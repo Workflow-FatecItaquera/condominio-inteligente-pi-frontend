@@ -26,12 +26,10 @@ private val vantagens = listOf(
 @Composable
 private fun Institucional(modifier: Modifier) {
     BoxWithConstraints(modifier.background(CorAreia)) {
-        // Em janelas baixas o texto se compacta para o cenário continuar aparecendo.
         val folgado = maxHeight >= 760.dp
         val apertado = maxHeight < 620.dp
         val intervalo = when { folgado -> 22.dp; apertado -> 12.dp; else -> 16.dp }
         val tituloTamanho = when { folgado -> 38.sp; apertado -> 28.sp; else -> 32.sp }
-        // Altura do bloco de texto (com margens): o cenário ocupa só o que sobra abaixo dele.
         var alturaTexto by remember { mutableIntStateOf(0) }
         if (alturaTexto > 0) {
             CenarioCondominio(
@@ -39,7 +37,6 @@ private fun Institucional(modifier: Modifier) {
                 alturaMaxima = (maxHeight - with(LocalDensity.current) { alturaTexto.toDp() }).coerceAtLeast(0.dp)
             )
         }
-        // wrapContentHeight: o verticalScroll repassa a altura mínima do painel ao filho, e a medição precisa da altura real.
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).wrapContentHeight(Alignment.Top)
             .onSizeChanged { alturaTexto = it.height }.padding(horizontal = 48.dp, vertical = if (apertado) 22.dp else 32.dp),
             verticalArrangement = Arrangement.spacedBy(intervalo)) {

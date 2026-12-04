@@ -34,10 +34,6 @@ import org.example.condominio.presentation.viewmodel.VisitanteViewModel
 import org.example.condominio.data.repository.RepositorioRemotoDispositivo
 import org.example.condominio.data.repository.RepositorioRemotoVisita
 
-/**
- * Fluxo principal das fotografias contra o backend de desenvolvimento com `LUMEN_DEV_MQTT=local`
- * (equipamentos imitados por software). Só executa quando `LUMEN_E2E_URL` e `LUMEN_E2E_SENHA` existem.
- */
 class FotografiasContraBackendTest {
 
     private val url = System.getenv("LUMEN_E2E_URL")
@@ -64,7 +60,6 @@ class FotografiasContraBackendTest {
         return ImagemSelecionada("rosto.$formato", "image/$formato", saida.toByteArray())
     }
 
-    /** A gravação roda em outra thread: espera o retorno de sucesso ou a mensagem de falha. */
     private suspend fun VisitanteViewModel.gravarEEsperar(): Boolean {
         val concluido = AtomicBoolean()
         gravar { concluido.set(true) }

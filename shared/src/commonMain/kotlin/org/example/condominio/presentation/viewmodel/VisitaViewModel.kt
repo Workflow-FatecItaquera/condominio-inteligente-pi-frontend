@@ -16,13 +16,8 @@ import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraInstanteUtcOuNull
 import kotlin.time.Clock
 
-/**
- * Visitas: o morador autoriza e cancela; a portaria consulta os esperados e registra entrada,
- * saída ou recusa. Visitas não são editadas nem excluídas: o histórico é preservado.
- */
 class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudViewModel<Visita>() {
 
-    /** Visitas em andamento primeiro, da mais próxima para a mais distante; depois o histórico, da mais recente. */
     override suspend fun buscar(): List<Visita> {
         val (vigentes, encerradas) = repositorio.listar().partition { it.status in STATUS_DE_VISITA_EM_ABERTO }
         return vigentes.sortedBy { it.inicioPrevisto } + encerradas.sortedByDescending { it.inicioPrevisto }
@@ -84,7 +79,6 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
         viewModelScope.launch { carregarEsperadas() }
     }
 
-    /** Sem datas, a autorização vale por 24 horas a partir de agora. */
     @OptIn(kotlin.time.ExperimentalTime::class)
     fun gravar(aoConcluir: () -> Unit) {
         val visitante = visitanteId.toLongOrNull()

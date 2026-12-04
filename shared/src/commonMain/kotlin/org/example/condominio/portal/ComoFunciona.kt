@@ -40,7 +40,6 @@ private fun passosDe(perfil: Papel?): List<Pair<String, String>> = when (perfil)
     )
 }
 
-/** Explicação curta do perfil em uso. Fica no menu; não é exigida a cada entrada. */
 @Composable
 fun ComoFuncionaPortal() {
     val p = LocalPortal.current

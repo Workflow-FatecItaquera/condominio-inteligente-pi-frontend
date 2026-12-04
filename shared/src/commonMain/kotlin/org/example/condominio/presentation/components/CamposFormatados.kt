@@ -8,12 +8,9 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import org.example.condominio.util.*
 
-/* Campos com formato próprio. O valor guardado pelo formulário não leva a pontuação exibida. */
-
 private val MascaraCep = Mascara { "#####-###" }
 private val MascaraCompetencia = Mascara { "##/####" }
 
-/** Mostra "R$ " antes da quantia digitada. */
 private val MascaraReais = VisualTransformation { texto ->
     val prefixo = if (texto.text.isEmpty()) "" else "R$ "
     TransformedText(AnnotatedString(prefixo + texto.text), object : OffsetMapping {
@@ -46,7 +43,6 @@ fun CampoTelefone(rotulo: String, valor: String, alterar: (String) -> Unit, erro
         erro = erro, mascara = MascaraTelefone.takeIf { valor.length <= 11 }, teclado = KeyboardType.Phone)
 }
 
-/** Número inteiro sem sinal. */
 @Composable
 fun CampoNumero(rotulo: String, valor: String, alterar: (String) -> Unit, dica: String = "", digitos: Int = 6, erro: String? = null) {
     CampoTexto(rotulo, valor, { digitosAceitos(it, valor, digitos)?.let(alterar) }, dica,
@@ -59,7 +55,6 @@ fun CampoDinheiro(rotulo: String, valor: String, alterar: (String) -> Unit, erro
         erro = erro, mascara = MascaraReais, teclado = KeyboardType.Decimal)
 }
 
-/** Mês de referência, digitado como MM/AAAA e guardado como AAAA-MM. */
 @Composable
 fun CampoCompetencia(rotulo: String, valor: String, alterar: (String) -> Unit) {
     val digitos = digitosDaCompetencia(valor)

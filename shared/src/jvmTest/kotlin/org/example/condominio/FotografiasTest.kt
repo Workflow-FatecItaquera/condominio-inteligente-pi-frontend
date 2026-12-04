@@ -117,7 +117,6 @@ class FotografiasTest {
             vm.dispensarMensagem()
             val antes = concluido
             vm.gravar { concluido++ }
-            // A gravação roda em outra thread: espera o sucesso ou a mensagem de falha.
             withTimeout(10_000) { while (vm.carregando || (concluido == antes && vm.mensagem == null)) delay(20) }
         }
         gravar()

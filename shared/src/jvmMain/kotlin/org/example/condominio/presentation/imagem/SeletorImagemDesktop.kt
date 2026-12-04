@@ -26,7 +26,6 @@ actual fun rememberSeletorImagem(limiteBytes: Int, aoConcluir: (ResultadoSelecao
             override fun abrir() {
                 if (aberto) return
                 aberto = true
-                // Abre depois de o clique terminar, para a janela não ficar presa ao evento.
                 SwingUtilities.invokeLater {
                     val escolha = runCatching { escolherArquivo() }
                     aberto = false
@@ -47,7 +46,6 @@ actual fun rememberSeletorImagem(limiteBytes: Int, aoConcluir: (ResultadoSelecao
 private fun escolherArquivo(): File? {
     val dialogo = FileDialog(null as Frame?, "Escolher fotografia (JPEG ou PNG)", FileDialog.LOAD)
     try {
-        // O Windows ignora o filtro por código; o padrão no campo do nome faz o mesmo papel.
         if (System.getProperty("os.name").startsWith("Windows")) dialogo.file = EXTENSOES.joinToString(";") { "*.$it" }
         else dialogo.setFilenameFilter { _, nome -> nome.substringAfterLast('.').lowercase() in EXTENSOES }
         dialogo.isVisible = true

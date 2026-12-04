@@ -36,7 +36,6 @@ class ApiClient(private val sessao: SessaoAuth) {
 
     private val http = HttpClient {
         install(ContentNegotiation) { json(conversor) }
-        // O banco remoto pode levar vários segundos para responder.
         install(HttpTimeout) { requestTimeoutMillis = 30_000 }
         expectSuccess = false
     }
@@ -46,14 +45,12 @@ class ApiClient(private val sessao: SessaoAuth) {
         caminho: String,
         bloco: HttpRequestBuilder.() -> Unit = {}
     ): HttpResponse {
-        // Cadastro e login são públicos: nenhum token anterior segue com eles.
         val publica = caminho.startsWith("/auth/")
         val tokenEnviado = sessao.token.takeUnless { publica }
         val resposta = try {
             http.request(ApiConfig.baseUrl + caminho) {
                 method = metodo
                 tokenEnviado?.let { bearerAuth(it); sessao.papel?.let { papel -> header("X-Perfil",papel.name) } }
-                // O servidor trata o cabeçalho apenas como redução do que a conta já pode ver.
                 val emUso = sessao.condominio?.takeIf { ApiConfig.ehColecao(caminho) }
                 if (tokenEnviado != null && emUso != null) header("X-Condominio", emUso.toString())
                 bloco()
@@ -62,7 +59,6 @@ class ApiClient(private val sessao: SessaoAuth) {
             if (generateSequence(e) { it.cause }.any { it is HttpRequestTimeoutException })
                 throw ApiException("O servidor demorou demais para responder. Tente novamente.")
             if (e is CancellationException) throw e
-            // Na Web, o motor do Ktor lança Error (e não Exception) quando o servidor não responde.
             throw ApiException("Não foi possível conectar ao servidor. Confira se o backend está ligado em ${ApiConfig.baseUrl}.")
         }
 
@@ -74,7 +70,6 @@ class ApiClient(private val sessao: SessaoAuth) {
         throw recusa(resposta, publica)
     }
 
-    /** Aceita uma lista JSON pura ou um objeto paginado com a lista em "content", "data", etc. */
     fun <T> decodificarLista(texto: String, serializer: KSerializer<T>): List<T> {
         if (texto.isBlank()) return emptyList()
         val array = when (val raiz = conversor.parseToJsonElement(texto)) {
@@ -107,7 +102,6 @@ class ApiClient(private val sessao: SessaoAuth) {
         val status = resposta.status.value
         val texto = runCatching { resposta.bodyAsText() }.getOrDefault("")
         val corpo = runCatching { conversor.parseToJsonElement(texto) as? JsonObject }.getOrNull()
-            // A resposta padrão do Spring ({"timestamp","error","path"}) não é escrita para a pessoa.
             ?.takeUnless { "timestamp" in it && "path" in it }
         if (corpo != null) {
             val textos = corpo.mapNotNull { (chave, valor) ->
@@ -115,7 +109,6 @@ class ApiClient(private val sessao: SessaoAuth) {
             }.toMap()
             listOf("mensagem", "message", "detail", "erro").firstNotNullOfOrNull { textos[it] }
                 ?.let { return ApiException(it, status) }
-            // Erros de validação chegam como {"campo": "mensagem"}.
             if (status == 400 && textos.isNotEmpty() && textos.size == corpo.size)
                 return ApiException(textos.values.joinToString(" "), status, textos)
         }

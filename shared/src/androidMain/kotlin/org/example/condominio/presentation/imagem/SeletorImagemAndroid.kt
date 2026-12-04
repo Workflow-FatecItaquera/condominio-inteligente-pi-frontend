@@ -22,10 +22,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Seletor de fotos do próprio Android: o aplicativo recebe acesso apenas à imagem escolhida,
- * sem permissão de armazenamento.
- */
 @Composable
 actual fun rememberSeletorImagem(limiteBytes: Int, aoConcluir: (ResultadoSelecao) -> Unit): SeletorImagem {
     val contexto = LocalContext.current.applicationContext
@@ -49,7 +45,6 @@ actual fun rememberSeletorImagem(limiteBytes: Int, aoConcluir: (ResultadoSelecao
 }
 
 private fun ler(contexto: Context, uri: Uri, limiteBytes: Int): ResultadoSelecao = try {
-    // Lê no máximo um byte além do limite: um arquivo enorme não vai inteiro para a memória.
     val conteudo = contexto.contentResolver.openInputStream(uri)?.use { entrada ->
         val saida = ByteArrayOutputStream()
         val bloco = ByteArray(16 * 1024)

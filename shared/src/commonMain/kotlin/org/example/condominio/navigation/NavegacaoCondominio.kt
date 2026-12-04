@@ -26,7 +26,6 @@ import org.example.condominio.presentation.viewmodel.AuthViewModel
 @Composable
 fun NavegacaoCondominio(container:AppContainer) {
     val sessao=container.sessao
-    // Trocar de conta, condomínio ou perfil recria tudo: nada do contexto anterior sobrevive.
     key(sessao.token,sessao.condominio,sessao.papel) {
         SessaoCondominio(container)
     }
@@ -43,7 +42,6 @@ private fun SessaoCondominio(container: AppContainer) {
     fun inicio(){while(pilha.size>1)pilha.removeAt(pilha.lastIndex)}
     fun ir(d:Destino){
         if(pilha.last()==d)return
-        // Antes de entrar, voltar a uma tela já aberta não a empilha outra vez.
         if(!autenticado && d in pilha){while(pilha.last()!=d)pilha.removeAt(pilha.lastIndex);return}
         if(d.pagina in listOf(INICIO,SERVICOS,PERFIL)){
             while(pilha.size>1)pilha.removeAt(pilha.lastIndex)
@@ -63,7 +61,6 @@ private fun SessaoCondominio(container: AppContainer) {
         }
     }
     val catalogo = if (autenticado) lembrarCatalogo(container, portal) else null
-    // Logo depois do login: sem vínculo, "Como deseja começar?" ou o acompanhamento; com vários, a escolha.
     LaunchedEffect(autenticado) {
         if(autenticado && sessao.entradaRecente){
             sessao.consumirEntrada()
@@ -88,7 +85,6 @@ private fun SessaoCondominio(container: AppContainer) {
                         CADASTRO -> CadastroPublicoScreen(vm,{}, {entrar()}, {entrar()}, ::inicio)
                         INTRO -> Introducao({entrar()},{criarConta()})
                         SITE_PUBLICO -> PaginaComercial()
-                        // A Web começa na página comercial; os aplicativos, na entrada.
                         else -> if(LocalPlataforma.current==Plataforma.WEB) PaginaComercial()
                             else BoasVindas({entrar()},{criarConta()},{ir(Destino(INTRO))})
                     }
@@ -118,12 +114,10 @@ private fun SessaoCondominio(container: AppContainer) {
 
 private val CADASTROS: Set<Servico> = Servico.entries.toSet()
 
-/** Primeiro nível: troca de cadastro pelo menu. Segundo nível: listagem, detalhe e formulário. */
 @Composable
 private fun TelaDeCadastro(catalogo: Catalogo, d: Destino, ir: (Destino) -> Unit, voltar: () -> Unit) {
     val s = d.servico ?: return
     val portal = LocalPortal.current
-    // Também recarrega depois de uma ação de fluxo, que muda a versão do portal.
     LaunchedEffect(s, d.pagina, portal.versao) { catalogo.carregarCom(s) }
     CompositionLocalProvider(LocalCatalogo provides catalogo, LocalServico provides s) {
         when (d.pagina) {
@@ -132,7 +126,6 @@ private fun TelaDeCadastro(catalogo: Catalogo, d: Destino, ir: (Destino) -> Unit
                 val escopo = rememberCoroutineScope()
                 val idsAntes = remember(d) { portal.idsDosCondominios() }
                 FormularioModulo(d, ir, voltar) {
-                    // Quem cadastra um condomínio vira o síndico dele e já passa a usá-lo.
                     if (s == CONDOMINIOS && d.id == null) escopo.launch {
                         val achou = try { portal.selecionarCondominioCriado(idsAntes) }
                             catch (e: CancellationException) { throw e } catch (e: Exception) { false }

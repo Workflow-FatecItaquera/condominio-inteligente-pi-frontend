@@ -32,7 +32,6 @@ fun carregadorDeFoto(imagens: RepositorioRemotoImagem): @Composable (String, Str
 private fun FotoDoServidor(imagens: RepositorioRemotoImagem, referencia: String, descricao: String, modifier: Modifier) {
     val contexto = imagens.contextoAtual
     var tentativa by remember(referencia) { mutableIntStateOf(0) }
-    // Trocar a referência, a sessão ou o condomínio apaga a imagem anterior antes de buscar a nova.
     var estado by remember(referencia, contexto) { mutableStateOf<EstadoDaFoto>(EstadoDaFoto.Carregando) }
     LaunchedEffect(referencia, contexto, imagens.alteracoes, tentativa) {
         estado = try {

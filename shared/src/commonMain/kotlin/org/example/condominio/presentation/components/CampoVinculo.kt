@@ -10,7 +10,6 @@ import org.example.condominio.presentation.config.*
 fun CampoVinculo(rotulo: String, s: Servico, valor: String, alterar: (String) -> Unit) {
     val cat = LocalCatalogo.current
     if (s == Servico.USUARIOS && s !in cat.servicos) {
-        // Quem não consulta usuários só registra em seu próprio nome.
         LaunchedEffect(valor) { if (valor.isBlank()) cat.euId?.let { alterar(it.toString()) } }
         Text("$rotulo: em seu nome", color = CorTextoSecundario)
         return

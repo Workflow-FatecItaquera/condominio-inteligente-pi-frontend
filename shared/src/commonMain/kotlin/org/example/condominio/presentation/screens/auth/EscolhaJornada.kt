@@ -12,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import org.example.condominio.presentation.components.*
 
-/** Como a pessoa pretende usar o Lume. É só uma intenção: não concede papel nem acesso. */
 enum class Jornada(
     val icone: String, val titulo: String, val descricao: String, val passos: List<String>, val botao: String
 ) {

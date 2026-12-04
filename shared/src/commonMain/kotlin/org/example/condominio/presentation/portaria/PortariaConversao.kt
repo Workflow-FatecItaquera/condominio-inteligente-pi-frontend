@@ -23,7 +23,6 @@ internal fun LocalDateTime?.comSegundos(): String =
 internal fun LocalDateTime?.hora(): String = if (this == null) "—" else dataHoraFormatada().takeLast(5)
 
 fun EventoDispositivo.paraMovimentacao() = MovimentacaoDetectada(
-    // O texto do equipamento não tem fuso: é exibido como ele enviou, sem conversão.
     noDispositivo = if (horarioDisponivel) timestamp?.paraDataHoraOuNull() else null,
     recebidaEm = receivedAt.noFusoLocal(),
     sensor = sensor,
@@ -109,7 +108,6 @@ fun VisitaEsperada.paraPortaria() = VisitanteEsperado(
     situacao = statusDaVisita(status), entrada = entradaEm.noFusoLocal(), saida = saidaEm.noFusoLocal()
 )
 
-/** Resposta aceita pelo servidor. Só o status ENVIADO significa que o comando saiu. */
 fun ComandoDispositivo.paraEstado(dispositivoId: Long): ComandoAbertura =
     if (status == "ENVIADO") ComandoAbertura.Enviado(dispositivoId, mensagem, simulado)
     else ComandoAbertura.Falhou(dispositivoId, "Comando não enviado", mensagem.ifBlank { motivoFalha.orEmpty() })

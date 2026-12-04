@@ -22,7 +22,6 @@ import org.example.condominio.presentation.imagem.tamanhoPorExtenso
 import org.example.condominio.presentation.viewmodel.EdicaoDeFoto
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
-/** Campo de fotografia dos formulários: escolher, ver a prévia, trocar e remover. Só vale ao Gravar. */
 @Composable
 fun CampoFotografia(edicao: EdicaoDeFoto, nome: String, habilitado: Boolean = true, rotulo: String = "Fotografia") {
     val seletor = rememberSeletorImagem(aoConcluir = edicao::escolher)

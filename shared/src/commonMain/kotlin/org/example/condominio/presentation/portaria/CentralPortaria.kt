@@ -21,11 +21,6 @@ import org.example.condominio.presentation.components.*
 
 private val DUAS_COLUNAS = 740.dp
 
-/**
- * Controle de acesso da portaria. Recebe somente [estado] e [acoes]: não acessa rede, sessão nem navegação.
- * Em telas largas, câmera e visitantes ficam lado a lado e as ações ficam fixas embaixo; em telas
- * estreitas tudo rola na ordem câmera, visitantes, ações e histórico.
- */
 @Composable
 fun CentralPortariaConteudo(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -87,7 +82,6 @@ private fun Topo(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria) {
     }
 }
 
-/** Equipamento em uso; com mais de um, a troca é feita pelo deviceId. */
 @Composable
 private fun Equipamento(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria) {
     ConteudoCarga(estado.dispositivos, acoes.atualizar) { lista ->

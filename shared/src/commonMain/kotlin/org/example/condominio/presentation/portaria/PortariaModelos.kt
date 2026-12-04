@@ -12,7 +12,6 @@ sealed interface Carga<out T> {
 
 val <T> Carga<T>.valorOuNull: T? get() = if (this is Carga.Dados<T>) valor else null
 
-/** Situação de ativação. Não existe "online": o equipamento não envia sinal periódico. */
 enum class SituacaoDispositivo(val rotulo: String) {
     ATIVADO("Ativado"),
     DESATIVADO("Desativado"),
@@ -29,7 +28,6 @@ data class MovimentacaoDetectada(
     val noDispositivo: LocalDateTime?,
     val recebidaEm: LocalDateTime?,
     val sensor: String,
-    /** O LED da câmera foi acionado. Não significa que exista uma fotografia. */
     val cameraAcionada: Boolean,
     val tipo: String = "Movimentação detectada"
 )
@@ -50,12 +48,10 @@ data class DispositivoPortaria(
     val localizacaoExibida: String get() = localizacao?.takeIf { it.isNotBlank() } ?: "Localização não informada"
 }
 
-/** Resposta de `/status`: quem decide se a abertura pode ser pedida é o servidor. */
 @Immutable
 data class DisponibilidadeAbertura(
     val podeSolicitar: Boolean,
     val motivo: String?,
-    /** "SIMULADO", "MQTT" ou "DESATIVADO". */
     val transporte: String
 )
 
@@ -68,7 +64,6 @@ data class VisitanteEsperado(
     val autorizadoPor: String,
     val inicio: LocalDateTime?,
     val fim: LocalDateTime?,
-    /** Valor da API: AUTORIZADA, LIBERADA_PELA_PORTARIA, ENTRADA_REGISTRADA ou FINALIZADA. */
     val status: String,
     val situacao: String,
     val entrada: LocalDateTime?,
@@ -77,12 +72,8 @@ data class VisitanteEsperado(
 
 val VisitanteEsperado.emAberto: Boolean get() = status in STATUS_DE_VISITA_EM_ABERTO
 
-/** Só uma visita liberada pela portaria, ou já com entrada registrada, acompanha o acionamento. */
 val VisitanteEsperado.podeAcionar: Boolean get() = status == "LIBERADA_PELA_PORTARIA" || status == "ENTRADA_REGISTRADA"
 
-/**
- * Estado do pedido de abertura. Não há estado de "portão aberto": o equipamento não confirma a execução.
- */
 sealed interface ComandoAbertura {
     val dispositivoId: Long?
 
@@ -94,11 +85,9 @@ sealed interface ComandoAbertura {
 
     data class Falhou(override val dispositivoId: Long, val titulo: String, val detalhe: String) : ComandoAbertura
 
-    /** Não houve resposta utilizável: não se sabe se o comando saiu. */
     data class SemResposta(override val dispositivoId: Long, val detalhe: String) : ComandoAbertura
 }
 
-/** Descarta o comando que pertence a outro equipamento, evitando exibir situação no lugar errado. */
 fun ComandoAbertura.paraDispositivo(id: Long): ComandoAbertura =
     if (dispositivoId == id) this else ComandoAbertura.Ocioso
 
@@ -115,7 +104,6 @@ enum class TipoEventoPortaria(val grupo: GrupoEvento) {
 data class EventoPortaria(
     val id: String,
     val tipo: TipoEventoPortaria,
-    /** Movimentação: recebimento pelo servidor. Comando: momento do pedido. */
     val em: LocalDateTime?,
     val titulo: String,
     val detalhes: List<String> = emptyList()
@@ -128,15 +116,12 @@ data class Historico(val itens: List<EventoPortaria>, val total: Long)
 data class EstadoCentralPortaria(
     val dispositivos: Carga<List<DispositivoPortaria>> = Carga.Carregando,
     val selecionadoId: Long? = null,
-    /** Os três campos seguintes pertencem ao equipamento selecionado. */
     val disponibilidade: Carga<DisponibilidadeAbertura> = Carga.Carregando,
     val movimentacoes: Carga<Historico> = Carga.Carregando,
     val aberturas: Carga<Historico> = Carga.Carregando,
     val visitantes: Carga<List<VisitanteEsperado>> = Carga.Carregando,
     val comando: ComandoAbertura = ComandoAbertura.Ocioso,
-    /** Visita selecionada pelo porteiro: é comparada com a câmera demonstrativa e recebe as ações. */
     val visitaEmConferencia: Long? = null,
-    /** Falha da última atualização automática; os dados exibidos são os anteriores. */
     val falhaDeAtualizacao: String? = null,
     val atualizadoEm: String? = null,
     val salvandoNome: Boolean = false,
@@ -146,26 +131,20 @@ data class EstadoCentralPortaria(
 ) {
     val selecionado: DispositivoPortaria? get() = dispositivos.valorOuNull?.firstOrNull { it.id == selecionadoId }
     val visitaSelecionada: VisitanteEsperado? get() = visitantes.valorOuNull?.firstOrNull { it.id == visitaEmConferencia }
-    /** Visita que acompanha o pedido de acionamento: a selecionada, se já estiver liberada. */
     val visitaDaAbertura: Long? get() = visitaSelecionada?.takeIf { it.podeAcionar }?.id
 }
 
-/** Ações da central. Ação nula = o perfil não a tem e o controle correspondente não aparece. */
 class AcoesCentralPortaria(
     val selecionar: (dispositivoId: Long) -> Unit,
     val atualizar: () -> Unit,
     val renomear: ((dispositivoId: Long, novoNome: String) -> Unit)? = null,
-    /** Chamada somente depois que o operador confirma o diálogo. */
     val solicitarAbertura: ((dispositivoId: Long) -> Unit)? = null,
-    /** Escolhe o visitante; não envia nada ao servidor. */
     val conferir: (visitaId: Long?) -> Unit = {},
     val dispensarComando: () -> Unit = {},
     val carregarMais: (GrupoEvento) -> Unit = {},
     val registrarEntrada: (visitaId: Long) -> Unit = {},
     val registrarSaida: (visitaId: Long) -> Unit = {},
-    /** Falso para quem apenas consulta: os botões de decisão, entrada e saída não aparecem. */
     val operaVisitas: Boolean = true,
-    /** Decisão do porteiro de autorizar a visita; fica registrada no servidor. */
     val autorizar: (visitaId: Long) -> Unit = {},
     val recusar: (visitaId: Long, motivo: String) -> Unit = { _, _ -> },
     val dispensarAvisoDeVisita: () -> Unit = {},

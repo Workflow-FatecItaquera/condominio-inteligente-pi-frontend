@@ -19,7 +19,6 @@ import org.example.condominio.util.dataHoraFormatada
 
 internal fun LocalDateTime?.diaEHora(): String = if (this == null) "—" else dataHoraFormatada().let { it.take(5) + " " + it.takeLast(5) }
 
-/** Visitas do dia. Tocar em uma a seleciona: é o único lugar em que se escolhe o visitante. */
 @Composable
 fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, modifier: Modifier = Modifier) {
     Painel(modifier.fillMaxWidth()) {
@@ -41,7 +40,6 @@ fun VisitantesEsperadosPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentr
 private fun CartaoVisitante(v: VisitanteEsperado, selecionada: Boolean, aoTocar: () -> Unit) {
     val forma = RoundedCornerShape(14.dp)
     val base = Modifier.fillMaxWidth().semantics { selected = selecionada }
-    // Visitas encerradas ficam na lista como consulta.
     val superficie = if (v.emAberto) base.superficieClicavel(forma, if (selecionada) FundoSelecao else CorCampo,
         if (selecionada) CorTerracota else CorBorda, aoTocar) else base
     Row(superficie.padding(10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

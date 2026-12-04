@@ -19,7 +19,6 @@ captures
 node_modules/
 
 
-# Credenciais e configuracoes privadas
 *.jks
 *.keystore
 *.p12
@@ -34,7 +33,6 @@ GoogleService-Info.plist
 .env.*
 !.env.example
 
-# Arquivos gerados
 *.apk
 *.aab
 *.log

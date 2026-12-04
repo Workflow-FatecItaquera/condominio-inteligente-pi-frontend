@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Cada tipo tem ícone próprio: a diferença não depende só da cor. */
 enum class TipoAviso(val icone: String, val cor: Color, val fundo: Color) {
     INFORMACAO("bell", CorTexto, CorAreia),
     CONFIRMACAO("check", CorTexto, CorAreia),

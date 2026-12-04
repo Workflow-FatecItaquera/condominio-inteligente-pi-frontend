@@ -16,10 +16,6 @@ import org.example.condominio.presentation.portaria.Historico
 import org.example.condominio.presentation.portaria.paraHistorico
 import org.example.condominio.presentation.portaria.valorOuNull
 
-/**
- * Gestão dos equipamentos de UM condomínio pelo síndico: o repositório recebido deve estar preso a ele.
- * O identificador físico nunca é editado; associação, configuração e desligamento são decididos no servidor.
- */
 class EquipamentosViewModel(
     private val repositorio: RepositorioRemotoDispositivo,
     private val listarAreas: suspend () -> List<AreaComum>,
@@ -67,7 +63,6 @@ class EquipamentosViewModel(
         mensagem = null
     }
 
-    /** Mantém lista, situação e eventos atualizados até ser cancelada. Não sobrescreve o que está sendo digitado. */
     suspend fun acompanhar() {
         carregarAreas()
         while (true) {
@@ -177,7 +172,6 @@ class EquipamentosViewModel(
         }
     }
 
-    /** Um equipamento desativado volta a este condomínio com o mesmo identificador, nome e localização. */
     fun reativar() {
         val d = selecionado ?: return
         executar {

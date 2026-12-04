@@ -26,7 +26,6 @@ private fun DrawScope.camada(nome:String, cor:Color, opacidade:Float=1f) {
     contornos.getValue(nome).forEach { drawPath(it,cor,alpha=opacidade) }
 }
 
-/** Os pivôs usam o mesmo sistema de coordenadas do SVG original. */
 @Composable
 fun MascoteLume(expressao:Expressao, modifier:Modifier, claro:Boolean=false, animado:Boolean=true) {
     val piscar = remember { Animatable(1f) }

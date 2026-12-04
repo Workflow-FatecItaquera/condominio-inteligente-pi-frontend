@@ -18,11 +18,6 @@ import org.example.condominio.data.repository.RepositorioRemotoVisita
 import org.example.condominio.domain.model.ConfiguracaoDoDispositivo
 import org.example.condominio.presentation.portaria.*
 
-/**
- * Central de portaria de UM condomínio: os repositórios recebidos devem estar presos a ele, e a tela
- * mantém uma instância por sessão e condomínio. A atualização periódica é a função [acompanhar], que
- * a tela executa enquanto está visível; cancelá-la interrompe as consultas.
- */
 class PortariaViewModel(
     private val dispositivos: RepositorioRemotoDispositivo,
     private val visitas: RepositorioRemotoVisita,
@@ -36,7 +31,6 @@ class PortariaViewModel(
 
     private fun tamanho(grupo: GrupoEvento) = ((paginas[grupo] ?: 1) * PAGINA).coerceAtMost(MAXIMO)
 
-    /** Consulta o servidor repetidamente até ser cancelada. Os visitantes mudam menos e são lidos a cada poucos ciclos. */
     suspend fun acompanhar() {
         var ciclo = 0
         while (true) {
@@ -80,14 +74,12 @@ class PortariaViewModel(
         }
     }, { mensagem -> if (estado.dispositivos !is Carga.Dados) estado = estado.copy(dispositivos = Carga.Falha(mensagem)) })
 
-    /** Respostas que chegam depois de uma troca de seleção são descartadas. */
     private suspend fun atualizarSelecionado(): String? {
         val id = estado.selecionadoId ?: return null
         fun atual() = estado.selecionadoId == id
         var falha = consultar({ dispositivos.situacao(id) }, {
             if (atual()) estado = estado.copy(disponibilidade = Carga.Dados(it.paraDisponibilidade()))
         }, {
-            // Sem a situação atual não se oferece a abertura.
             if (atual()) estado = estado.copy(disponibilidade = Carga.Falha(it))
         })
         falha = consultar({ dispositivos.eventos(id, tamanho(GrupoEvento.MOVIMENTACAO)) }, { pagina ->
@@ -124,14 +116,11 @@ class PortariaViewModel(
         viewModelScope.launch { atualizarSelecionado() }
     }
 
-    /** Escolhe a visita em atendimento. Ela só acompanha o pedido de abertura se já foi liberada. */
     fun conferir(visitaId: Long?) {
-        // O retorno do pedido anterior não pode parecer ser da visita que passou a ser atendida.
         if (visitaId != estado.visitaEmConferencia) dispensarComando()
         estado = estado.copy(visitaEmConferencia = visitaId)
     }
 
-    /** Grava a decisão do porteiro. A entrada e o acionamento continuam sendo operações separadas. */
     fun autorizar(visitaId: Long) = registrar { v ->
         val liberada = v.liberar(visitaId)
         estado = estado.copy(visitaEmConferencia = visitaId)
@@ -142,7 +131,6 @@ class PortariaViewModel(
         if (estado.comando !is ComandoAbertura.Enviando) estado = estado.copy(comando = ComandoAbertura.Ocioso)
     }
 
-    /** Só deve ser chamada após a confirmação do operador. Um pedido por vez. */
     fun solicitarAbertura(dispositivoId: Long) {
         if (estado.comando is ComandoAbertura.Enviando) return
         val visita = estado.visitaDaAbertura
@@ -160,7 +148,6 @@ class PortariaViewModel(
         }
     }
 
-    /** Altera somente o nome: localização e área são reenviadas como estão; o deviceId não é editável. */
     fun renomear(dispositivoId: Long, novoNome: String) {
         val atual = estado.dispositivos.valorOuNull?.firstOrNull { it.id == dispositivoId } ?: return
         if (estado.salvandoNome) return

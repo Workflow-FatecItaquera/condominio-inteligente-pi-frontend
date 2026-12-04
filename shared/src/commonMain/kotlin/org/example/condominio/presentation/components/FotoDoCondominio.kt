@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** Fotografia do condomínio guardada no servidor; sem ela, o ícone de prédio. */
 @Composable
 fun FotoDoCondominio(foto: String?, nome: String, modifier: Modifier = Modifier.size(72.dp)) {
     val carregador = LocalCarregadorDeFoto.current

@@ -14,10 +14,6 @@ import org.example.condominio.util.*
 private val MascaraData = Mascara { "##/##/####" }
 private val MascaraDataHora = Mascara { "##/##/#### ##:##" }
 
-/**
- * Data digitada como DD/MM/AAAA (com HH:mm quando [hora]) ou escolhida no calendário.
- * [valor] segue o formato do servidor; veja [valorDaData].
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampoData(rotulo: String, valor: String, alterar: (String) -> Unit, hora: Boolean = false) {

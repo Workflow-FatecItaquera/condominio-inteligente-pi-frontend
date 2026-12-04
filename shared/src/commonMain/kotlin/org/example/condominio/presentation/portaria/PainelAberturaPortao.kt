@@ -19,13 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-/**
- * Botão do pedido de abertura (acionamento demonstrativo).
- *
- * Só envia depois de um diálogo de confirmação e só fica ativo quando o servidor informa
- * `podeSolicitarAbertura` e o visitante selecionado, se houver, já foi liberado. Nenhum estado afirma
- * que o portão abriu: o equipamento não confirma.
- */
 @Composable
 fun BotaoDoPortao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, modifier: Modifier = Modifier) {
     val dispositivo = estado.selecionado
@@ -53,7 +46,6 @@ fun BotaoDoPortao(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria, mo
     )
 }
 
-/** Disponibilidade informada pelo servidor e resultado do último pedido. */
 @Composable
 fun SituacaoDaAbertura(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria) {
     val dispositivo = estado.selecionado

@@ -28,11 +28,6 @@ import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
 private const val EQUIPAMENTO = "condominio-esp32-01"
 
-/**
- * Central de portaria contra o backend de desenvolvimento com `LUMEN_DEV_MQTT=local`
- * (broker em 127.0.0.1 e equipamentos imitados por software; não é Wokwi nem ESP32).
- * Só executa quando `LUMEN_E2E_URL` e `LUMEN_E2E_SENHA` estão definidas.
- */
 class PortariaContraBackendTest {
 
     private val url = System.getenv("LUMEN_E2E_URL")
@@ -84,7 +79,6 @@ class PortariaContraBackendTest {
         val acompanhamento = launch { vm.acompanhar() }
         esperar(45_000) { vm.movimentos() > 0 }
         val antes = vm.movimentos()
-        // O equipamento imitado publica a cada 30 s: a lista precisa crescer sozinha.
         esperar(45_000) { vm.movimentos() > antes }
         acompanhamento.cancel()
 

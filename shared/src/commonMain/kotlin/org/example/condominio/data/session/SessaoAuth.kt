@@ -5,7 +5,6 @@ import kotlin.io.encoding.Base64
 import kotlinx.serialization.json.*
 import org.example.condominio.data.remote.ApiException
 
-/** Perfis locais: valem no condomínio do vínculo. PORTARIA aparece para a pessoa como "Porteiro". */
 enum class Papel(val titulo: String) {
     MORADOR("Morador"), PORTARIA("Porteiro"), SINDICO("Síndico")
 }
@@ -35,16 +34,13 @@ class SessaoAuth(private val armazenamento: ArmazenamentoSessao = armazenamentoD
         private set
     var papel by mutableStateOf<Papel?>(null)
         private set
-    /** Condomínio em uso. Os papéis disponíveis sempre se referem a ele. */
     var condominio by mutableStateOf<Long?>(null)
         private set
     val autenticado get() = token != null
 
-    /** Verdadeiro só logo depois de um login; a navegação usa para a escolha inicial. */
     var entradaRecente by mutableStateOf(false)
         private set
 
-    /** Depois do F5 o token guardado volta, e o servidor confere o acesso antes de qualquer tela. */
     init {
         val guardada = armazenamento.ler()
         val identidade = guardada?.let { runCatching { contaDoToken(it.token) }.getOrNull() }
@@ -76,7 +72,6 @@ class SessaoAuth(private val armazenamento: ArmazenamentoSessao = armazenamentoD
         if (novo in conta?.papeis.orEmpty()) papel = novo
     }
 
-    /** Troca de condomínio: os papéis anteriores deixam de valer. Quem decide o acesso é o servidor. */
     fun usarCondominio(id: Long?, papeis: List<Papel>) {
         val atual = conta ?: return
         val validos = Papel.entries.reversed().filter { it in papeis }.ifEmpty { listOf(Papel.MORADOR) }

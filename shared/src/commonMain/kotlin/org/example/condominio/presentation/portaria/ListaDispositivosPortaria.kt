@@ -18,7 +18,6 @@ import org.example.condominio.presentation.components.*
 internal const val SEM_EQUIPAMENTOS =
     "Este condomínio não tem equipamentos vinculados. O controle de visitantes continua disponível."
 
-/** Equipamentos do condomínio. O deviceId é o identificador; o nome é apenas um apelido. */
 @Composable
 fun ListaDispositivosPortaria(
     dispositivos: Carga<List<DispositivoPortaria>>,

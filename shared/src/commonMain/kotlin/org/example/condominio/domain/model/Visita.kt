@@ -15,7 +15,6 @@ data class PessoaDaVisita(
     val referenciaDaFoto get() = referenciaDeFoto(fotoUrl, fotoVersao)
 }
 
-/** Autorização de entrada de um visitante em uma unidade. Datas em ISO-8601 UTC. */
 @Serializable
 data class Visita(
     override val id: Long? = null,
@@ -64,7 +63,6 @@ data class NovaVisita(
 @Serializable
 data class MotivoDeVisita(val motivo: String? = null)
 
-/** Visitas que ainda não terminaram: aguardando a portaria, liberadas ou com a pessoa no condomínio. */
 val STATUS_DE_VISITA_EM_ABERTO = setOf("AUTORIZADA", "LIBERADA_PELA_PORTARIA", "ENTRADA_REGISTRADA")
 
 fun statusDaVisita(status: String) = when (status) {

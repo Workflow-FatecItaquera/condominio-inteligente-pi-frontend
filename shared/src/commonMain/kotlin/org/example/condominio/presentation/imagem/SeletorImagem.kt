@@ -32,10 +32,6 @@ sealed interface ResultadoSelecao {
     class Falha(val motivo: MotivoFalhaSelecao, val mensagem: String) : ResultadoSelecao
 }
 
-/**
- * Seletor de imagens, igual em todas as plataformas. [abrir] só dispara a seleção; o resultado chega
- * depois, uma vez por chamada. Na Web, chame [abrir] diretamente de um clique.
- */
 interface SeletorImagem {
     fun abrir()
 }

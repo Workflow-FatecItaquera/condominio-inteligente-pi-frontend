@@ -17,7 +17,6 @@ fun String.paraDataOuNull(): LocalDate? =
 fun String.paraDecimalOuNull(): Double? =
     trim().replace(',', '.').toDoubleOrNull()
 
-/** Aceita "AAAA-MM-DDTHH:mm", "AAAA-MM-DDTHH:mm:ss", com espaço no lugar do "T", frações, "Z" e fuso. */
 fun String.paraDataHoraOuNull(): LocalDateTime? {
     var texto = trim().replace(' ', 'T')
     if (texto.isEmpty()) return null

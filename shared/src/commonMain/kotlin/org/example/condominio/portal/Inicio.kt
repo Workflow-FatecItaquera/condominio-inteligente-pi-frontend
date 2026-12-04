@@ -50,9 +50,7 @@ fun InicioPortal(ir:(Destino)->Unit){
         if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         if(p.papel==PORTARIA) PainelPorteiro(ir)
         LinhasDeEquipamentos(ir)
-        // O painel do síndico já traz os próprios números.
         if(p.papel!=SINDICO) Remoto("/api/indicadores"+p.filtro()) { dados ->
-            // O total de unidades do condomínio não diz nada ao morador.
             val numeros=dados.jsonObject.entries.filter { p.papel!=MORADOR || it.key!="Unidades" }
             if(numeros.isNotEmpty()) Secao("Resumo")
             Grade(numeros,200){ (k,v)->

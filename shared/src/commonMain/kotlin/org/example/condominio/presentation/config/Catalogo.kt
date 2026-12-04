@@ -14,10 +14,6 @@ import org.example.condominio.presentation.viewmodel.*
 
 data class Colecao(val itens: List<Entidade> = emptyList(), val carregando: Boolean = true, val erro: String? = null)
 
-/**
- * Cadastros que a sessão alcança no condomínio em uso. O menu enviado pelo servidor decide o que
- * aparece e quais ícones são desenhados; cada operação continua autorizada pela API.
- */
 class Catalogo(
     val app: AppContainer,
     val papel: Papel,
@@ -92,7 +88,6 @@ private fun criarModelo(s: Servico, app: AppContainer): CrudViewModel<out Entida
     CONDOMINIOS -> CondominioViewModel(app.condominios)
 }
 
-/** Os ViewModels são separados por sessão, condomínio e perfil: nada de um contexto aparece em outro. */
 @Composable
 fun lembrarCatalogo(app: AppContainer, portal: Portal): Catalogo {
     val sessao = app.sessao

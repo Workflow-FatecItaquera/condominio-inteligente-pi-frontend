@@ -14,11 +14,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-/**
- * Comparação visual MANUAL: a imagem demonstrativa da câmera ao lado da fotografia cadastrada do
- * visitante selecionado na lista. Não há reconhecimento facial, pontuação nem aprovação automática:
- * a decisão é do porteiro e a abertura continua sendo um pedido separado e confirmado.
- */
 @Composable
 fun ComparacaoVisualPortaria(estado: EstadoCentralPortaria, modifier: Modifier = Modifier) {
     val visitante = estado.visitaSelecionada

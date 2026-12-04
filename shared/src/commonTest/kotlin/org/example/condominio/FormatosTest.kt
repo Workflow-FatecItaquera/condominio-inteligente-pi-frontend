@@ -14,9 +14,7 @@ class FormatosTest {
         assertEquals("2026-12-04", valorDaData("04122026", hora = false))
         assertEquals("04122026", digitosDaData("2026-12-04", hora = false))
         assertEquals("2026-12-04 09:30", valorDaData("041220260930", hora = true))
-        // O calendário e o servidor entregam o horário com "T" e segundos.
         assertEquals("041220260930", digitosDaData("2026-12-04T09:30:00", hora = true))
-        // Data colada no formato brasileiro.
         assertEquals("04122026", digitosDaData("04/12/2026", hora = false))
     }
 
