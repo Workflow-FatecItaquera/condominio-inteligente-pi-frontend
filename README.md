@@ -46,7 +46,7 @@ Fica em `shared/src/commonMain/kotlin/org/example/condominio/data/remote/ApiConf
 
 ## Equipamento do protótipo
 
-A portaria acompanha as movimentações na central de portaria e pode pedir a abertura, que no protótipo só acende o LED que representa a trava. A câmera exibida é demonstrativa. O síndico ativa e renomeia equipamentos em **Equipamentos**.
+A portaria acompanha as movimentações na central de portaria e pode pedir a abertura, que no protótipo só acende o LED que representa a trava. A câmera exibida é demonstrativa. O síndico ativa e renomeia equipamentos em **Equipamentos**, onde aparece o identificador (a constante `ID_DISPOSITIVO` do firmware). A configuração do MQTT fica somente no backend.
 
 ## Equipe de desenvolvimento
 
