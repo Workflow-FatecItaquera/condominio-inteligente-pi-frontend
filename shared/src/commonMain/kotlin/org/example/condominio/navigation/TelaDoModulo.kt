@@ -50,8 +50,8 @@ fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
                 if (item is Reserva) vm.editar(item) else {
                     vm.novo()
                     d.areaId?.let { vm.areaComumId = it.toString() }
-                    vm.inicio = d.inicio.orEmpty()
-                    vm.fim = d.fim.orEmpty()
+                    vm.inicio = d.inicio.orEmpty().replace('T', ' ')
+                    vm.fim = d.fim.orEmpty().replace('T', ' ')
                     vm.usuarioId = cat.euId?.toString().orEmpty()
                 }
             }
