@@ -28,6 +28,8 @@ import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.CobrancaViewModel
+import org.example.condominio.presentation.components.CampoCompetencia
+import org.example.condominio.presentation.components.CampoDinheiro
 
 @Composable
 fun CobrancaFormularioScreen(viewModel: CobrancaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -41,9 +43,9 @@ fun CobrancaFormularioScreen(viewModel: CobrancaViewModel, aoVoltar: () -> Unit,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CampoVinculo("Apartamento", Servico.APARTAMENTOS, viewModel.apartamentoId, { viewModel.apartamentoId = it })
-            CampoTexto("Competência", viewModel.competencia, { viewModel.competencia = it }, "AAAA-MM")
-            CampoTexto("Valor", viewModel.valor, { viewModel.valor = it }, "Ex.: 150,00")
-            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "")
+            CampoCompetencia("Competência (mês de referência)", viewModel.competencia, { viewModel.competencia = it })
+            CampoDinheiro("Valor", viewModel.valor, { viewModel.valor = it })
+            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Ex.: Taxa condominial", limite = 255)
             CampoData("Data de vencimento", viewModel.vencimento, { viewModel.vencimento = it })
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }

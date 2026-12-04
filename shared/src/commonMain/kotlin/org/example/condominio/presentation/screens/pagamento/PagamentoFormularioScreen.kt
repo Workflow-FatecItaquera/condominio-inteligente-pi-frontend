@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.BotaoPrimario
 import org.example.condominio.presentation.components.BotaoSecundario
 import org.example.condominio.presentation.components.CampoSelecao
-import org.example.condominio.presentation.components.CampoTexto
 import org.example.condominio.presentation.components.ConfirmarDialogo
 import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.PagamentoViewModel
+import org.example.condominio.presentation.components.CampoDinheiro
 
 @Composable
 fun PagamentoFormularioScreen(viewModel: PagamentoViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -42,7 +42,7 @@ fun PagamentoFormularioScreen(viewModel: PagamentoViewModel, aoVoltar: () -> Uni
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CampoVinculo("Cobrança", Servico.COBRANCAS, viewModel.cobrancaId, { viewModel.cobrancaId = it })
-            CampoTexto("Valor pago", viewModel.valor, { viewModel.valor = it }, "Ex.: 150,00")
+            CampoDinheiro("Valor pago", viewModel.valor, { viewModel.valor = it })
             CampoData("Data de pagamento", viewModel.dataPagamento, { viewModel.dataPagamento = it })
             CampoSelecao(
                 "Forma de pagamento",

@@ -106,7 +106,9 @@ fun CampoTexto(
     habilitado: Boolean = true,
     erro: String? = null,
     mascara: VisualTransformation? = null,
-    aoConcluir: (() -> Unit)? = null
+    aoConcluir: (() -> Unit)? = null,
+    teclado: KeyboardType? = null,
+    limite: Int? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RotuloDoCampo(rotulo)
@@ -114,7 +116,7 @@ fun CampoTexto(
         var focado by remember { mutableStateOf(false) }
         var visivel by remember { mutableStateOf(false) }
         val longo = !senha && listOf("Descrição", "Observa", "Motivo", "Resposta").any { rotulo.startsWith(it) }
-        val teclado = when {
+        val tipoDoTeclado = teclado ?: when {
             senha -> KeyboardType.Password
             rotulo.startsWith("E-mail") -> KeyboardType.Email
             rotulo.startsWith("Telefone") -> KeyboardType.Phone
@@ -128,14 +130,18 @@ fun CampoTexto(
                 if (senha) focoSenha(it.isFocused)
             },
             keyboardOptions = KeyboardOptions(
-                keyboardType = teclado,
+                keyboardType = tipoDoTeclado,
                 capitalization = if (rotulo.startsWith("Nome")) KeyboardCapitalization.Words else KeyboardCapitalization.Unspecified,
                 // "Próximo" leva ao campo seguinte; no último campo, "Concluir" executa a ação da tela.
                 imeAction = when { longo -> ImeAction.Default; aoConcluir != null -> ImeAction.Done; else -> ImeAction.Next }
             ),
             keyboardActions = KeyboardActions(onDone = { aoConcluir?.invoke() }),
             value = valor,
-            onValueChange = aoAlterar,
+            onValueChange = { novo ->
+                // No limite, digitar não tem efeito; um texto colado é aceito até onde couber.
+                if (limite == null || novo.length <= limite || novo.length < valor.length) aoAlterar(novo)
+                else if (novo.length - valor.length > 1) aoAlterar(novo.take(limite))
+            },
             enabled = habilitado,
             singleLine = !longo,
             minLines = if (longo) 3 else 1,
@@ -167,6 +173,8 @@ fun CampoTexto(
             }
         )
         erro?.let { MensagemDeCampo(it) }
+        if (longo && limite != null) Text("${valor.length}/$limite", Modifier.align(Alignment.End),
+            color = LocalRotulo.current, fontSize = 12.sp)
     }
 }
 

@@ -96,8 +96,9 @@ class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : 
         if (apartamentoId.trim().toLongOrNull() == null) return "Informe um número válido em Apartamento."
         if (codigo.isBlank()) return "Informe Código."
         if (descricao.isBlank()) return "Informe Descrição."
-        if (recebidaEm.paraDataHoraOuNull() == null) return "Informe Recebida em no formato AAAA-MM-DDTHH:mm:ss."
-        if (retiradaEm.isNotBlank() && retiradaEm.paraDataHoraOuNull() == null) return "Informe Retirada em no formato AAAA-MM-DDTHH:mm:ss."
+        if (recebidaEm.paraDataHoraOuNull() == null) return "Informe o recebimento como DD/MM/AAAA HH:mm."
+        if (retiradaEm.isNotBlank() && retiradaEm.paraDataHoraOuNull() == null) return "Informe a retirada como DD/MM/AAAA HH:mm."
+        if (retiradaEm.paraDataHoraOuNull()?.let { it < recebidaEm.paraDataHoraOuNull()!! } == true) return "A retirada não pode ser anterior ao recebimento."
         if (status.isBlank()) return "Selecione Status."
         return null
     }

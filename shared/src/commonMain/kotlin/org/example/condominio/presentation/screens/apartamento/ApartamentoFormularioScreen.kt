@@ -27,6 +27,7 @@ import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.ApartamentoViewModel
+import org.example.condominio.presentation.components.CampoNumero
 
 @Composable
 fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -41,7 +42,7 @@ fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () ->
         ) {
             CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
             CampoTexto("Bloco", viewModel.bloco, { viewModel.bloco = it.take(10) }, "Ex.: A")
-            CampoTexto("Número", viewModel.numero, { viewModel.numero = it.filter(Char::isDigit).take(9) }, "Ex.: 101")
+            CampoNumero("Número", viewModel.numero, { viewModel.numero = it }, "Ex.: 101")
             CampoTexto("Andar", viewModel.andar, { viewModel.andar = it.take(10) }, "Ex.: 1")
             CampoTexto("Interfone", viewModel.interfone, { viewModel.interfone = it.take(10) }, "Opcional")
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)

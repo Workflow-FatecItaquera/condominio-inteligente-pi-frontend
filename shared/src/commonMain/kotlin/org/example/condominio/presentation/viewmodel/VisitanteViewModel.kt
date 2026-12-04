@@ -11,6 +11,7 @@ import org.example.condominio.data.repository.RepositorioRemotoImagem
 import org.example.condominio.data.repository.RepositorioRemotoVisitante
 import org.example.condominio.domain.model.Visitante
 import org.example.condominio.domain.model.VisitanteDados
+import org.example.condominio.util.nomeDePessoaValido
 
 class VisitanteViewModel(
     private val repositorio: RepositorioRemotoVisitante, imagens: RepositorioRemotoImagem
@@ -53,7 +54,7 @@ class VisitanteViewModel(
         idEmEdicao = item.id
         nome = item.nome
         documento = item.documento
-        telefone = item.telefone.orEmpty()
+        telefone = item.telefone.orEmpty().filter(Char::isDigit)
         email = item.email.orEmpty()
         foto = item.foto.orEmpty()
         fotografia.abrir(item.referenciaDaFoto)
@@ -124,9 +125,9 @@ class VisitanteViewModel(
     }
 
     private fun validar(): String? = when {
-        nome.trim().length !in 3..100 -> "Informe o nome com 3 a 100 caracteres."
+        !nomeDePessoaValido(nome) -> "Informe o nome com 3 a 100 letras, sem números ou símbolos."
         documento.trim().length !in 5..20 -> "Informe o documento com 5 a 20 caracteres."
-        telefone.isNotBlank() && telefone.trim().length !in 8..20 -> "O telefone precisa ter de 8 a 20 caracteres."
+        telefone.isNotBlank() && telefone.length !in 10..11 -> "Informe o telefone com DDD, 10 ou 11 dígitos."
         email.isNotBlank() && !emailValido(email.trim()) -> "Informe um e-mail válido, como nome@dominio.com."
         foto.trim().length > 255 -> "A referência da foto aceita até 255 caracteres."
         else -> null

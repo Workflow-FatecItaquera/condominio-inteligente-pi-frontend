@@ -42,8 +42,8 @@ fun EncomendaFormularioScreen(viewModel: EncomendaViewModel, aoVoltar: () -> Uni
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CampoVinculo("Apartamento", Servico.APARTAMENTOS, viewModel.apartamentoId, { viewModel.apartamentoId = it })
-            CampoTexto("Código", viewModel.codigo, { viewModel.codigo = it }, "")
-            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "")
+            CampoTexto("Código", viewModel.codigo, { viewModel.codigo = it }, "Código de rastreio ou etiqueta", limite = 50)
+            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Ex.: Caixa média", limite = 255)
             CampoData("Recebida em", viewModel.recebidaEm, { viewModel.recebidaEm = it }, hora = true)
             CampoData("Retirada em", viewModel.retiradaEm, { viewModel.retiradaEm = it }, hora = true)
             CampoSelecao(

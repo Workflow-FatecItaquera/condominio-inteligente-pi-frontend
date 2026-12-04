@@ -23,6 +23,10 @@ import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.components.apenasDigitos
 import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.viewmodel.UsuarioViewModel
+import org.example.condominio.presentation.components.CampoNomeDePessoa
+import org.example.condominio.presentation.components.CampoCpf
+import org.example.condominio.presentation.components.CampoEmail
+import org.example.condominio.presentation.components.CampoTelefone
 
 @Composable
 fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -40,18 +44,16 @@ fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, a
                     "informados e pode trocar a senha em Meu perfil.",
                 color = CorTextoSecundario, fontSize = 14.sp
             )
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it.take(100) }, erro = viewModel.erros["nome"])
-            CampoTexto("CPF", viewModel.cpf, { viewModel.cpf = apenasDigitos(it, 11) }, "Somente números",
-                erro = viewModel.erros["cpf"], mascara = MascaraCpf)
+            CampoNomeDePessoa("Nome", viewModel.nome, { viewModel.nome = it }, erro = viewModel.erros["nome"])
+            CampoCpf("CPF (opcional)", viewModel.cpf, { viewModel.cpf = it }, erro = viewModel.erros["cpf"])
             if (!edicao) {
-                CampoTexto("E-mail", viewModel.email, { viewModel.email = it }, "nome@exemplo.com", erro = viewModel.erros["email"])
+                CampoEmail("E-mail", viewModel.email, { viewModel.email = it }, erro = viewModel.erros["email"])
                 CampoTexto("Senha provisória", viewModel.senha, { viewModel.senha = it }, "De 6 a 50 caracteres",
                     senha = true, erro = viewModel.erros["senha"])
                 CampoTexto("Confirmar senha", viewModel.confirmarSenha, { viewModel.confirmarSenha = it },
                     senha = true, erro = viewModel.erros["confirmacao"])
             }
-            CampoTexto("Telefone (opcional)", viewModel.telefone, { viewModel.telefone = apenasDigitos(it, 13) }, "DDD e número",
-                erro = viewModel.erros["telefone"], mascara = MascaraTelefone.takeIf { viewModel.telefone.length <= 11 })
+            CampoTelefone("Telefone (opcional)", viewModel.telefone, { viewModel.telefone = it }, erro = viewModel.erros["telefone"])
             if (!edicao) {
                 CampoSelecao("Perfil", viewModel.papel, listOf("MORADOR" to "Morador", "PORTARIA" to "Porteiro"),
                     { viewModel.papel = it }, "Selecione")

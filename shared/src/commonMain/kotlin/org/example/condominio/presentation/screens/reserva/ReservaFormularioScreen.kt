@@ -44,8 +44,8 @@ fun ReservaFormularioScreen(viewModel: ReservaViewModel, aoVoltar: () -> Unit, a
             CampoVinculo("Área comum", Servico.AREAS, viewModel.areaComumId, { viewModel.areaComumId = it })
             CampoData("Data e hora de início", viewModel.inicio, { viewModel.inicio = it }, hora = true)
             CampoData("Data e hora de término", viewModel.fim, { viewModel.fim = it }, hora = true)
-            CampoTexto("Motivo", viewModel.motivo, { viewModel.motivo = it }, "Até 30 caracteres")
-            CampoTexto("Recorrência", viewModel.recorrencia, { viewModel.recorrencia = it }, "Opcional; até 30 caracteres")
+            CampoTexto("Motivo", viewModel.motivo, { viewModel.motivo = it }, "Ex.: Aniversário", limite = 30)
+            CampoTexto("Recorrência (opcional)", viewModel.recorrencia, { viewModel.recorrencia = it }, "Ex.: Semanal", limite = 30)
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
     }

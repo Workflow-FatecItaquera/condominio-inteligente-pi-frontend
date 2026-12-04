@@ -15,6 +15,9 @@ import org.example.condominio.presentation.components.CampoTexto
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.VisitanteViewModel
+import org.example.condominio.presentation.components.CampoNomeDePessoa
+import org.example.condominio.presentation.components.CampoTelefone
+import org.example.condominio.presentation.components.CampoEmail
 
 @Composable
 fun VisitanteFormularioScreen(viewModel: VisitanteViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -26,10 +29,10 @@ fun VisitanteFormularioScreen(viewModel: VisitanteViewModel, aoVoltar: () -> Uni
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "De 3 a 100 caracteres")
-            CampoTexto("Documento", viewModel.documento, { viewModel.documento = it }, "De 5 a 20 caracteres")
-            CampoTexto("Telefone", viewModel.telefone, { viewModel.telefone = it }, "Opcional")
-            CampoTexto("E-mail", viewModel.email, { viewModel.email = it }, "Opcional")
+            CampoNomeDePessoa("Nome", viewModel.nome, { viewModel.nome = it })
+            CampoTexto("Documento", viewModel.documento, { viewModel.documento = it }, "RG, CPF ou outro documento", limite = 20)
+            CampoTelefone("Telefone (opcional)", viewModel.telefone, { viewModel.telefone = it })
+            CampoEmail("E-mail (opcional)", viewModel.email, { viewModel.email = it }, maximo = 100)
             CampoFotografia(viewModel.fotografia, viewModel.nome, !viewModel.carregando)
             val tinhaReferencia = remember(viewModel.idEmEdicao) { viewModel.foto.isNotBlank() }
             if (tinhaReferencia) CampoTexto("Referência antiga de foto (texto)", viewModel.foto, { viewModel.foto = it }, "Opcional")

@@ -28,6 +28,7 @@ import org.example.condominio.presentation.components.CorTextoSecundario
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.DespesaViewModel
+import org.example.condominio.presentation.components.CampoDinheiro
 
 @Composable
 fun DespesaFormularioScreen(viewModel: DespesaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -41,11 +42,11 @@ fun DespesaFormularioScreen(viewModel: DespesaViewModel, aoVoltar: () -> Unit, a
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
-            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "")
-            CampoTexto("Categoria", viewModel.categoria, { viewModel.categoria = it }, "")
-            CampoTexto("Valor", viewModel.valor, { viewModel.valor = it }, "Ex.: 150,00")
+            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Ex.: Manutenção do elevador", limite = 255)
+            CampoTexto("Categoria", viewModel.categoria, { viewModel.categoria = it }, "Ex.: Manutenção", limite = 50)
+            CampoDinheiro("Valor", viewModel.valor, { viewModel.valor = it })
             CampoData("Vencimento", viewModel.vencimento, { viewModel.vencimento = it })
-            CampoData("Data do pagamento", viewModel.dataPagamento, { viewModel.dataPagamento = it })
+            CampoData("Data do pagamento (opcional)", viewModel.dataPagamento, { viewModel.dataPagamento = it })
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
     }

@@ -11,6 +11,8 @@ import org.example.condominio.data.repository.RepositorioRemotoCobranca
 import org.example.condominio.domain.model.Cobranca
 import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraDecimalOuNull
+import org.example.condominio.util.quantiaDoCampo
+import org.example.condominio.util.competenciaValida
 
 class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : CrudViewModel<Cobranca>() {
 
@@ -48,7 +50,7 @@ class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : Cr
         idEmEdicao = item.id
         apartamentoId = item.apartamentoId.toString()
         competencia = item.competencia.orEmpty()
-        valor = item.valor.toString()
+        valor = quantiaDoCampo(item.valor)
         descricao = item.descricao.orEmpty()
         vencimento = item.vencimento?.toString().orEmpty()
     }
@@ -91,10 +93,10 @@ class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : Cr
 
     private fun validar(edicao: Boolean): String? {
         if (apartamentoId.trim().toLongOrNull() == null) return "Informe um número válido em Apartamento."
-        if (competencia.isBlank()) return "Informe Competência."
-        if (valor.paraDecimalOuNull() == null) return "Informe um valor numérico válido em Valor."
+        if (!competenciaValida(competencia.trim())) return "Informe a competência como MM/AAAA."
+        if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor maior que zero."
         if (descricao.isBlank()) return "Informe Descrição."
-        if (vencimento.paraDataOuNull() == null) return "Informe Data de vencimento no formato AAAA-MM-DD."
+        if (vencimento.paraDataOuNull() == null) return "Informe a data de vencimento como DD/MM/AAAA."
         return null
     }
 

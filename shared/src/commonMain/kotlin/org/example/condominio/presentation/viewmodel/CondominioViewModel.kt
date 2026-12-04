@@ -57,10 +57,10 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
         numero = item.numero.toString()
         bairro = item.bairro.orEmpty()
         cidade = item.cidade.orEmpty()
-        cnpj = item.cnpj.orEmpty()
+        cnpj = item.cnpj.orEmpty().filter(Char::isDigit)
         foto = item.foto.orEmpty()
         fotoGravada = item.referenciaDaFoto
-        cep = item.cep.orEmpty()
+        cep = item.cep.orEmpty().filter(Char::isDigit)
         uf = item.uf.orEmpty()
         descricao = item.descricao.orEmpty()
     }
@@ -107,12 +107,12 @@ class CondominioViewModel(private val repositorio: RepositorioRemotoCondominio) 
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (nome.isBlank()) return "Informe Nome."
-        if (rua.isBlank()) return "Informe Rua."
-        if (numero.trim().toIntOrNull() == null) return "Informe um número inteiro válido em Número."
-        if (bairro.isBlank()) return "Informe Bairro."
-        if (cidade.isBlank()) return "Informe Cidade."
-        if (cnpj.isBlank()) return "Informe CNPJ."
+        if (nome.isBlank()) return "Informe o nome do condomínio."
+        if (rua.isBlank()) return "Informe a rua."
+        if (numero.trim().toIntOrNull() == null) return "Informe o número do endereço."
+        if (bairro.isBlank()) return "Informe o bairro."
+        if (cidade.isBlank()) return "Informe a cidade."
+        if (cnpj.isBlank()) return "Informe o CNPJ."
         if (cnpj.isNotBlank() && cnpj.trim().length != 14) return "CNPJ deve ter 14 números."
         if (cep.isNotBlank() && cep.trim().length != 8) return "CEP deve ter 8 números."
         if (uf.isNotBlank() && uf.trim().length != 2) return "UF deve ter 2 letras."

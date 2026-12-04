@@ -11,6 +11,8 @@ import org.example.condominio.data.repository.RepositorioRemotoDespesa
 import org.example.condominio.domain.model.Despesa
 import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraDecimalOuNull
+import org.example.condominio.util.quantiaDoCampo
+import org.example.condominio.navigation.agora
 
 class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : CrudViewModel<Despesa>() {
 
@@ -50,7 +52,7 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
         condominioId = item.condominioId.toString()
         descricao = item.descricao.orEmpty()
         categoria = item.categoria.orEmpty()
-        valor = item.valor.toString()
+        valor = quantiaDoCampo(item.valor)
         vencimento = item.vencimento?.toString().orEmpty()
         dataPagamento = item.dataPagamento?.toString().orEmpty()
     }
@@ -96,9 +98,10 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
         if (condominioId.trim().toLongOrNull() == null) return "Informe um número válido em Condomínio."
         if (descricao.isBlank()) return "Informe Descrição."
         if (categoria.isBlank()) return "Informe Categoria."
-        if (valor.paraDecimalOuNull() == null) return "Informe um valor numérico válido em Valor."
-        if (vencimento.paraDataOuNull() == null) return "Informe Vencimento no formato AAAA-MM-DD."
-        if (dataPagamento.isNotBlank() && dataPagamento.paraDataOuNull() == null) return "Informe Data do pagamento no formato AAAA-MM-DD."
+        if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor maior que zero."
+        if (vencimento.paraDataOuNull() == null) return "Informe o vencimento como DD/MM/AAAA."
+        if (dataPagamento.isNotBlank() && dataPagamento.paraDataOuNull() == null) return "Informe a data do pagamento como DD/MM/AAAA."
+        if (dataPagamento.paraDataOuNull()?.let { it > agora().date } == true) return "A data do pagamento não pode estar no futuro."
         return null
     }
 

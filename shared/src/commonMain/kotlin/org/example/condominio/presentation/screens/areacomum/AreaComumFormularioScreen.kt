@@ -28,6 +28,7 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.AreaComumViewModel
 import org.example.condominio.portal.FotoDoCadastro
+import org.example.condominio.presentation.components.CampoNumero
 
 @Composable
 fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -43,7 +44,7 @@ fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Uni
             CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
             CampoTexto("Nome", viewModel.nome, { viewModel.nome = it.take(100) }, "Ex.: Salão de festas")
             CampoTexto("Tipo", viewModel.tipo, { viewModel.tipo = it.take(50) }, "Ex.: Lazer")
-            CampoTexto("Capacidade", viewModel.capacidade, { viewModel.capacidade = it.filter(Char::isDigit).take(9) }, "Número de pessoas")
+            CampoNumero("Capacidade", viewModel.capacidade, { viewModel.capacidade = it }, "Número de pessoas")
             val tinhaReferencia = remember(viewModel.idEmEdicao) { viewModel.foto.isNotBlank() }
             if (tinhaReferencia) CampoTexto("Referência antiga de foto (texto)", viewModel.foto, { viewModel.foto = it }, "Opcional")
             val id = viewModel.idEmEdicao

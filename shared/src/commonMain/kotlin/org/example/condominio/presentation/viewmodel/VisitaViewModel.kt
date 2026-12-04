@@ -12,6 +12,7 @@ import org.example.condominio.domain.model.NovaVisita
 import org.example.condominio.domain.model.STATUS_DE_VISITA_EM_ABERTO
 import org.example.condominio.domain.model.Visita
 import org.example.condominio.domain.model.VisitaEsperada
+import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraInstanteUtcOuNull
 import kotlin.time.Clock
 
@@ -61,6 +62,10 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
     }
 
     suspend fun carregarEsperadas() {
+        if (dataEsperadas.isNotBlank() && dataEsperadas.paraDataOuNull() == null) {
+            erroEsperadas = "Informe o dia como DD/MM/AAAA, ou deixe vazio para ver o de hoje."
+            return
+        }
         carregandoEsperadas = true
         erroEsperadas = null
         try {
@@ -91,8 +96,8 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
         val erro = when {
             visitante == null -> "Escolha o visitante."
             apartamento == null -> "Escolha a unidade."
-            inicio.isNotBlank() && de == null -> "Informe o início no formato AAAA-MM-DD HH:mm."
-            fim.isNotBlank() && ate == null -> "Informe a validade no formato AAAA-MM-DD HH:mm."
+            inicio.isNotBlank() && de == null -> "Informe o início como DD/MM/AAAA HH:mm."
+            fim.isNotBlank() && ate == null -> "Informe a validade como DD/MM/AAAA HH:mm."
             ateInstante != null && ateInstante <= Clock.System.now() -> "A validade precisa estar no futuro."
             deInstante != null && ateInstante != null && ateInstante <= deInstante -> "A validade precisa ser depois do início."
             else -> null

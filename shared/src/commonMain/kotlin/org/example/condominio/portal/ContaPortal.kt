@@ -20,17 +20,22 @@ import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.screens.auth.*
+import org.example.condominio.util.nomeDePessoaValido
 
 @Composable
 fun PerfilPortal(ir:(Destino)->Unit){
     val p=LocalPortal.current;val me=p.me;val s=p.app.sessao
-    var nome by remember(me){mutableStateOf(me.texto("nome"))};var tel by remember(me){mutableStateOf(me.texto("telefone"))}
+    var nome by remember(me){mutableStateOf(me.texto("nome"))};var tel by remember(me){mutableStateOf(me.texto("telefone").filter(Char::isDigit))}
+    val erroDoNome="Informe o nome com 3 a 100 letras.".takeIf { !nomeDePessoaValido(nome) && nome!=me.texto("nome") }
+    // Um telefone antigo, gravado com outro tamanho, não impede a pessoa de corrigir o nome.
+    val erroDoTelefone="Informe o DDD e o número, com 10 ou 11 dígitos.".takeIf { tel.isNotEmpty() && tel.length !in 10..11 && tel!=me.texto("telefone").filter(Char::isDigit) }
     var salvo by remember {mutableStateOf(false)}
     Pagina {
         Cabecalho("Meu perfil",me.texto("email"))
         Painel(Modifier.fillMaxWidth()){
-            CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
-            Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel));p.versao++;salvo=true}
+            CampoNomeDePessoa("Nome",nome,{nome=it;salvo=false},erro=erroDoNome)
+            CampoTelefone("Telefone (opcional)",tel,{tel=it;salvo=false},erro=erroDoTelefone)
+            Enviar("Salvar perfil",nome.isNotBlank() && erroDoNome==null && erroDoTelefone==null){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome.trim(),"telefone" to tel));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
         }
         Painel(Modifier.fillMaxWidth()){
@@ -241,7 +246,11 @@ private fun AcompanhamentoDoPedido(v:LinhaJson,abrir:(Long)->Unit,pedirDeNovo:()
 fun SenhaPortal(){
     val p=LocalPortal.current;var atual by remember{mutableStateOf("")};var nova by remember{mutableStateOf("")};var repetir by remember{mutableStateOf("")}
     Pagina { Cabecalho("Alterar senha","Após salvar, entre novamente com a nova senha.")
-        CampoTexto("Senha atual",atual,{atual=it},senha=true);CampoTexto("Nova senha",nova,{nova=it},"Pelo menos 8 caracteres",senha=true);CampoTexto("Confirmar senha",repetir,{repetir=it},senha=true)
+        CampoTexto("Senha atual",atual,{atual=it},senha=true,limite=50)
+        CampoTexto("Nova senha",nova,{nova=it},"De 8 a 50 caracteres",senha=true,limite=50,
+            erro="A nova senha precisa ter pelo menos 8 caracteres.".takeIf { nova.isNotEmpty() && nova.length<8 })
+        CampoTexto("Confirmar senha",repetir,{repetir=it},senha=true,limite=50,
+            erro="As senhas ainda não são iguais.".takeIf { repetir.isNotEmpty() && repetir!=nova })
         Enviar("Salvar nova senha",nova.length>=8 && nova==repetir && atual.isNotBlank()){
             p.enviar(HttpMethod.Put,"/api/usuarios/me/senha",mapOf("atual" to atual,"nova" to nova));p.app.sessao.encerrar()
         }

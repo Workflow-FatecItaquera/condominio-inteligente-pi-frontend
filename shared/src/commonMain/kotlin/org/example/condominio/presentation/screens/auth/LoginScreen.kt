@@ -14,6 +14,7 @@ import org.example.condominio.presentation.components.CampoTexto
 import org.example.condominio.presentation.components.Expressao
 import org.example.condominio.presentation.components.TipoAviso
 import org.example.condominio.presentation.viewmodel.AuthViewModel
+import org.example.condominio.presentation.components.CampoEmail
 
 @Composable
 fun LoginScreen(viewModel: AuthViewModel, aoEntrar: () -> Unit, aoCriarConta: () -> Unit, aoInicio: () -> Unit) {
@@ -30,8 +31,8 @@ fun LoginScreen(viewModel: AuthViewModel, aoEntrar: () -> Unit, aoCriarConta: ()
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             viewModel.aviso?.let { Aviso(it, TipoAviso.CONFIRMACAO) }
-            CampoTexto("E-mail", viewModel.emailLogin, { viewModel.emailLogin = it; viewModel.editar("email") },
-                "nome@exemplo.com", erro = viewModel.erros["email"])
+            CampoEmail("E-mail", viewModel.emailLogin, { viewModel.emailLogin = it; viewModel.editar("email") },
+                erro = viewModel.erros["email"])
             CampoTexto("Senha", viewModel.senhaLogin, { viewModel.senhaLogin = it; viewModel.editar("senha") },
                 "Sua senha", senha = true, erro = viewModel.erros["senha"], aoConcluir = entrar)
             viewModel.mensagem?.let { Aviso(it, TipoAviso.ERRO) }

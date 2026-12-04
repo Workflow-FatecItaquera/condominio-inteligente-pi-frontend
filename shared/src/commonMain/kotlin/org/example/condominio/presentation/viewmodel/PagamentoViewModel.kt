@@ -11,6 +11,8 @@ import org.example.condominio.data.repository.RepositorioRemotoPagamento
 import org.example.condominio.domain.model.Pagamento
 import org.example.condominio.util.paraDataOuNull
 import org.example.condominio.util.paraDecimalOuNull
+import org.example.condominio.util.quantiaDoCampo
+import org.example.condominio.navigation.agora
 
 class PagamentoViewModel(private val repositorio: RepositorioRemotoPagamento) : CrudViewModel<Pagamento>() {
 
@@ -47,7 +49,7 @@ class PagamentoViewModel(private val repositorio: RepositorioRemotoPagamento) : 
         limparCampos()
         idEmEdicao = item.id
         cobrancaId = item.cobrancaId.toString()
-        valor = item.valor.toString()
+        valor = quantiaDoCampo(item.valor)
         dataPagamento = item.dataPagamento?.toString().orEmpty()
         formaPagamento = item.formaPagamento.orEmpty()
         confirmadoPorId = item.confirmadoPorId.toString()
@@ -91,8 +93,9 @@ class PagamentoViewModel(private val repositorio: RepositorioRemotoPagamento) : 
 
     private fun validar(edicao: Boolean): String? {
         if (cobrancaId.trim().toLongOrNull() == null) return "Informe um número válido em Cobrança."
-        if (valor.paraDecimalOuNull() == null) return "Informe um valor numérico válido em Valor pago."
-        if (dataPagamento.paraDataOuNull() == null) return "Informe Data de pagamento no formato AAAA-MM-DD."
+        if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor pago maior que zero."
+        if (dataPagamento.paraDataOuNull() == null) return "Informe a data de pagamento como DD/MM/AAAA."
+        if (dataPagamento.paraDataOuNull()!! > agora().date) return "A data de pagamento não pode estar no futuro."
         if (formaPagamento.isBlank()) return "Selecione Forma de pagamento."
         if (confirmadoPorId.trim().toLongOrNull() == null) return "Informe um número válido em Confirmado por."
         return null

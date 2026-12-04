@@ -50,7 +50,7 @@ fun OcorrenciaFormularioScreen(viewModel: OcorrenciaViewModel, aoVoltar: () -> U
                 { viewModel.categoria = it },
                 "Selecione"
             )
-            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Descreva com pelo menos 10 caracteres")
+            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Descreva com pelo menos 10 caracteres", limite = 255)
             CampoSelecao(
                 "Quem pode ver",
                 viewModel.visibilidade,

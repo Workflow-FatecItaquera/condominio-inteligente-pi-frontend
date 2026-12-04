@@ -13,6 +13,7 @@ import org.example.condominio.data.remote.camposRecusados
 import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoAutenticacao
 import org.example.condominio.data.session.SessaoAuth
+import org.example.condominio.util.nomeDePessoaValido
 
 class AuthViewModel(
     private val repositorio: RepositorioRemotoAutenticacao,
@@ -119,6 +120,7 @@ class AuthViewModel(
         val nomeLimpo = nome.trim()
         if (nomeLimpo.isEmpty()) put("nome", "Informe o seu nome.")
         else if (nomeLimpo.length !in 3..100) put("nome", "O nome precisa ter entre 3 e 100 caracteres.")
+        else if (!nomeDePessoaValido(nomeLimpo)) put("nome", "Use somente letras no nome.")
         val email = emailRegistro.trim()
         if (email.isEmpty()) put("email", "Informe o e-mail.")
         else if (!emailValido(email)) put("email", "Informe um e-mail válido, como nome@exemplo.com.")

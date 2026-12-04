@@ -22,10 +22,10 @@ fun CadastroPublicoScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it.take(100); viewModel.editar("nome") },
-                "Nome completo", erro = viewModel.erros["nome"])
-            CampoTexto("E-mail", viewModel.emailRegistro, { viewModel.emailRegistro = it.take(200); viewModel.editar("email") },
-                "nome@exemplo.com", erro = viewModel.erros["email"])
+            CampoNomeDePessoa("Nome", viewModel.nome, { viewModel.nome = it; viewModel.editar("nome") },
+                erro = viewModel.erros["nome"])
+            CampoEmail("E-mail", viewModel.emailRegistro, { viewModel.emailRegistro = it; viewModel.editar("email") },
+                erro = viewModel.erros["email"])
             CampoTexto("Senha", viewModel.senhaRegistro, { viewModel.senhaRegistro = it.take(50); viewModel.editar("senha") },
                 "De 6 a 50 caracteres", senha = true, erro = viewModel.erros["senha"])
             val diferente = viewModel.confirmarSenha.isNotEmpty() && viewModel.confirmarSenha != viewModel.senhaRegistro

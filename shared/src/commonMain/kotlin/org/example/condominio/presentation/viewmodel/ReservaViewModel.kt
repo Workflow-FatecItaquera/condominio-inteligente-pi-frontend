@@ -12,6 +12,7 @@ import org.example.condominio.data.repository.RepositorioRemotoReserva
 import org.example.condominio.domain.model.Reserva
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
+import org.example.condominio.navigation.agora
 
 class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : CrudViewModel<Reserva>() {
 
@@ -102,8 +103,9 @@ class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : Crud
     private fun validar(edicao: Boolean): String? {
         if (usuarioId.trim().toLongOrNull() == null) return "Informe um número válido em Usuário."
         if (areaComumId.trim().toLongOrNull() == null) return "Informe um número válido em Área comum."
-        if (inicio.paraDataHoraOuNull() == null) return "Informe Data e hora de início no formato AAAA-MM-DDTHH:mm:ss."
-        if (fim.paraDataHoraOuNull() == null) return "Informe Data e hora de término no formato AAAA-MM-DDTHH:mm:ss."
+        if (inicio.paraDataHoraOuNull() == null) return "Informe o início como DD/MM/AAAA HH:mm."
+        if (fim.paraDataHoraOuNull() == null) return "Informe o término como DD/MM/AAAA HH:mm."
+        if (!edicao && inicio.paraDataHoraOuNull()!! < agora()) return "O início precisa estar no futuro."
         if (fim.paraDataHoraOuNull()!! <= inicio.paraDataHoraOuNull()!!) return "O término precisa ser posterior ao início."
         if (motivo.isBlank()) return "Informe Motivo."
         if (motivo.trim().length > 30) return "Motivo deve ter no máximo 30 caracteres."

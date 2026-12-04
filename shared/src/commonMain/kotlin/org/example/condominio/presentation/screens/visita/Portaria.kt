@@ -71,8 +71,8 @@ fun AcoesDaVisita(visita: Visita) {
                     Text("${visita.nome} · unidade ${visita.unidade}")
                     when (operacao) {
                         "Registrar entrada" -> Text("Confirma que ${visita.nome} entrou no condomínio?")
-                        "Recusar entrada" -> CampoTexto("Motivo", texto, { texto = it }, "Obrigatório")
-                        "Cancelar autorização" -> CampoTexto("Motivo", texto, { texto = it }, "Opcional")
+                        "Recusar entrada" -> CampoTexto("Motivo", texto, { texto = it }, "Obrigatório", limite = 255)
+                        "Cancelar autorização" -> CampoTexto("Motivo", texto, { texto = it }, "Opcional", limite = 255)
                     }
                 }
             },

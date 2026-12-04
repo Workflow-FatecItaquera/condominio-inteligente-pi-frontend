@@ -11,6 +11,8 @@ import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoUsuario
 import org.example.condominio.domain.model.NovaPessoa
 import org.example.condominio.domain.model.Usuario
+import org.example.condominio.util.cpfValido
+import org.example.condominio.util.nomeDePessoaValido
 
 /** O síndico cadastra moradores e porteiros do condomínio em uso; cada pessoa altera os próprios dados. */
 class UsuarioViewModel(
@@ -32,6 +34,7 @@ class UsuarioViewModel(
     var apartamentoId by mutableStateOf("")
     /** Referência antiga de foto: o formulário não a edita, apenas a devolve ao servidor. */
     private var fotoAtual: String? = null
+    private var cpfGravado = ""
 
     var erros by mutableStateOf<Map<String, String>>(emptyMap())
         private set
@@ -52,6 +55,7 @@ class UsuarioViewModel(
     fun novo() {
         idEmEdicao = null
         fotoAtual = null
+        cpfGravado = ""
         limparCampos()
     }
 
@@ -61,6 +65,7 @@ class UsuarioViewModel(
         fotoAtual = item.foto
         nome = item.nome
         cpf = item.cpf.filter(Char::isDigit)
+        cpfGravado = cpf
         telefone = item.telefone.orEmpty().filter(Char::isDigit)
     }
 
@@ -119,8 +124,12 @@ class UsuarioViewModel(
         val nomeLimpo = nome.trim()
         if (nomeLimpo.isEmpty()) put("nome", "Informe o nome.")
         else if (nomeLimpo.length !in 3..100) put("nome", "O nome precisa ter entre 3 e 100 caracteres.")
-        if (cpf.isEmpty()) put("cpf", "Informe o CPF.")
-        else if (cpf.length != 11) put("cpf", "O CPF precisa ter 11 dígitos.")
+        else if (!editando && !nomeDePessoaValido(nomeLimpo)) put("nome", "Use somente letras no nome.")
+        // Opcional. Um CPF já gravado não impede a pessoa de corrigir o restante.
+        if (cpf.isNotEmpty() && cpf != cpfGravado) {
+            if (cpf.length != 11) put("cpf", "O CPF tem 11 dígitos.")
+            else if (!cpfValido(cpf)) put("cpf", "CPF inválido: confira os dígitos.")
+        }
         // Um telefone antigo, gravado com outro tamanho, não impede a pessoa de corrigir o nome.
         val tamanhos = if (editando) 8..13 else 10..11
         if (telefone.isNotEmpty() && telefone.length !in tamanhos) put("telefone", "Informe o DDD e o número, com 10 ou 11 dígitos.")

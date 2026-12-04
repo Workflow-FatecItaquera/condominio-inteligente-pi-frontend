@@ -26,6 +26,9 @@ import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
 import org.example.condominio.presentation.viewmodel.CondominioViewModel
 import org.example.condominio.portal.FotoDoCadastro
+import org.example.condominio.presentation.components.CampoCnpj
+import org.example.condominio.presentation.components.CampoCep
+import org.example.condominio.presentation.components.CampoNumero
 
 @Composable
 fun CondominioFormularioScreen(viewModel: CondominioViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
@@ -38,15 +41,15 @@ fun CondominioFormularioScreen(viewModel: CondominioViewModel, aoVoltar: () -> U
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "")
-            CampoTexto("Rua", viewModel.rua, { viewModel.rua = it }, "")
-            CampoTexto("Número", viewModel.numero, { viewModel.numero = it.filter(Char::isDigit) }, "Informe o número")
-            CampoTexto("Bairro", viewModel.bairro, { viewModel.bairro = it }, "")
-            CampoTexto("Cidade", viewModel.cidade, { viewModel.cidade = it }, "")
-            CampoTexto("UF", viewModel.uf, { viewModel.uf = it.filter(Char::isLetter).take(2).uppercase() }, "Opcional")
-            CampoTexto("CEP", viewModel.cep, { viewModel.cep = it.filter(Char::isDigit).take(8) }, "Opcional, 8 números")
-            CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "Opcional")
-            CampoTexto("CNPJ", viewModel.cnpj, { viewModel.cnpj = it.filter(Char::isDigit) }, "14 números")
+            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "Ex.: Residencial das Flores", limite = 100)
+            CampoCnpj("CNPJ", viewModel.cnpj, { viewModel.cnpj = it })
+            CampoCep("CEP (opcional)", viewModel.cep, { viewModel.cep = it })
+            CampoTexto("Rua", viewModel.rua, { viewModel.rua = it }, limite = 80)
+            CampoNumero("Número", viewModel.numero, { viewModel.numero = it }, "Ex.: 250")
+            CampoTexto("Bairro", viewModel.bairro, { viewModel.bairro = it }, limite = 80)
+            CampoTexto("Cidade", viewModel.cidade, { viewModel.cidade = it }, limite = 80)
+            CampoTexto("UF (opcional)", viewModel.uf, { viewModel.uf = it.filter(Char::isLetter).take(2).uppercase() }, "Ex.: SP")
+            CampoTexto("Descrição (opcional)", viewModel.descricao, { viewModel.descricao = it }, limite = 500)
             val tinhaReferencia = remember(viewModel.idEmEdicao) { viewModel.foto.isNotBlank() }
             if (tinhaReferencia) CampoTexto("Referência antiga de foto (texto)", viewModel.foto, { viewModel.foto = it }, "Opcional")
             val id = viewModel.idEmEdicao
