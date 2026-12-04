@@ -53,7 +53,7 @@ O frontend utiliza Kotlin Multiplatform e Compose Multiplatform para compartilha
 - **`shared/src/commonMain`** — código, componentes de interface, recursos e regras compartilhadas entre todas as plataformas.
 - **`shared/src/androidMain`** — implementações específicas utilizadas pelo Android.
 - **`shared/src/jvmMain`** — implementações específicas utilizadas pelo Desktop/JVM.
-- **`shared/src/jsMain`**, **`shared/src/wasmJsMain`** e **`shared/src/webMain`** — implementações específicas do navegador.
+- **`shared/src/webMain`** — implementações específicas do navegador (JavaScript e Wasm).
 - **`androidApp`** — ponto de entrada, manifesto, recursos e configurações do aplicativo Android.
 - **`desktopApp`** — ponto de entrada e configurações do aplicativo Desktop.
 - **`webApp`** — ponto de entrada, página HTML, estilos e configurações da aplicação Web.
@@ -106,7 +106,7 @@ git clone https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-fr
 
 Além disso:
 
-- **Backend do Lume em execução** em `http://localhost:8080`.
+- **Backend do Lume em execução** em `http://localhost:8080`, ligado ao banco do projeto na Alwaysdata (veja o README do backend).
 - Ter o **JDK 21** instalado ou permitir que o Gradle baixe o toolchain configurado no projeto.
 - Ter o **Android SDK** (Android Studio) para a versão Android, com um emulador ou aparelho.
 - Ter um navegador atualizado para a versão Web.
@@ -167,10 +167,10 @@ git checkout -b SUA/branch
 2. Antes de finalizar sua implementação, atualize sua branch com as mudanças mais recentes da branch principal:
 
 ```sh
-git checkout master
-git pull origin master
+git checkout main
+git pull origin main
 git checkout SUA/branch
-git merge master
+git merge main
 ```
 
 <br>
@@ -198,6 +198,8 @@ Os testes podem ser executados pela IDE ou por meio dos comandos Gradle abaixo.
 ```sh
 .\gradlew.bat :shared:jvmTest
 ```
+
+Os 12 testes de integração (`*ContraBackendTest`) só chamam uma API quando `LUMEN_E2E_URL` e `LUMEN_E2E_SENHA` estão definidas; sem elas, são dados como aprovados sem verificar nada. Eles criam dados e, por isso, devem apontar somente para o servidor temporário de testes do backend (`.\gradlew.bat bootTestRun`, com `LUMEN_E2E_SENHA` e `LUMEN_DEV_MQTT=local`), nunca para o banco do projeto.
 
 **Testes Android:**
 
