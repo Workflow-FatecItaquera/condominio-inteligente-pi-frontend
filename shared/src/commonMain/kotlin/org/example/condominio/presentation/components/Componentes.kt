@@ -1,48 +1,51 @@
 package org.example.condominio.presentation.components
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -101,7 +104,9 @@ fun CampoTexto(
     dica: String = "",
     senha: Boolean = false,
     habilitado: Boolean = true,
-    erro: String? = null
+    erro: String? = null,
+    mascara: VisualTransformation? = null,
+    aoConcluir: (() -> Unit)? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RotuloDoCampo(rotulo)
@@ -122,13 +127,22 @@ fun CampoTexto(
                 focado=it.isFocused
                 if (senha) focoSenha(it.isFocused)
             },
-            keyboardOptions = KeyboardOptions(keyboardType = teclado),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = teclado,
+                capitalization = if (rotulo.startsWith("Nome")) KeyboardCapitalization.Words else KeyboardCapitalization.Unspecified,
+                // "Próximo" leva ao campo seguinte; no último campo, "Concluir" executa a ação da tela.
+                imeAction = when { longo -> ImeAction.Default; aoConcluir != null -> ImeAction.Done; else -> ImeAction.Next }
+            ),
+            keyboardActions = KeyboardActions(onDone = { aoConcluir?.invoke() }),
             value = valor,
             onValueChange = aoAlterar,
             enabled = habilitado,
             singleLine = !longo,
             minLines = if (longo) 3 else 1,
-            visualTransformation = if (senha && !visivel) PasswordVisualTransformation() else VisualTransformation.None,
+            visualTransformation = when {
+                senha && !visivel -> PasswordVisualTransformation()
+                else -> mascara ?: VisualTransformation.None
+            },
             textStyle = estilo,
             cursorBrush = SolidColor(CorTerracota),
             decorationBox = { inner ->

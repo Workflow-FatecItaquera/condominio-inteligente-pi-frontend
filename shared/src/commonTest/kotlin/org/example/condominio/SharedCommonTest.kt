@@ -60,15 +60,12 @@ class SharedCommonTest {
     }
 
     @Test
-    fun usuarioAceitaPapeisComoListaOuTexto() {
+    fun usuarioIgnoraCamposAntigosDaResposta() {
         val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
-        val comLista = json.decodeFromString<Usuario>(
-            """{"id":1,"nome":"Ana","cpf":"12345678901","papeis":["ADMIN","SINDICO"],"dataCadastro":"2026-01-01T10:00:00Z"}"""
+        val antigo = json.decodeFromString<Usuario>(
+            """{"id":1,"nome":"Ana","cpf":"12345678901","papeis":["MORADOR"],"papelGlobal":"USUARIO","dataCadastro":"2026-01-01T10:00:00Z"}"""
         )
-        assertEquals("ADMIN, SINDICO", comLista.papeis)
-        assertNotNull(comLista.dataCadastro)
-
-        val comTexto = json.decodeFromString<Usuario>("""{"id":2,"nome":"Bia","papeis":"MORADOR"}""")
-        assertEquals("MORADOR", comTexto.papeis)
+        assertEquals("Ana", antigo.nome)
+        assertNotNull(antigo.dataCadastro)
     }
 }

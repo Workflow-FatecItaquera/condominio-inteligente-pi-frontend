@@ -15,7 +15,6 @@ data class Condominio(
     val cep: String? = null,
     val uf: String? = null,
     val descricao: String? = null,
-    val statusVerificacao: String? = null,
     val temFoto: Boolean = false,
     val fotoUrl: String? = null,
     val fotoVersao: String? = null

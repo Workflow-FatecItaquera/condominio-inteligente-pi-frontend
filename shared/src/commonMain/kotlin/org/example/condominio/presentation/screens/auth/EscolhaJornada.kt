@@ -8,22 +8,39 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import org.example.condominio.presentation.components.*
 
-/** O que a pessoa quer fazer depois de entrar. É só uma intenção: não concede papel nem acesso. */
-enum class Jornada { ENCONTRAR, CADASTRAR }
+/** Como a pessoa pretende usar o Lume. É só uma intenção: não concede papel nem acesso. */
+enum class Jornada(
+    val icone: String, val titulo: String, val descricao: String, val passos: List<String>, val botao: String
+) {
+    MORADOR(
+        "home", "Sou morador", "Quero acompanhar visitas, encomendas, reservas e cobranças da minha unidade.",
+        listOf("Encontre o seu condomínio.", "Escolha a unidade e peça acesso.", "Aguarde a aprovação do síndico."),
+        "Continuar como morador"
+    ),
+    PORTEIRO(
+        "gate", "Sou porteiro", "Quero atender a portaria: visitas esperadas, entradas, saídas e encomendas.",
+        listOf("Encontre o condomínio onde trabalha.", "Peça acesso à portaria.", "Aguarde a aprovação do síndico."),
+        "Continuar como porteiro"
+    ),
+    SINDICO(
+        "building", "Sou síndico", "Quero cadastrar e administrar o meu condomínio.",
+        listOf("Cadastre o condomínio.", "Organize unidades e áreas comuns.", "Aprove moradores e porteiros."),
+        "Continuar como síndico"
+    )
+}
 
 @Composable
 fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo)) {
-        val ladoALado = maxWidth >= 720.dp
+        val ladoALado = maxWidth >= 960.dp
         val altura = maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
-                Modifier.widthIn(max = 920.dp).fillMaxWidth().heightIn(min = altura)
+                Modifier.widthIn(max = 1080.dp).fillMaxWidth().heightIn(min = altura)
                     .padding(horizontal = if (ladoALado) 32.dp else 18.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
             ) {
@@ -31,31 +48,13 @@ fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -
                     Marca()
                     TextButton(onClick = voltar, modifier = Modifier.mao()) { Text("Voltar", color = CorTerracota) }
                 }
-                Text("Como você deseja utilizar o Lume?", color = CorTexto, fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (ladoALado) 34.sp else 28.sp, lineHeight = if (ladoALado) 40.sp else 34.sp, letterSpacing = (-1).sp)
-                val encontrar: @Composable (Modifier) -> Unit = { m ->
-                    BlocoDaJornada(
-                        m, "search", "Encontrar meu condomínio",
-                        "Sou morador ou porteiro e quero participar de um condomínio que já utiliza o Lume.",
-                        listOf("Encontre seu condomínio.", "Solicite seu ingresso.", "Aguarde a aprovação do responsável."),
-                        "Encontrar condomínio", escuro = false
-                    ) { escolher(Jornada.ENCONTRAR) }
-                }
-                val cadastrar: @Composable (Modifier) -> Unit = { m ->
-                    BlocoDaJornada(
-                        m, "building", "Cadastrar meu condomínio",
-                        "Sou síndico e quero começar a gerenciar meu condomínio gratuitamente.",
-                        listOf("Cadastre seu condomínio.", "Organize moradores e unidades.", "Aprove moradores e porteiros."),
-                        "Cadastrar condomínio", escuro = true
-                    ) { escolher(Jornada.CADASTRAR) }
-                }
-                if (ladoALado) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    encontrar(Modifier.weight(1f).fillMaxHeight())
-                    cadastrar(Modifier.weight(1f).fillMaxHeight())
-                } else {
-                    encontrar(Modifier.fillMaxWidth())
-                    cadastrar(Modifier.fillMaxWidth())
-                }
+                Text("Como você vai usar o Lume?", color = CorTexto, fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (ladoALado) 32.sp else 26.sp, lineHeight = if (ladoALado) 38.sp else 32.sp, letterSpacing = (-1).sp)
+                Text("A escolha personaliza o seu começo. O acesso a cada condomínio depende de aprovação.",
+                    color = CorTextoSecundario, fontSize = 15.sp, lineHeight = 21.sp)
+                if (ladoALado) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Jornada.entries.forEach { BlocoDaJornada(it, Modifier.weight(1f).fillMaxHeight()) { escolher(it) } }
+                } else Jornada.entries.forEach { BlocoDaJornada(it, Modifier.fillMaxWidth()) { escolher(it) } }
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Text("Já possui uma conta?", color = CorTexto, fontSize = 14.sp)
@@ -67,31 +66,26 @@ fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -
 }
 
 @Composable
-private fun BlocoDaJornada(
-    modificador: Modifier, icone: String, titulo: String, descricao: String, passos: List<String>, botao: String,
-    escuro: Boolean, acao: () -> Unit
-) {
-    val fundo: Color = if (escuro) CorTerracota else CorAreia
-    val texto: Color = if (escuro) CorFundo else CorTexto
-    val selo: Color = if (escuro) CorFundo else CorTerracota
-    val noSelo: Color = if (escuro) CorTerracota else CorFundo
-    Column(modificador.clip(FormaCartao).background(fundo).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(52.dp).background(selo, CircleShape), contentAlignment = Alignment.Center) {
-            Icone(icone, noSelo, Modifier.size(28.dp))
+private fun BlocoDaJornada(jornada: Jornada, modificador: Modifier, acao: () -> Unit) {
+    Column(modificador.clip(FormaCartao).background(CorAreia).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).background(CorTerracota, CircleShape), contentAlignment = Alignment.Center) {
+                Icone(jornada.icone, CorFundo, Modifier.size(24.dp))
+            }
+            Text(jornada.titulo, color = CorTexto, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Text(titulo, color = texto, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text(descricao, color = texto, fontSize = 15.sp, lineHeight = 21.sp)
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            passos.forEachIndexed { i, passo ->
+        Text(jornada.descricao, color = CorTexto, fontSize = 14.sp, lineHeight = 20.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            jornada.passos.forEachIndexed { i, passo ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(24.dp).background(selo, CircleShape), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", color = noSelo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.size(22.dp).background(CorTerracota, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("${i + 1}", color = CorFundo, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(passo, color = texto, fontSize = 14.sp, lineHeight = 19.sp)
+                    Text(passo, color = CorTexto, fontSize = 13.sp, lineHeight = 18.sp)
                 }
             }
         }
         Spacer(Modifier.weight(1f))
-        CompositionLocalProvider(LocalRotulo provides if (escuro) CorFundo else LocalRotulo.current) { BotaoPrimario(botao, acao) }
+        BotaoPrimario(jornada.botao, acao)
     }
 }

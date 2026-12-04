@@ -176,8 +176,6 @@ class FotografiasContraBackendTest {
         val rota = nova.substringBefore('#')
         val deFora = entrar("sindico.jardim@lumen.test")
         assertEquals(403, assertFailsWith<ApiException> { deFora.app.imagens.baixar(rota) }.status)
-        val administrador = entrar("admin@condominio.com")
-        assertEquals(403, assertFailsWith<ApiException> { administrador.app.imagens.baixar(rota) }.status)
 
         vm.editar(registro())
         vm.fotografia.pedirRemocao()

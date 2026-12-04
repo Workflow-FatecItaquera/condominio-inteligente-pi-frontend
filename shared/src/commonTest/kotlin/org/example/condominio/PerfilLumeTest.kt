@@ -8,7 +8,6 @@ import org.example.condominio.data.session.*
 import org.example.condominio.data.session.Papel.*
 import org.example.condominio.domain.model.Reserva
 import org.example.condominio.navigation.ocupado
-import org.example.condominio.presentation.config.Servico.*
 
 class PerfilLumeTest {
     private fun token(roles: String): String {
@@ -20,7 +19,7 @@ class PerfilLumeTest {
         val sessao = SessaoAuth()
         sessao.iniciar(token("""["ROLE_MORADOR","ROLE_SINDICO"]"""))
         assertEquals(SINDICO, sessao.papel)
-        sessao.selecionar(ADMIN)
+        sessao.selecionar(PORTARIA)
         assertEquals(SINDICO, sessao.papel)
         sessao.selecionar(MORADOR)
         assertEquals(MORADOR, sessao.papel)
@@ -28,20 +27,8 @@ class PerfilLumeTest {
         assertNull(sessao.conta)
         assertNull(sessao.token)
         assertFailsWith<ApiException> { sessao.iniciar(token("""["ROLE_DESCONHECIDO"]""")) }
+        assertFailsWith<ApiException> { sessao.iniciar(token("""["ROLE_ADMIN"]""")) }
         assertFalse(sessao.autenticado)
-    }
-
-    @Test fun acoesRespeitamOperacoesDaApi() {
-        assertTrue(OCORRENCIAS.acesso(MORADOR).criar)
-        assertTrue(OCORRENCIAS.acesso(MORADOR).editar)
-        assertFalse(OCORRENCIAS.acesso(ADMIN).criar)
-        assertFalse(USUARIOS.acesso(MORADOR).consultar)
-        assertFalse(PAGAMENTOS.acesso(MORADOR).consultar)
-        assertTrue(ENCOMENDAS.acesso(PORTARIA).editar)
-        assertFalse(ENCOMENDAS.acesso(PORTARIA).excluir)
-        assertTrue(CONDOMINIOS.acesso(SINDICO).editar)
-        assertFalse(CONDOMINIOS.acesso(SINDICO).criar)
-        assertTrue(CONDOMINIOS.acesso(ADMIN).excluir)
     }
 
     @Test fun agendaAceitaHorariosAdjacentesEIgnoraAPropriaReservaNaEdicao() {

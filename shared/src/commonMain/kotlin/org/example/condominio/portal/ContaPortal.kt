@@ -1,8 +1,5 @@
 package org.example.condominio.portal
 
-import org.example.condominio.presentation.components.mao
-import org.example.condominio.presentation.screens.auth.AcessoLume
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -10,25 +7,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.ktor.http.HttpMethod
 import kotlinx.serialization.json.*
+import org.example.condominio.data.session.Papel
+import org.example.condominio.domain.model.referenciaDeFoto
 import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.presentation.components.*
-import org.example.condominio.data.session.Papel
-import org.example.condominio.domain.model.referenciaDeFoto
 
 @Composable
 fun PerfilPortal(ir:(Destino)->Unit){
     val p=LocalPortal.current;val me=p.me;val s=p.app.sessao
     var nome by remember(me){mutableStateOf(me.texto("nome"))};var tel by remember(me){mutableStateOf(me.texto("telefone"))}
-    var foto by remember(me){mutableStateOf(me.texto("foto"))};var avisos by remember(me){mutableStateOf(me.texto("avisosAtivos")!="false")}
     var salvo by remember {mutableStateOf(false)}
     Pagina {
         Cabecalho("Meu perfil",me.texto("email"))
         Painel(Modifier.fillMaxWidth()){
             CampoTexto("Nome",nome,{nome=it;salvo=false});CampoTexto("Telefone",tel,{tel=it;salvo=false})
-            if(me.texto("foto").isNotBlank())CampoTexto("Referência antiga de foto (texto)",foto,{foto=it;salvo=false})
-            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(avisos,{avisos=it;salvo=false}, modifier = Modifier.mao());Text("Exibir avisos na tela inicial") }
-            Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel,"foto" to foto,"avisosAtivos" to avisos.toString()));p.versao++;salvo=true}
+            Enviar("Salvar perfil"){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome,"telefone" to tel));p.versao++;salvo=true}
             if(salvo)Text("Perfil atualizado.")
         }
         Painel(Modifier.fillMaxWidth()){
@@ -36,15 +30,15 @@ fun PerfilPortal(ir:(Destino)->Unit){
         }
         SeletorCondominioAtivo()
         if(s.conta?.papeis.orEmpty().size>1)CampoSelecao("Perfil em uso",p.papel?.name.orEmpty(),s.conta!!.papeis.map { it.name to it.titulo },{s.selecionar(Papel.valueOf(it))})
-        if(p.papel!=Papel.ADMIN)Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
+        Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
         Linha("Segurança","Alterar minha senha","lock"){ir(Destino(SEGURANCA))}
         BotaoSecundario("Sair da conta",s::encerrar)
     }
 }
 
 @Composable
-fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit){
-    val p=LocalPortal.current;var funcao by remember{mutableStateOf("MORADOR")};var busca by remember{mutableStateOf("")}
+fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit,perfil:String?=null){
+    val p=LocalPortal.current;var funcao by remember{mutableStateOf(if(perfil=="PORTARIA")"PORTARIA" else "MORADOR")};var busca by remember{mutableStateOf("")}
     var cond by remember{mutableStateOf("")};var unidade by remember(cond){mutableStateOf("")}
     val meus=p.me.lista("vinculos");val morador=funcao=="MORADOR"
     // Sem escolha explícita: quem tem pedido pendente ou recusado vê o acompanhamento; os demais, a busca.
@@ -63,7 +57,7 @@ fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit){
             CampoTexto("Buscar condomínio",busca,{busca=it;cond=""},"Nome, bairro ou cidade")
             Remoto("/api/primeiro-acesso/condominios?q=${busca.url()}"){d->
                 val achados=d.objetos()
-                if(achados.isEmpty())Text("Nenhum condomínio verificado encontrado.")
+                if(achados.isEmpty())Text("Nenhum condomínio encontrado com esse nome.")
                 else CampoSelecao("Condomínio",cond,achados.map{it.texto("id") to listOf(it.texto("nome"),it.texto("bairro"),it.texto("cidade")).filter(String::isNotBlank).joinToString(" · ")},{cond=it})
             }
             if(cond.isNotBlank()){
@@ -108,22 +102,5 @@ fun SenhaPortal(){
         Enviar("Salvar nova senha",nova.length>=8 && nova==repetir && atual.isNotBlank()){
             p.enviar(HttpMethod.Put,"/api/usuarios/me/senha",mapOf("atual" to atual,"nova" to nova));p.app.sessao.encerrar()
         }
-    }
-}
-@Composable
-fun RecuperarTela(login:()->Unit){
-    val p=LocalPortal.current;var email by remember{mutableStateOf("")};var codigo by remember{mutableStateOf("")};var senha by remember{mutableStateOf("")}
-    var redefinir by remember{mutableStateOf(false)};var mensagem by remember{mutableStateOf("")}
-    AcessoLume("Recuperar senha",if(redefinir)"Informe o código recebido por e-mail." else "Use o e-mail da sua conta.",false){
-        if(mensagem.isNotBlank())Text(mensagem,color=CorFundo)
-        if(redefinir){
-            CampoTexto("Código",codigo,{codigo=it});CampoTexto("Nova senha",senha,{senha=it},"Pelo menos 8 caracteres",senha=true)
-            Enviar("Redefinir senha",senha.length>=8 && codigo.isNotBlank()){p.enviar(HttpMethod.Post,"/auth/redefinir",mapOf("codigo" to codigo,"senha" to senha));login()}
-        }else{
-            CampoTexto("E-mail",email,{email=it})
-            Enviar("Enviar código",email.isNotBlank()){mensagem=p.enviar(HttpMethod.Post,"/auth/recuperar",mapOf("email" to email)).jsonObject.texto("mensagem");redefinir=true}
-            BotaoSecundario("Já recebi o código",{redefinir=true})
-        }
-        BotaoSecundario("Voltar ao login",login)
     }
 }

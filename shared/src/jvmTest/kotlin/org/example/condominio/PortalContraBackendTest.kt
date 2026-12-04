@@ -5,18 +5,21 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.*
 import kotlinx.serialization.json.jsonObject
 import org.example.condominio.data.remote.ApiConfig
+import org.example.condominio.data.remote.ApiException
 import org.example.condominio.data.remote.RegistroRequest
+import org.example.condominio.data.repository.RepositorioRemotoDispositivo
 import org.example.condominio.data.session.Papel
 import org.example.condominio.di.AppContainer
 import org.example.condominio.domain.model.*
 import org.example.condominio.navigation.agora
-import kotlinx.datetime.*
 import org.example.condominio.portal.Portal
 import org.example.condominio.portal.id
 import org.example.condominio.portal.lista
@@ -80,7 +83,6 @@ class PortalContraBackendTest {
             assertTrue(detalhe.texto("tituloExibicao").isNotBlank(), modulo)
         }
         get("/api/indicadores" + filtro())
-        get("/api/notificacoes?pagina=0")
         get("/api/aprovacoes" + filtro())
     }
 
@@ -115,8 +117,6 @@ class PortalContraBackendTest {
         assertEquals("CANCELADA", morador.app.visitas.cancelar(segunda.id!!, "Reagendada").status)
         morador.app.visitantes.excluir(id)
         assertTrue(morador.app.visitantes.listar().none { it.id == id })
-
-        assertTrue(entrar("admin@condominio.com").modulos().none { it == "visitantes" || it == "visitas" })
     }
 
     private suspend fun <T : Entidade> ciclo(
@@ -134,7 +134,7 @@ class PortalContraBackendTest {
     }
 
     @Test
-    fun sindicoPortariaEAdministradorOperamOsCadastrosPeloAplicativo() = runBlocking {
+    fun sindicoEPortariaOperamOsCadastrosPeloAplicativo() = runBlocking {
         if (url == null || senha == null) return@runBlocking
         ApiConfig.baseUrl = url
         val sindico = entrar("sindico@lumen.test")
@@ -175,21 +175,41 @@ class PortalContraBackendTest {
         assertTrue(app.apartamentos.listar().all { it.condominioId == cid })
 
         val porteiro = entrar("porteiro@lumen.test")
-        val admin = entrar("admin@condominio.com")
         val recebida = LocalDateTime(hoje.minus(1, DateTimeUnit.DAY), LocalTime(9, 0))
         val antes = porteiro.app.encomendas.listar().map { it.id }.toSet()
         porteiro.app.encomendas.criar(Encomenda(apartamentoId = porteiro.app.apartamentos.listar().first().id!!, codigo = "E$sufixo", descricao = "Caixa", recebidaEm = recebida, status = "Na portaria"))
         val encomenda = porteiro.app.encomendas.listar().single { it.id !in antes }
         porteiro.app.encomendas.atualizar(encomenda.id!!, encomenda.copy(descricao = "Caixa grande"))
-        admin.app.encomendas.excluir(encomenda.id!!)
+        assertEquals(403, assertFailsWith<ApiException> { porteiro.app.encomendas.excluir(encomenda.id!!) }.status)
+        app.encomendas.excluir(encomenda.id!!)
         assertTrue(porteiro.app.encomendas.listar().none { it.id == encomenda.id })
 
+        // O síndico cadastra um morador no próprio condomínio; só a própria pessoa altera os dados dela.
+        val email = "crud.$sufixo@lumen.test"
+        app.usuarios.cadastrarNoCondominio(
+            cid, NovaPessoa("Conta E2E", "6100000$sufixo", email, senha, "MORADOR", apartamentoId = unidade.id)
+        )
+        val criada = app.usuarios.listar().single { it.email == email }
+        assertEquals(403, assertFailsWith<ApiException> { app.usuarios.atualizar(criada.id!!, criada.copy(nome = "Outro nome")) }.status)
+        val pessoa = entrar(email)
+        assertEquals(Papel.MORADOR, pessoa.app.sessao.papel)
+        pessoa.app.usuarios.atualizar(criada.id!!, Usuario(nome = "Conta E2E editada", cpf = "6100000$sufixo"))
+        pessoa.carregar()
+        assertEquals("Conta E2E editada", pessoa.me.texto("nome"))
+
+        // Quem cadastra um condomínio passa a ser o síndico dele e pode editar e arquivar.
         val novoCondominio = Condominio(nome = "E2E $sufixo", rua = "Rua", numero = 1, bairro = "Centro", cidade = "SP", cnpj = "9900000000$sufixo", uf = "SP")
-        ciclo("condominios", admin.app.condominios::listar, { admin.app.condominios.criar(novoCondominio) },
-            { admin.app.condominios.atualizar(it.id!!, it.copy(nome = "E2E editado $sufixo")) }, admin.app.condominios::excluir)
-        ciclo("usuarios", admin.app.usuarios::listar,
-            { admin.app.usuarios.criar(Usuario(nome = "Conta E2E", cpf = "6100000$sufixo", email = "crud.$sufixo@lumen.test", senha = senha)) },
-            { admin.app.usuarios.atualizar(it.id!!, it.copy(nome = "Conta E2E editada")) }, admin.app.usuarios::excluir)
+        app.condominios.criar(novoCondominio)
+        sindico.estabilizar()
+        sindico.usarCondominio(sindico.idDoCondominio(novoCondominio.nome))
+        sindico.estabilizar()
+        assertEquals(Papel.SINDICO, app.sessao.papel)
+        val atual = app.condominios.listar().single()
+        app.condominios.atualizar(atual.id!!, atual.copy(nome = "E2E editado $sufixo"))
+        assertEquals("E2E editado $sufixo", app.condominios.listar().single().nome)
+        app.condominios.excluir(atual.id!!)
+        sindico.estabilizar()
+        assertTrue(sindico.condominios.none { it.id() == atual.id })
     }
 
     @Test
@@ -285,10 +305,54 @@ class PortalContraBackendTest {
             it.percorrerMenu()
         }
         entrar("morador@lumen.test").percorrerMenu()
-        val admin = entrar("admin@condominio.com")
-        assertEquals(Papel.ADMIN, admin.app.sessao.papel)
-        assertNull(admin.cond)
-        admin.percorrerMenu()
-        assertTrue(admin.get("/api/aprovacoes").objetos().any { it.texto("recurso") == "condominios" })
+    }
+
+    private suspend fun registrar(nome: String, cpf: String, email: String): Portal {
+        val app = AppContainer()
+        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest(nome, cpf, email, senha!!, null)), nome)
+        return Portal(app).also { it.estabilizar() }
+    }
+
+    @Test
+    fun contaNovaCriaOCondominioAprovaPessoasEAssociaOEquipamento() = runBlocking<Unit> {
+        if (url == null || senha == null) return@runBlocking
+        ApiConfig.baseUrl = url
+        val sufixo = Random.nextInt(100_000, 999_999)
+
+        val sindica = registrar("Sindica Nova", "75000$sufixo", "e2e.sindica.$sufixo@lumen.test")
+        assertEquals("true", sindica.modulo("condominios")?.texto("criar"))
+        sindica.app.condominios.criar(
+            Condominio(nome = "Edificio E2E $sufixo", rua = "Rua", numero = 1, bairro = "Centro", cidade = "SP", cnpj = "98000000$sufixo", uf = "SP")
+        )
+        sindica.estabilizar()
+        assertEquals(Papel.SINDICO, sindica.app.sessao.papel)
+        assertTrue(sindica.acessaPortaria && sindica.gerenciaEquipamentos)
+        val cid = sindica.app.sessao.condominio!!
+        sindica.app.apartamentos.criar(Apartamento(condominioId = cid, bloco = "A", numero = 101, andar = "1", interfone = "101"))
+        sindica.app.areasComuns.criar(AreaComum(condominioId = cid, nome = "Salao", tipo = "Festa", capacidade = 20))
+
+        val morador = registrar("Morador Novo", "76000$sufixo", "e2e.morador.$sufixo@lumen.test")
+        val achado = morador.get("/api/primeiro-acesso/condominios?q=$sufixo").objetos().single()
+        val unidade = morador.get("/api/primeiro-acesso/condominios/${achado.texto("id")}/apartamentos").objetos().single()
+        morador.enviar(HttpMethod.Post, "/api/vinculos", mapOf("apartamentoId" to unidade.texto("id")))
+        val porteiro = registrar("Porteiro Novo", "77000$sufixo", "e2e.porteiro.$sufixo@lumen.test")
+        porteiro.enviar(HttpMethod.Post, "/api/vinculos", mapOf("condominioId" to achado.texto("id"), "papel" to "PORTARIA"))
+
+        val pendencias = sindica.get("/api/aprovacoes" + sindica.filtro()).objetos()
+        assertEquals(2, pendencias.size)
+        pendencias.forEach { sindica.enviar(HttpMethod.Post, rota("vinculos") + "/" + it.texto("id") + "/acoes/aprovar", mapOf("resposta" to "")) }
+
+        morador.estabilizar()
+        porteiro.estabilizar()
+        assertEquals(Papel.MORADOR, morador.app.sessao.papel)
+        assertEquals(Papel.PORTARIA, porteiro.app.sessao.papel)
+        assertTrue(porteiro.acessaPortaria && !porteiro.gerenciaEquipamentos && !morador.acessaPortaria)
+
+        val deviceId = "e2e-lume-$sufixo"
+        val daSindica = RepositorioRemotoDispositivo(sindica.app.api) { cid }
+        val equipamento = daSindica.associar(AssociacaoDeDispositivo(deviceId, "Portaria"))
+        assertTrue(RepositorioRemotoDispositivo(porteiro.app.api) { cid }.listar().any { it.deviceId == deviceId })
+        assertEquals(403, assertFailsWith<ApiException> { RepositorioRemotoDispositivo(morador.app.api) { cid }.listar() }.status)
+        daSindica.desvincular(equipamento.id)
     }
 }

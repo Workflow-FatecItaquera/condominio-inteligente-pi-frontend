@@ -3,7 +3,6 @@ package org.example.condominio.domain.model
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import org.example.condominio.data.remote.LocalDateTimeLenientSerializer
-import org.example.condominio.data.remote.StringOuListaSerializer
 
 @Serializable
 data class Usuario(
@@ -14,10 +13,6 @@ data class Usuario(
     val senha: String? = null,
     val telefone: String? = null,
     val foto: String? = null,
-    /** "ADMIN" ou "USUARIO". Os papéis de cada condomínio ficam nos vínculos. */
-    val papelGlobal: String? = null,
-    @Serializable(with = StringOuListaSerializer::class)
-    val papeis: String? = null,
     @Serializable(with = LocalDateTimeLenientSerializer::class)
     @kotlinx.serialization.SerialName("dataRegistro")
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
@@ -29,3 +24,15 @@ data class Usuario(
 ) : Entidade {
     val referenciaDaFoto: String? get() = referenciaDeFoto(fotoUrl, fotoVersao)
 }
+
+/** Morador ou porteiro que o síndico cadastra no próprio condomínio; o condomínio vai na rota. */
+@Serializable
+data class NovaPessoa(
+    val nome: String,
+    val cpf: String,
+    val email: String,
+    val senha: String,
+    val papel: String,
+    val telefone: String? = null,
+    val apartamentoId: Long? = null
+)

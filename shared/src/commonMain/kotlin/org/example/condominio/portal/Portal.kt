@@ -31,6 +31,7 @@ class Portal(val app:AppContainer) {
     var confirmacao by mutableStateOf<String?>(null)
     fun confirmar(mensagem:String) { confirmacao=mensagem; versao++ }
     var cond by mutableStateOf<Long?>(null)
+        private set
     val papel get()=app.sessao.papel
     fun modulo(k:String?)=menu.find { it.texto("id")==k }
     fun filtro(separador:String="?")=cond?.let { "${separador}condominioId=$it" }.orEmpty()
@@ -43,16 +44,12 @@ class Portal(val app:AppContainer) {
     suspend fun get(path:String)=enviar(HttpMethod.Get,path)
     val condominios get()=me.lista("condominios")
     val condominioAtivo get()=condominios.firstOrNull { it.id()==app.sessao.condominio }
-    /** Portaria ou síndico do condomínio em uso, já verificado. O servidor confere de novo cada operação. */
-    val acessaPortaria get()=condominioAtivo?.let { c->c.texto("statusVerificacao")!="PENDENTE" &&
-        papeisEm(c).any { it==Papel.PORTARIA || it==Papel.SINDICO } } == true
-    val gerenciaEquipamentos get()=condominioAtivo?.let { c->c.texto("statusVerificacao")!="PENDENTE" && Papel.SINDICO in papeisEm(c) } == true
-    val administraPlataforma get()=me.texto("papelGlobal")=="ADMIN"
-    fun papeisEm(condominio:JsonObject?,identidade:JsonObject=me):List<Papel> =
-        condominio?.strings("papeis").orEmpty().mapNotNull { nome->Papel.entries.find { it.name==nome } }+
-            listOfNotNull(Papel.ADMIN.takeIf { identidade.texto("papelGlobal")=="ADMIN" })
+    /** Porteiro ou síndico no condomínio em uso. O servidor confere de novo cada operação. */
+    val acessaPortaria get()=papeisEm(condominioAtivo).any { it==Papel.PORTARIA || it==Papel.SINDICO }
+    val gerenciaEquipamentos get()=Papel.SINDICO in papeisEm(condominioAtivo)
+    fun papeisEm(condominio:JsonObject?):List<Papel> =
+        condominio?.strings("papeis").orEmpty().mapNotNull { nome->Papel.entries.find { it.name==nome } }
     fun usarCondominio(id:Long) { condominios.firstOrNull { it.id()==id }?.let { app.sessao.usarCondominio(id,papeisEm(it)) } }
-    private var carregado=false
     suspend fun carregar() {
         val sessao=app.sessao
         val token=sessao.token
@@ -62,17 +59,13 @@ class Portal(val app:AppContainer) {
         val disponiveis=identidade.lista("condominios")
         val ativo=disponiveis.firstOrNull { it.id()==sessao.condominio } ?: disponiveis.firstOrNull()
         val antes=sessao.condominio to sessao.papel
-        sessao.usarCondominio(ativo?.id(),papeisEm(ativo,identidade))
+        sessao.usarCondominio(ativo?.id(),papeisEm(ativo))
         // Mudar condomínio ou papel faz a navegação recriar o portal: a carga seguinte aproveita, uma
         // única vez, a identidade recém-lida em vez de pedi-la de novo ao servidor.
         if(token!=null && antes!=(sessao.condominio to sessao.papel)) app.identidadeEmTransito=token to identidade
-        val perfil=sessao.papel
-        val admin=perfil==Papel.ADMIN
-        val parametros=listOfNotNull(ativo?.id()?.takeUnless { admin }?.let { "condominioId=$it" },perfil?.let { "perfil=${it.name}" })
+        val parametros=listOfNotNull(ativo?.id()?.let { "condominioId=$it" },sessao.papel?.let { "perfil=${it.name}" })
         val modulos=get("/api/menu"+parametros.joinToString("&").let { if(it.isEmpty())"" else "?$it" }).objetos()
-        // O administrador escolhe o filtro na tela; os demais ficam presos ao condomínio em uso.
-        if(!admin) cond=ativo?.id() else if(!carregado) cond=null
-        carregado=true
+        cond=ativo?.id()
         me=identidade;menu=modulos
     }
 }

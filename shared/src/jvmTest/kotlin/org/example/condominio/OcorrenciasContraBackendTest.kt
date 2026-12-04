@@ -93,10 +93,6 @@ class OcorrenciasContraBackendTest {
         assertEquals(403, assertFailsWith<ApiException> { porteiro.app.ocorrencias.atualizar(id, naPortaria) }.status)
         assertEquals(403, assertFailsWith<ApiException> { porteiro.app.ocorrencias.excluir(id) }.status)
 
-        val administrador = entrar("admin@condominio.com")
-        assertTrue(administrador.app.ocorrencias.listar().isEmpty())
-        assertNull(administrador.modulo("ocorrencias"))
-
         val daGestao = OcorrenciaViewModel(sindico.app.ocorrencias)
         daGestao.editar(assertNotNull(visto(sindico)))
         daGestao.status = "Em andamento"

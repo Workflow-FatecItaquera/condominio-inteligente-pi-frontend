@@ -18,7 +18,7 @@ import org.example.condominio.presentation.portaria.valorOuNull
 
 /**
  * Gestão dos equipamentos de UM condomínio pelo síndico: o repositório recebido deve estar preso a ele.
- * O identificador físico nunca é editado; ativação, configuração e desativação são decididas no servidor.
+ * O identificador físico nunca é editado; associação, configuração e desligamento são decididos no servidor.
  */
 class EquipamentosViewModel(
     private val repositorio: RepositorioRemotoDispositivo,
@@ -28,7 +28,7 @@ class EquipamentosViewModel(
 
     var dispositivos by mutableStateOf<Carga<List<Dispositivo>>>(Carga.Carregando)
         private set
-    var produtos by mutableStateOf<Carga<List<ProdutoIot>>>(Carga.Carregando)
+    var integracao by mutableStateOf<Carga<DiagnosticoIot>>(Carga.Carregando)
         private set
     var areas by mutableStateOf<List<AreaComum>>(emptyList())
         private set
@@ -40,8 +40,15 @@ class EquipamentosViewModel(
         private set
     private var quantidadeDeEventos = PAGINA
 
-    var identificador by mutableStateOf("")
-    var codigo by mutableStateOf("")
+    private var identificadorDigitado by mutableStateOf("")
+    var identificador: String
+        get() = identificadorDigitado
+        set(valor) {
+            identificadorDigitado = valor
+            erroIdentificador = null
+        }
+    var erroIdentificador by mutableStateOf<String?>(null)
+        private set
     var novoNome by mutableStateOf("")
     var novaLocalizacao by mutableStateOf("")
 
@@ -62,21 +69,14 @@ class EquipamentosViewModel(
 
     /** Mantém lista, situação e eventos atualizados até ser cancelada. Não sobrescreve o que está sendo digitado. */
     suspend fun acompanhar() {
-        carregarCatalogo()
+        carregarAreas()
         while (true) {
             atualizar()
             delay(intervaloMs)
         }
     }
 
-    suspend fun carregarCatalogo() {
-        produtos = try {
-            Carga.Dados(repositorio.produtos())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Carga.Falha(e.mensagemAmigavel())
-        }
+    suspend fun carregarAreas() {
         areas = try {
             listarAreas()
         } catch (e: CancellationException) {
@@ -96,7 +96,18 @@ class EquipamentosViewModel(
         } catch (e: Exception) {
             if (dispositivos !is Carga.Dados) dispositivos = Carga.Falha(e.mensagemAmigavel())
         }
+        atualizarIntegracao()
         atualizarSelecionado()
+    }
+
+    private suspend fun atualizarIntegracao() {
+        try {
+            integracao = Carga.Dados(repositorio.integracao())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (integracao !is Carga.Dados) integracao = Carga.Falha(e.mensagemAmigavel())
+        }
     }
 
     private suspend fun atualizarSelecionado() {
@@ -146,28 +157,33 @@ class EquipamentosViewModel(
         viewModelScope.launch { atualizar() }
     }
 
-    fun ativar() {
+    fun associar() {
         val id = identificador.trim()
         if (!FORMATO_IDENTIFICADOR.matches(id)) {
-            mensagem = "O identificador tem de 3 a 50 letras, números, hífen ou sublinhado."
-            return
-        }
-        if (codigo.isBlank()) {
-            mensagem = "Informe o código de ativação entregue com o equipamento."
+            erroIdentificador = "O identificador tem de 3 a 50 letras, números, hífen ou sublinhado."
             return
         }
         executar {
-            val ativado = repositorio.ativar(
-                AtivacaoDeDispositivo(id, codigo.trim(), novoNome.trim().ifBlank { null }, novaLocalizacao.trim().ifBlank { null })
+            val associado = repositorio.associar(
+                AssociacaoDeDispositivo(id, novoNome.trim().ifBlank { null }, novaLocalizacao.trim().ifBlank { null })
             )
             identificador = ""
-            codigo = ""
             novoNome = ""
             novaLocalizacao = ""
             atualizar()
-            aplicarSelecao(ativado)
+            aplicarSelecao(associado)
             atualizarSelecionado()
-            "Equipamento ${ativado.deviceId} ativado neste condomínio."
+            "Equipamento ${associado.deviceId} associado a este condomínio."
+        }
+    }
+
+    /** Um equipamento desativado volta a este condomínio com o mesmo identificador, nome e localização. */
+    fun reativar() {
+        val d = selecionado ?: return
+        executar {
+            repositorio.associar(AssociacaoDeDispositivo(d.deviceId))
+            atualizar()
+            "Equipamento reativado."
         }
     }
 
@@ -192,6 +208,16 @@ class EquipamentosViewModel(
             repositorio.desativar(id)
             atualizar()
             "Equipamento desativado. Visitantes e cadastros continuam disponíveis."
+        }
+    }
+
+    fun desvincular() {
+        val id = selecionadoId ?: return
+        executar {
+            repositorio.desvincular(id)
+            aplicarSelecao(null)
+            atualizar()
+            "Equipamento desvinculado deste condomínio."
         }
     }
 

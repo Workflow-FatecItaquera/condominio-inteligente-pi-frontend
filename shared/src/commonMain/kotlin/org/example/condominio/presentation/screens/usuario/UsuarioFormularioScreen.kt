@@ -1,30 +1,27 @@
 package org.example.condominio.presentation.screens.usuario
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.AcoesDoFormulario
-import org.example.condominio.presentation.components.BotaoPrimario
-import org.example.condominio.presentation.components.BotaoSecundario
 import org.example.condominio.presentation.components.CampoSelecao
 import org.example.condominio.presentation.components.CampoTexto
-import org.example.condominio.presentation.components.ConfirmarDialogo
+import org.example.condominio.presentation.components.CampoVinculo
 import org.example.condominio.presentation.components.CorTextoSecundario
+import org.example.condominio.presentation.components.CorVermelho
+import org.example.condominio.presentation.components.MascaraCpf
+import org.example.condominio.presentation.components.MascaraTelefone
 import org.example.condominio.presentation.components.MensagemDialogo
 import org.example.condominio.presentation.components.TelaBase
+import org.example.condominio.presentation.components.apenasDigitos
+import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.viewmodel.UsuarioViewModel
 
 @Composable
@@ -32,36 +29,36 @@ fun UsuarioFormularioScreen(viewModel: UsuarioViewModel, aoVoltar: () -> Unit, a
     val edicao = viewModel.editando
 
     TelaBase(
-        if (edicao) "Editar usuário" else "Cadastrar usuário",
+        if (edicao) "Editar meus dados" else "Cadastrar pessoa",
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "")
-            CampoTexto("CPF", viewModel.cpf, { viewModel.cpf = it.filter(Char::isDigit) }, "Somente 11 números")
+            if (!edicao) Text(
+                "Crie o acesso de um morador ou porteiro deste condomínio. A pessoa entra com o e-mail e a senha " +
+                    "informados e pode trocar a senha em Meu perfil.",
+                color = CorTextoSecundario, fontSize = 14.sp
+            )
+            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it.take(100) }, erro = viewModel.erros["nome"])
+            CampoTexto("CPF", viewModel.cpf, { viewModel.cpf = apenasDigitos(it, 11) }, "Somente números",
+                erro = viewModel.erros["cpf"], mascara = MascaraCpf)
             if (!edicao) {
-                CampoTexto("E-mail", viewModel.email, { viewModel.email = it }, "nome@exemplo.com")
+                CampoTexto("E-mail", viewModel.email, { viewModel.email = it }, "nome@exemplo.com", erro = viewModel.erros["email"])
+                CampoTexto("Senha provisória", viewModel.senha, { viewModel.senha = it }, "De 6 a 50 caracteres",
+                    senha = true, erro = viewModel.erros["senha"])
+                CampoTexto("Confirmar senha", viewModel.confirmarSenha, { viewModel.confirmarSenha = it },
+                    senha = true, erro = viewModel.erros["confirmacao"])
             }
+            CampoTexto("Telefone (opcional)", viewModel.telefone, { viewModel.telefone = apenasDigitos(it, 13) }, "DDD e número",
+                erro = viewModel.erros["telefone"], mascara = MascaraTelefone.takeIf { viewModel.telefone.length <= 11 })
             if (!edicao) {
-                CampoTexto("Senha", viewModel.senha, { viewModel.senha = it }, "Informe uma senha", senha = true)
-            }
-            CampoTexto("Telefone", viewModel.telefone, { viewModel.telefone = it }, "Opcional")
-            if (edicao) {
-                CampoTexto("Foto (URL)", viewModel.foto, { viewModel.foto = it }, "Opcional")
-            }
-            if (edicao && org.example.condominio.presentation.config.LocalCatalogo.current.papel == org.example.condominio.data.session.Papel.ADMIN) {
-                CampoSelecao(
-                    "Acesso à plataforma",
-                    viewModel.papeis,
-                    listOf("USUARIO" to "Usuário comum", "ADMIN" to "Administrador da plataforma"),
-                    { viewModel.papeis = it },
-                    "Selecione"
-                )
-            }
-            if (edicao) {
-                CampoTexto("Cadastrado em", viewModel.dataCadastro, { }, "", habilitado = false)
-                Text("Campo apenas para visualização.", fontSize = 11.sp, color = CorTextoSecundario)
+                CampoSelecao("Perfil", viewModel.papel, listOf("MORADOR" to "Morador", "PORTARIA" to "Porteiro"),
+                    { viewModel.papel = it }, "Selecione")
+                if (viewModel.papel == "MORADOR") {
+                    CampoVinculo("Unidade", Servico.APARTAMENTOS, viewModel.apartamentoId) { viewModel.apartamentoId = it }
+                    viewModel.erros["apartamentoId"]?.let { Text(it, color = CorVermelho, fontSize = 13.sp) }
+                }
             }
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }

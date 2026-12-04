@@ -21,10 +21,9 @@ import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.portal.*
 
 private data class Link(val texto: String, val icone: String, val destino: Destino)
-private val principais = listOf(Link("Início","home",Destino(INICIO)), Link("Serviços","grid",Destino(SERVICOS)), Link("Avisos","bell",Destino(ATIVIDADES)), Link("Meu perfil","person",Destino(PERFIL)))
+private val principais = listOf(Link("Início","home",Destino(INICIO)), Link("Serviços","grid",Destino(SERVICOS)), Link("Meu perfil","person",Destino(PERFIL)))
 private val linkPortaria = Link("Portaria","gate",Destino(CENTRAL_PORTARIA))
 private val linkEquipamentos = Link("Equipamentos","camera",Destino(EQUIPAMENTOS))
-private val linkPlataforma = Link("Equipamentos (plataforma)","camera",Destino(PLATAFORMA_IOT))
 
 @Composable
 private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destino) -> Unit) {
@@ -60,7 +59,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
     var busca by remember { mutableStateOf("") }
     fun ativo(link:Link) = atual==link.destino || link.destino.pagina==SERVICOS && atual.servicoId!=null
     val principais = if(cat.acessaPortaria) listOf(principais.first(),linkPortaria)+principais.drop(1) else principais
-    val gestao = listOfNotNull(linkEquipamentos.takeIf { cat.gerenciaEquipamentos }, linkPlataforma.takeIf { cat.administraPlataforma })
+    val gestao = listOfNotNull(linkEquipamentos.takeIf { cat.gerenciaEquipamentos })
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo).onPreviewKeyEvent { event ->
         if(plataforma!=Plataforma.DESKTOP || event.type!=KeyEventType.KeyDown) false
         else when {
@@ -73,9 +72,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
         val compacto = maxWidth < 740.dp
         val lateral = (!compacto && plataforma == Plataforma.DESKTOP) || (maxWidth>=980.dp && plataforma==Plataforma.ANDROID)
         val rodape = plataforma==Plataforma.ANDROID && !lateral
-        // Com o atalho da portaria os links do topo precisam de mais largura antes de virarem menu.
-        val topoApertado = maxWidth < if(principais.size>4) 900.dp else 740.dp
-        val menuRecolhido = topoApertado && !rodape && !lateral
+        val menuRecolhido = compacto && !rodape && !lateral
         Row(Modifier.fillMaxSize()) {
             if (lateral) Column(Modifier.width(larguraMenu).fillMaxHeight().background(CorTexto).verticalScroll(rememberScrollState()).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -107,7 +104,7 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                     }
                     if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual }?.texto.orEmpty(), color = CorTexto, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    if (!topoApertado && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
+                    if (!compacto && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
                     if (perfil.isNotBlank()) Row(Modifier.clip(RoundedCornerShape(50)).background(CorTexto).mao().clickable { abrir(Destino(PERFIL)) }
                         .heightIn(min = 40.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp)) {

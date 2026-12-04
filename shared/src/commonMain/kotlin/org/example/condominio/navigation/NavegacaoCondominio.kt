@@ -40,11 +40,12 @@ private fun SessaoCondominio(container: AppContainer, jornada: MutableState<Stri
     val pilha=rememberNavBackStack(configuracaoNavegacao,Destino(if(autenticado) INICIO else BOAS_VINDAS))
     val atual=pilha.last() as Destino
     fun voltar(){if(pilha.size>1)pilha.removeAt(pilha.lastIndex)}
+    fun inicio(){while(pilha.size>1)pilha.removeAt(pilha.lastIndex)}
     fun ir(d:Destino){
         if(pilha.last()==d)return
         // Antes de entrar, voltar a uma tela já aberta não a empilha outra vez.
         if(!autenticado && d in pilha){while(pilha.last()!=d)pilha.removeAt(pilha.lastIndex);return}
-        if(d.pagina in listOf(INICIO,SERVICOS,ATIVIDADES,PERFIL)){
+        if(d.pagina in listOf(INICIO,SERVICOS,PERFIL)){
             while(pilha.size>1)pilha.removeAt(pilha.lastIndex)
             if(d.pagina==INICIO)return
         }
@@ -63,14 +64,18 @@ private fun SessaoCondominio(container: AppContainer, jornada: MutableState<Stri
     }
     val catalogo = if (autenticado) lembrarCatalogo(container, portal) else null
     // A jornada só sobrevive no caminho que leva a entrar: voltar ou sair dele a descarta.
-    LaunchedEffect(atual.pagina) { if(!autenticado && atual.pagina !in listOf(CADASTRO,LOGIN,RECUPERAR)) jornada.value="" }
+    LaunchedEffect(atual.pagina) { if(!autenticado && atual.pagina !in listOf(CADASTRO,LOGIN)) jornada.value="" }
     // Depois de entrar, a jornada é consumida uma única vez. O servidor continua decidindo o que a conta pode.
     LaunchedEffect(autenticado) {
         if(autenticado){
             val escolhida=Jornada.entries.find { it.name==jornada.value }
             jornada.value=""
-            if(escolhida==Jornada.ENCONTRAR && !portal.administraPlataforma) ir(Destino(PRIMEIRO_ACESSO))
-            if(escolhida==Jornada.CADASTRAR && portal.modulo(CONDOMINIOS.id)?.texto("criar")=="true") ir(Destino(FORMULARIO,CONDOMINIOS.id))
+            when(escolhida){
+                Jornada.MORADOR -> ir(Destino(PRIMEIRO_ACESSO, perfil="MORADOR"))
+                Jornada.PORTEIRO -> ir(Destino(PRIMEIRO_ACESSO, perfil="PORTARIA"))
+                Jornada.SINDICO -> ir(Destino(FORMULARIO,CONDOMINIOS.id))
+                null -> {}
+            }
         }
     }
     fun entrar(){jornada.value="";ir(Destino(LOGIN))}
@@ -83,10 +88,10 @@ private fun SessaoCondominio(container: AppContainer, jornada: MutableState<Stri
                 if(!autenticado){
                     val vm=viewModel { AuthViewModel(container.autenticacao,sessao) }
                     when(d.pagina){
-                        LOGIN -> LoginScreen(vm,{}, {criarConta()},{ir(Destino(RECUPERAR))})
+                        LOGIN -> LoginScreen(vm,{}, {criarConta()},::inicio)
                         JORNADA -> EscolhaJornada({jornada.value=it.name;ir(Destino(CADASTRO))},{entrar()},::voltar)
-                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))},Jornada.entries.find { it.name==jornada.value },::voltar)
-                        RECUPERAR -> RecuperarTela {ir(Destino(LOGIN))}
+                        CADASTRO -> CadastroPublicoScreen(vm,{}, {ir(Destino(LOGIN))},Jornada.entries.find { it.name==jornada.value },
+                            ::voltar, {ir(Destino(LOGIN))}, ::inicio)
                         INTRO -> Introducao({entrar()},{criarConta()})
                         SITE_PUBLICO -> PaginaComercial()
                         // A Web começa na página comercial; os aplicativos, na entrada.
@@ -96,19 +101,17 @@ private fun SessaoCondominio(container: AppContainer, jornada: MutableState<Stri
                 }else if(d.pagina==CREDENCIAL) TelaDeCadastro(catalogo!!,lista(VISITAS),::ir,::voltar)
                 else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)
                 else when(d.pagina){
-                    REGRAS -> RegrasPortal(::ir)
                     CENTRAL_PORTARIA -> CentralPortariaTela(::ir)
                     EQUIPAMENTOS -> EquipamentosTela(::ir)
-                    PLATAFORMA_IOT -> PlataformaIotTela()
                     INICIO -> InicioPortal(::ir)
                     SERVICOS -> ServicosPortal(::ir)
                     LISTA -> ListaPortal(d,::ir)
                     DETALHE -> DetalhePortal(d,::ir,::voltar)
                     FORMULARIO -> FormularioPortal(d,::voltar)
                     PERFIL -> PerfilPortal(::ir)
-                    PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar)
+                    PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar,d.perfil)
                     SEGURANCA -> SenhaPortal()
-                    APROVACOES,ATIVIDADES,FINANCAS -> GestaoPortal(d,::ir)
+                    APROVACOES,FINANCAS -> GestaoPortal(d,::ir)
                     SITE_PUBLICO -> SiteTela({ir(Destino(INICIO))},{ir(Destino(INICIO))})
                     else -> InicioPortal(::ir)
                 }

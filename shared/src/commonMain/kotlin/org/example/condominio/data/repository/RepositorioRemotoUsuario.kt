@@ -5,11 +5,10 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
+import kotlinx.serialization.Serializable
 import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.remote.ApiConfig
-import org.example.condominio.data.remote.RegistroRequest
-import kotlinx.serialization.Serializable
-
+import org.example.condominio.domain.model.NovaPessoa
 import org.example.condominio.domain.model.Usuario
 
 class RepositorioRemotoUsuario(private val api: ApiClient) {
@@ -24,31 +23,19 @@ class RepositorioRemotoUsuario(private val api: ApiClient) {
         return api.decodificarLista(resposta.bodyAsText(), Usuario.serializer())
     }
 
-    /** Restrito ao administrador; o autocadastro usa a tela de registro. */
-    suspend fun criar(usuario: Usuario) {
-        api.enviar(HttpMethod.Post, caminho) {
+    /** O síndico cadastra um morador ou porteiro já ligado ao condomínio informado. */
+    suspend fun cadastrarNoCondominio(condominioId: Long?, pessoa: NovaPessoa) {
+        api.enviar(HttpMethod.Post, ApiConfig.doCondominio(condominioId, "usuarios")) {
             contentType(ContentType.Application.Json)
-            setBody(RegistroRequest(
-                nome = usuario.nome,
-                cpf = usuario.cpf,
-                email = requireNotNull(usuario.email),
-                senha = requireNotNull(usuario.senha),
-                telefone = usuario.telefone
-            ))
+            setBody(pessoa)
         }
     }
 
+    /** Somente a própria conta: o servidor recusa alterar a de outra pessoa. */
     suspend fun atualizar(id: Long, usuario: Usuario) {
         api.enviar(HttpMethod.Put, "$caminho/$id") {
             contentType(ContentType.Application.Json)
             setBody(Perfil(usuario.nome, usuario.cpf, usuario.telefone, usuario.foto))
-        }
-    }
-
-    suspend fun alterarPapel(id: Long, papel: String) {
-        api.enviar(HttpMethod.Put, "$caminho/$id/papeis") {
-            contentType(ContentType.Application.Json)
-            setBody(mapOf("papel" to papel))
         }
     }
 

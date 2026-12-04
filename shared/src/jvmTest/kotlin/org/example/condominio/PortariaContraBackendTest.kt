@@ -166,12 +166,12 @@ class PortariaContraBackendTest {
     }
 
     @Test
-    fun moradorEAdministradorGlobalNaoOperamAPortaria() = runBlocking<Unit> {
+    fun moradorEPessoaDeForaNaoOperamAPortaria() = runBlocking<Unit> {
         if (url == null || senha == null) return@runBlocking
         val aurora = entrar("porteiro@lumen.test").app.sessao.condominio!!
-        for (email in listOf("morador@lumen.test", "admin@condominio.com")) {
+        assertFalse(entrar("morador@lumen.test").acessaPortaria)
+        for (email in listOf("morador@lumen.test", "sindico.jardim@lumen.test")) {
             val portal = entrar(email)
-            assertFalse(portal.acessaPortaria, email)
             val repositorio = RepositorioRemotoDispositivo(portal.app.api) { aurora }
             assertEquals(403, assertFailsWith<ApiException>(email) { repositorio.listar() }.status)
             assertEquals(403, assertFailsWith<ApiException>(email) { repositorio.solicitarAbertura(1, null) }.status)

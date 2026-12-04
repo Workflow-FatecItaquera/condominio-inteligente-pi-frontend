@@ -62,7 +62,7 @@ class Catalogo(
         is Visitante -> item.podeEditar
         is Ocorrencia -> item.podeEditar
         is Reserva -> papel != Papel.MORADOR || item.usuarioId == euId
-        is Usuario -> papel == Papel.ADMIN || item.id == euId
+        is Usuario -> item.id == euId
         else -> true
     }
 
@@ -87,7 +87,7 @@ private fun criarModelo(s: Servico, app: AppContainer): CrudViewModel<out Entida
     COBRANCAS -> CobrancaViewModel(app.cobrancas)
     PAGAMENTOS -> PagamentoViewModel(app.pagamentos)
     DESPESAS -> DespesaViewModel(app.despesas)
-    USUARIOS -> UsuarioViewModel(app.usuarios)
+    USUARIOS -> UsuarioViewModel(app.usuarios) { app.sessao.condominio }
     APARTAMENTOS -> ApartamentoViewModel(app.apartamentos)
     CONDOMINIOS -> CondominioViewModel(app.condominios)
 }

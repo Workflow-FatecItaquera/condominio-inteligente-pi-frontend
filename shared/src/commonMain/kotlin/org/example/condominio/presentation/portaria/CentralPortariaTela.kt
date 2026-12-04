@@ -24,7 +24,7 @@ fun CentralPortariaTela(ir: (Destino) -> Unit) {
     if (condominio == null || !portal.acessaPortaria) {
         Pagina {
             Cabecalho("Central de portaria")
-            Text("Disponível para a portaria e o síndico de um condomínio verificado.", color = CorTextoSecundario)
+            Text("Disponível para o porteiro e o síndico do condomínio.", color = CorTextoSecundario)
         }
         return
     }

@@ -7,12 +7,14 @@ import kotlinx.serialization.modules.*
 import org.example.condominio.presentation.config.Servico
 
 @Serializable
-enum class PaginaLume { BOAS_VINDAS, INTRO, LOGIN, CADASTRO, INICIO, SERVICOS, ATIVIDADES, PERFIL, FINANCAS, LISTA, DETALHE, FORMULARIO, AGENDA, PRIMEIRO_ACESSO, APROVACOES, SEGURANCA, RECUPERAR, CREDENCIAL, SITE_PUBLICO, REGRAS, CENTRAL_PORTARIA, EQUIPAMENTOS, PLATAFORMA_IOT, JORNADA }
+enum class PaginaLume { BOAS_VINDAS, INTRO, LOGIN, CADASTRO, INICIO, SERVICOS, PERFIL, FINANCAS, LISTA, DETALHE, FORMULARIO, AGENDA, PRIMEIRO_ACESSO, APROVACOES, SEGURANCA, CREDENCIAL, SITE_PUBLICO, CENTRAL_PORTARIA, EQUIPAMENTOS, JORNADA }
 
 @Serializable
 data class Destino(
     val pagina: PaginaLume, val servicoId: String? = null, val id: Long? = null,
-    val areaId: Long? = null, val inicio: String? = null, val fim: String? = null
+    val areaId: Long? = null, val inicio: String? = null, val fim: String? = null,
+    /** Papel pretendido ao pedir acesso a um condomínio. */
+    val perfil: String? = null
 ) : NavKey {
     val servico get() = Servico.entries.find { it.id == servicoId }
 }

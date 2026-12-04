@@ -37,14 +37,20 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
         "$caminho/$id", Dispositivo.serializer(), HttpMethod.Put, corpo(configuracao, ConfiguracaoDoDispositivo.serializer())
     )
 
-    suspend fun ativar(ativacao: AtivacaoDeDispositivo): Dispositivo = ler(
-        "$caminho/ativar", Dispositivo.serializer(), HttpMethod.Post, corpo(ativacao, AtivacaoDeDispositivo.serializer())
+    /** Somente o síndico. Associa um equipamento livre ou reativa um desativado deste condomínio. */
+    suspend fun associar(associacao: AssociacaoDeDispositivo): Dispositivo = ler(
+        caminho, Dispositivo.serializer(), HttpMethod.Post, corpo(associacao, AssociacaoDeDispositivo.serializer())
     )
 
     suspend fun desativar(id: Long): Dispositivo = ler("$caminho/$id/desativar", Dispositivo.serializer(), HttpMethod.Post)
 
-    suspend fun produtos(): List<ProdutoIot> =
-        api.decodificarLista(api.enviar(HttpMethod.Get, "/api/produtos-iot").bodyAsText(), ProdutoIot.serializer())
+    /** O equipamento fica livre para nova associação; as movimentações já recebidas continuam gravadas. */
+    suspend fun desvincular(id: Long) {
+        api.enviar(HttpMethod.Delete, "$caminho/$id")
+    }
+
+    /** Situação do recebimento por MQTT e do envio do comando demonstrativo neste servidor. */
+    suspend fun integracao(): DiagnosticoIot = ler("$caminho/integracao", DiagnosticoIot.serializer())
 
     private fun <T> corpo(valor: T, serializador: KSerializer<T>) = api.corpoJson(valor, serializador)
 
@@ -52,27 +58,6 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
         rota: String, serializador: KSerializer<T>, metodo: HttpMethod = HttpMethod.Get,
         bloco: HttpRequestBuilder.() -> Unit = {}
     ): T = api.ler(rota, serializador, metodo, bloco)
-}
-
-class RepositorioRemotoPlataformaIot(private val api: ApiClient) {
-
-    private val caminho = "/admin/dispositivos"
-
-    /** [status] nulo traz todos, inclusive os pendentes vistos apenas no MQTT. */
-    suspend fun listar(status: String? = null): List<Dispositivo> = api.decodificarLista(
-        api.enviar(HttpMethod.Get, caminho + (status?.let { "?status=$it" } ?: "")).bodyAsText(), Dispositivo.serializer()
-    )
-
-    suspend fun registrar(registro: RegistroDeDispositivo): Dispositivo = api.ler(
-        caminho, Dispositivo.serializer(), HttpMethod.Post, api.corpoJson(registro, RegistroDeDispositivo.serializer())
-    )
-
-    suspend fun liberar(id: Long, codigo: String): Dispositivo = api.ler(
-        "$caminho/$id/liberar", Dispositivo.serializer(), HttpMethod.Post,
-        api.corpoJson(LiberacaoDeDispositivo(codigo), LiberacaoDeDispositivo.serializer())
-    )
-
-    suspend fun diagnostico(): DiagnosticoIot = api.ler("$caminho/diagnostico", DiagnosticoIot.serializer())
 }
 
 private fun <T> ApiClient.corpoJson(valor: T, serializador: KSerializer<T>): HttpRequestBuilder.() -> Unit = {

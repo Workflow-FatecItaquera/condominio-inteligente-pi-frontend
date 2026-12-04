@@ -70,7 +70,10 @@ private fun Simbolo(expressao: Expressao, tamanho: Dp) {
 }
 
 @Composable
-fun AcessoLume(titulo: String, descricao: String?, cadastro: Boolean, reacao: Expressao = Expressao.NORMAL, conteudo: @Composable () -> Unit) {
+fun AcessoLume(
+    titulo: String, descricao: String?, cadastro: Boolean, reacao: Expressao = Expressao.NORMAL,
+    aoInicio: (() -> Unit)? = null, conteudo: @Composable () -> Unit
+) {
     var senhaEmFoco by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo)) {
         val amplo = maxWidth >= 860.dp
@@ -85,6 +88,7 @@ fun AcessoLume(titulo: String, descricao: String?, cadastro: Boolean, reacao: Ex
                         Modifier.widthIn(max = 460.dp).fillMaxWidth().heightIn(min = altura).padding(horizontal = 26.dp, vertical = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
                     ) {
+                        aoInicio?.let { VoltarAoInicio(it) }
                         if (!amplo) Marca(true)
                         val simbolo = when { cadastro -> 96.dp; altura < 720.dp -> 132.dp; else -> 196.dp }
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -97,6 +101,16 @@ fun AcessoLume(titulo: String, descricao: String?, cadastro: Boolean, reacao: Ex
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun VoltarAoInicio(acao: () -> Unit) {
+    TextButton(onClick = acao, modifier = Modifier.mao(), colors = ButtonDefaults.textButtonColors(contentColor = CorFundo),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)) {
+        Icone("back", CorFundo, Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("Voltar ao início", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

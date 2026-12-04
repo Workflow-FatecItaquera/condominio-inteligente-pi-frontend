@@ -22,12 +22,16 @@ class RepositorioRemotoAutenticacao(private val api: ApiClient) {
             ?: throw ApiException("A resposta do servidor não trouxe o token de autenticação.")
     }
 
-    /** Registra o usuário e devolve o token JWT (se o servidor não devolver, faz o login em seguida). */
-    suspend fun registrar(dados: RegistroRequest): String {
-        val resposta = api.enviar(HttpMethod.Post, ApiConfig.CAMINHO_REGISTRO) {
+    /** Cria a conta. O servidor não devolve token: a entrada é feita em seguida com [login]. */
+    suspend fun criarConta(dados: RegistroRequest) {
+        api.enviar(HttpMethod.Post, ApiConfig.CAMINHO_REGISTRO) {
             contentType(ContentType.Application.Json)
             setBody(dados)
         }
-        return api.extrairToken(resposta.bodyAsText()) ?: login(dados.email, dados.senha)
+    }
+
+    suspend fun registrar(dados: RegistroRequest): String {
+        criarConta(dados)
+        return login(dados.email, dados.senha)
     }
 }

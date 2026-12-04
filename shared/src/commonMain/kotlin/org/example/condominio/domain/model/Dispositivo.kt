@@ -86,24 +86,9 @@ data class PedidoDeComando(val visitaId: Long? = null)
 @Serializable
 data class ConfiguracaoDoDispositivo(val nome: String, val localizacao: String? = null, val areaComumId: Long? = null)
 
+/** O síndico associa um equipamento pelo mesmo DEVICE_ID gravado no programa do Arduino. */
 @Serializable
-data class AtivacaoDeDispositivo(
-    val identificadorExterno: String,
-    val codigoAtivacao: String,
-    val nome: String? = null,
-    val localizacao: String? = null
-)
-
-@Serializable
-data class RegistroDeDispositivo(
-    val identificadorExterno: String,
-    val numeroSerie: String,
-    val codigoAtivacao: String,
-    val nome: String? = null
-)
-
-@Serializable
-data class LiberacaoDeDispositivo(val codigoAtivacao: String)
+data class AssociacaoDeDispositivo(val identificadorExterno: String, val nome: String? = null, val localizacao: String? = null)
 
 @Serializable
 data class RecebimentoMqtt(

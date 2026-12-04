@@ -1,6 +1,5 @@
 package org.example.condominio.presentation.screens.equipamento
 
-import org.example.condominio.presentation.components.mao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +28,7 @@ import org.example.condominio.portal.LocalPortal
 import org.example.condominio.portal.SeletorCondominioAtivo
 import org.example.condominio.portal.Situacao
 import org.example.condominio.presentation.components.*
+import org.example.condominio.presentation.components.mao
 import org.example.condominio.presentation.portaria.*
 import org.example.condominio.presentation.viewmodel.EquipamentosViewModel
 
@@ -41,7 +40,7 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     if (condominio == null || !portal.gerenciaEquipamentos) {
         Pagina {
             Cabecalho("Equipamentos")
-            Text("Disponível para o síndico de um condomínio verificado.", color = CorTextoSecundario)
+            Text("Disponível para o síndico do condomínio.", color = CorTextoSecundario)
         }
         return
     }
@@ -53,19 +52,19 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     }
     LaunchedEffect(vm, portal.versao) { vm.acompanhar() }
     Pagina {
-        Cabecalho("Equipamentos", "Ative e configure o Lume Access deste condomínio.")
+        Cabecalho("Equipamentos", "Associe e configure os equipamentos deste condomínio.")
         SeletorCondominioAtivo()
-        Text("O cadastro e o controle manual de visitantes são gratuitos e funcionam mesmo sem equipamentos.",
+        Text("O controle de visitantes pela portaria funciona mesmo sem equipamentos.",
             color = CorTextoSecundario, fontSize = 13.sp)
         Linha("Central de portaria", "Acompanhar movimentações e visitantes", "gate") { ir(Destino(PaginaLume.CENTRAL_PORTARIA)) }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val principal: @Composable () -> Unit = { ListaDoCondominio(vm); Ativacao(vm); Catalogo(vm) }
+            val principal: @Composable () -> Unit = { ListaDoCondominio(vm); Associacao(vm); Integracao(vm) }
             val detalhe: @Composable () -> Unit = { DetalheDoEquipamento(vm) }
             if (maxWidth >= 760.dp) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(.44f), verticalArrangement = Arrangement.spacedBy(14.dp)) { principal() }
                 Column(Modifier.weight(.56f), verticalArrangement = Arrangement.spacedBy(14.dp)) { detalhe() }
             } else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ListaDoCondominio(vm); DetalheDoEquipamento(vm); Ativacao(vm); Catalogo(vm)
+                ListaDoCondominio(vm); DetalheDoEquipamento(vm); Associacao(vm); Integracao(vm)
             }
         }
     }
@@ -96,7 +95,7 @@ private fun ListaDoCondominio(vm: EquipamentosViewModel) {
     Painel(Modifier.fillMaxWidth()) {
         Secao("Equipamentos do condomínio")
         ConteudoCarga(vm.dispositivos, vm::recarregar) { lista ->
-            if (lista.isEmpty()) EstadoVazio("Nenhum equipamento vinculado. Ative abaixo um equipamento autorizado pela plataforma.")
+            if (lista.isEmpty()) EstadoVazio("Nenhum equipamento associado. Informe abaixo o identificador gravado no programa do Arduino.")
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 lista.forEach { d ->
                     ResumoDoEquipamento(d, d.id == vm.selecionadoId, listOf(d.paraPortaria().localizacaoExibida)) { vm.selecionar(d.id) }
@@ -107,31 +106,45 @@ private fun ListaDoCondominio(vm: EquipamentosViewModel) {
 }
 
 @Composable
-private fun Ativacao(vm: EquipamentosViewModel) {
+private fun Associacao(vm: EquipamentosViewModel) {
     Painel(Modifier.fillMaxWidth()) {
-        Secao("Ativar equipamento")
-        Text("Use o identificador e o código fornecidos pela plataforma. Um equipamento desativado volta com o mesmo código.",
+        Secao("Associar equipamento")
+        Text("Informe o mesmo identificador (DEVICE_ID) gravado no programa do Arduino. As movimentações dele passam a aparecer neste condomínio.",
             color = CorTextoSecundario, fontSize = 13.sp)
-        CampoTexto("Identificador do equipamento", vm.identificador, { vm.identificador = it }, "Ex.: condominio-esp32-01")
-        CampoTexto("Código de ativação", vm.codigo, { vm.codigo = it }, senha = true)
+        CampoTexto("Identificador do equipamento", vm.identificador, { vm.identificador = it.trim().take(50) },
+            "Ex.: lume-portaria-01", erro = vm.erroIdentificador)
         CampoTexto("Nome de exibição (opcional)", vm.novoNome, { vm.novoNome = it.take(100) })
-        CampoTexto("Localização (opcional)", vm.novaLocalizacao, { vm.novaLocalizacao = it.take(150) })
-        BotaoPrimario(if (vm.ocupado) "Aguarde…" else "Ativar equipamento", vm::ativar, !vm.ocupado)
+        CampoTexto("Localização (opcional)", vm.novaLocalizacao, { vm.novaLocalizacao = it.take(150) }, "Ex.: Entrada principal")
+        BotaoPrimario(if (vm.ocupado) "Aguarde…" else "Associar equipamento", vm::associar, !vm.ocupado)
     }
 }
 
 @Composable
-private fun Catalogo(vm: EquipamentosViewModel) {
+private fun Integracao(vm: EquipamentosViewModel) {
     Painel(Modifier.fillMaxWidth()) {
-        Secao("Dispositivos Lume")
-        ConteudoCarga(vm.produtos, null) { produtos ->
-            if (produtos.isEmpty()) EstadoVazio("Nenhum produto no catálogo.")
-            produtos.forEach { p ->
-                Text(p.nome, color = CorTexto, fontWeight = FontWeight.SemiBold)
-                Text(p.descricao, color = CorTextoSecundario, fontSize = 13.sp)
-                // Nenhum dispositivo está à venda. A situação comercial não interfere em ativar ou operar um equipamento.
-                Text("Indisponível atualmente", color = CorTextoSecundario, fontSize = 12.sp)
+        Secao("Recebimento de movimentações")
+        ConteudoCarga(vm.integracao, vm::recarregar) { diagnostico ->
+            val recebimento = diagnostico.recebimento
+            Text(
+                when {
+                    !recebimento.habilitado -> "O recebimento por MQTT está desligado neste servidor."
+                    recebimento.conectado && recebimento.inscrito -> "Servidor conectado ao broker MQTT e aguardando eventos."
+                    else -> "Servidor sem conexão com o broker MQTT no momento."
+                },
+                color = CorTexto, fontSize = 14.sp
+            )
+            if (recebimento.habilitado) SelectionContainer {
+                Column {
+                    Text("Broker: ${recebimento.broker}", color = CorTextoSecundario, fontSize = 13.sp)
+                    Text("Tópico: ${recebimento.topico}", color = CorTextoSecundario, fontSize = 13.sp)
+                }
             }
+            recebimento.ultimaRecusa?.let { Text("Última mensagem recusada: $it", color = CorTextoSecundario, fontSize = 13.sp) }
+            Text(
+                if (diagnostico.envio.disponivel) "Acionamento demonstrativo do portão disponível para a portaria."
+                else "Acionamento demonstrativo indisponível: ${diagnostico.envio.bloqueio.orEmpty()}",
+                color = CorTextoSecundario, fontSize = 13.sp
+            )
         }
     }
 }
@@ -144,6 +157,7 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
         return
     }
     var desativando by remember(d.id) { mutableStateOf(false) }
+    var desvinculando by remember(d.id) { mutableStateOf(false) }
     Painel(Modifier.fillMaxWidth()) {
         Secao(d.nome.ifBlank { d.deviceId })
         SelectionContainer { Text("Identificador: ${d.deviceId} (não pode ser alterado)", color = CorTextoSecundario, fontSize = 13.sp) }
@@ -156,13 +170,11 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
         if (vm.nome.trim() != d.nome || vm.localizacao.trim() != d.localizacao.orEmpty() || vm.areaId != d.areaComumId?.toString().orEmpty())
             Text("Alterações ainda não gravadas.", color = CorVermelho, fontSize = 13.sp)
         BotaoPrimario(if (vm.ocupado) "Aguarde…" else "Salvar configuração", vm::salvar, !vm.ocupado)
-        when (d.statusAtivacao) {
-            "ATIVADO" -> BotaoSecundario("Desativar equipamento", { desativando = true })
-            "DESATIVADO" -> {
-                Text("Desativado: não aceita pedidos de abertura.", color = CorVermelho, fontSize = 13.sp)
-                TextButton(onClick = { vm.identificador = d.deviceId }, modifier = Modifier.mao()) { Text("Preencher a ativação para reativar") }
-            }
-        }
+        if (d.statusAtivacao == "DESATIVADO") {
+            Text("Desativado: não aceita pedidos de abertura até ser reativado.", color = CorVermelho, fontSize = 13.sp)
+            BotaoSecundario("Reativar equipamento", vm::reativar)
+        } else BotaoSecundario("Desativar equipamento", { desativando = true })
+        BotaoSecundario("Desvincular do condomínio", { desvinculando = true })
     }
     Painel(Modifier.fillMaxWidth()) {
         Secao("Situação operacional")
@@ -193,11 +205,20 @@ private fun DetalheDoEquipamento(vm: EquipamentosViewModel) {
     if (vm.ocupado) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CorTerracota, trackColor = CorAreia)
     if (desativando) ConfirmarDialogo(
         titulo = "Desativar equipamento?",
-        mensagem = "“${d.nome}” deixa de aceitar pedidos de abertura. Para reativar será preciso o código de ativação. " +
+        mensagem = "“${d.nome}” deixa de aceitar pedidos de abertura até ser reativado. " +
             "Visitantes e cadastros continuam funcionando.",
         aoCancelar = { desativando = false },
         aoConfirmar = { desativando = false; vm.desativar() },
         textoConfirmar = "Desativar",
+        perigo = true
+    )
+    if (desvinculando) ConfirmarDialogo(
+        titulo = "Desvincular equipamento?",
+        mensagem = "“${d.nome}” sai deste condomínio e fica livre para nova associação. " +
+            "As movimentações já recebidas continuam gravadas.",
+        aoCancelar = { desvinculando = false },
+        aoConfirmar = { desvinculando = false; vm.desvincular() },
+        textoConfirmar = "Desvincular",
         perigo = true
     )
 }

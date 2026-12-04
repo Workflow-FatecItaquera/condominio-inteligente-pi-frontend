@@ -5,8 +5,9 @@ import kotlin.io.encoding.Base64
 import kotlinx.serialization.json.*
 import org.example.condominio.data.remote.ApiException
 
+/** Perfis locais: valem no condomínio do vínculo. PORTARIA aparece para a pessoa como "Porteiro". */
 enum class Papel(val titulo: String) {
-    MORADOR("Morador"), PORTARIA("Portaria"), SINDICO("Síndico"), ADMIN("Administrador")
+    MORADOR("Morador"), PORTARIA("Porteiro"), SINDICO("Síndico")
 }
 
 data class Conta(val email: String, val papeis: List<Papel>, val nome: String? = null)
