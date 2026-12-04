@@ -108,7 +108,7 @@ private fun SessaoCondominio(container: AppContainer, jornada: MutableState<Stri
                     PERFIL -> PerfilPortal(::ir)
                     PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar)
                     SEGURANCA -> SenhaPortal()
-                    APROVACOES,ATIVIDADES,HISTORICO,PERMISSOES,FINANCAS -> GestaoPortal(d,::ir)
+                    APROVACOES,ATIVIDADES,FINANCAS -> GestaoPortal(d,::ir)
                     SITE_PUBLICO -> SiteTela({ir(Destino(INICIO))},{ir(Destino(INICIO))})
                     else -> InicioPortal(::ir)
                 }

@@ -127,25 +127,3 @@ fun RecuperarTela(login:()->Unit){
         BotaoSecundario("Voltar ao login",login)
     }
 }
-@Composable
-fun AgendaPortal(d:Destino,ir:(Destino)->Unit){
-    var area by remember{mutableStateOf(d.areaId?.toString().orEmpty())}
-    var data by remember{mutableStateOf(agora().date.toString())}
-    Pagina{
-        Cabecalho("Agenda dos espaços")
-        SeletorRemoto("Área comum",rota("areascomuns"),area,{area=it})
-        CampoData("Dia da reserva",data,{data=it})
-        if(area.isNotBlank() && runCatching{kotlinx.datetime.LocalDate.parse(data)}.isSuccess)
-            Remoto("/api/areascomuns/$area/disponibilidade?data=${data.url()}"){dado->
-                val obj=dado.jsonObject
-                Text("Até ${obj.texto("duracaoMaxima")} h por reserva · ${obj.texto("antecedencia")} dia(s) de antecedência · ${obj.texto("limiteAtivas")} reserva(s) ativa(s).")
-                Grade(obj.lista("horarios"),165){ h->
-                    val livre=h.texto("livre")=="true";val i=h.texto("inicio");val f=h.texto("fim")
-                    OutlinedButton(onClick={ir(Destino(FORMULARIO,"reservas",areaId=area.toLong(),inicio=i,fim=f))},enabled=livre, modifier = Modifier.mao(livre)){
-                        Text(i.substringAfter('T').take(5)+" – "+f.substringAfter('T').take(5)+(if(livre)"" else " · "+h.texto("motivo")))
-                    }
-                }
-                BotaoSecundario("Escolher outro período",{ir(Destino(FORMULARIO,"reservas",areaId=area.toLong()))})
-            }
-    }
-}

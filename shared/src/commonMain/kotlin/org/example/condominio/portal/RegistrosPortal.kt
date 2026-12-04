@@ -66,20 +66,15 @@ fun ListaPortal(d:Destino,ir:(Destino)->Unit){
     var pagina by rememberSaveable(k,p.cond){mutableIntStateOf(0)}
     Pagina {
         Cabecalho(m.texto("titulo"))
-        if(m.texto("criar")=="true")BotaoPrimario(if(k=="reservas")"Escolher espaço" else "Adicionar registro",{
-            ir(when { k=="reservas"->Destino(AGENDA,"reservas");k=="vinculos"->Destino(PRIMEIRO_ACESSO);else->Destino(FORMULARIO,k) })
+        if(m.texto("criar")=="true")BotaoPrimario("Adicionar registro",{
+            ir(if(k=="vinculos")Destino(PRIMEIRO_ACESSO) else Destino(FORMULARIO,k))
         })
         // Ainda não há convites no servidor: a opção aparece desativada, sem simular envio.
         if(k=="membros" && p.papel!=Papel.PORTARIA)OutlinedButton(onClick={},enabled=false,shape=FormaBotao,colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=CorTextoSecundario)){Text("Convidar por link ou e-mail · Em breve")}
         CampoTexto("Buscar",busca,{busca=it;pagina=0},"Nome, descrição ou código")
         val estados=when(k){
-            "condominios"->listOf("Aguardando verificação","Verificado","Recusado","Suspenso")
             "membros"->listOf("Ativo","Suspenso","Encerrado");"ocupacoes"->listOf("Vigente","Encerrada")
-            "vinculos"->listOf("Aguardando","Aprovado","Recusado","Encerrado");"reservas"->listOf("Aguardando","Aprovada","Recusada","Cancelada","Finalizada")
-            "visitantes"->listOf("Cadastrado","Autorizado","Entrou","Saiu","Cancelada");"cobrancas"->listOf("Pendente","Paga","Vencida")
-            "pagamentos"->listOf("Em conferência","Conferido");"manutencoes"->listOf("Programada","Em andamento","Concluída","Cancelada")
-            "comunicados","paginas"->listOf("Rascunho","Publicado");"suportes"->listOf("Aberta","Em atendimento","Resolvida");"ocorrencias"->listOf("Aberta","Em andamento","Resolvida")
-            "encomendas"->listOf("Na portaria","Retirada");"areascomuns"->listOf("Ativa","Indisponível");else->emptyList()
+            "vinculos"->listOf("Aguardando","Aprovado","Recusado","Encerrado");else->emptyList()
         }
         if(estados.isNotEmpty())CampoSelecao("Status",filtro,listOf("" to "Todos")+estados.map { it to it },{filtro=it;pagina=0})
         Remoto(rota(k)+"?pagina=$pagina&tamanho=12&q=${busca.url()}&status=${filtro.url()}"+p.filtro("&")){v->
@@ -102,8 +97,6 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
                 androidx.compose.foundation.text.selection.SelectionContainer { Text((obj["referenciasExibicao"] as? JsonObject)?.texto(campo)?.takeIf(String::isNotBlank) ?: apresentar(campo,raw.content),color=CorTexto) }
             }
         }}
-        if(k=="areascomuns" && p.modulo("reservas")?.texto("criar")=="true")BotaoPrimario("Consultar agenda e reservar",{ir(Destino(AGENDA,"reservas",areaId=d.id))})
-        if(k=="cobrancas" && obj.texto("status")!="Paga" && p.modulo("pagamentos")?.texto("criar")=="true")BotaoPrimario("Informar pagamento",{ir(Destino(FORMULARIO,"pagamentos",areaId=d.id))})
         AcoesDoRegistro(k,d.id,obj,{ir(Destino(FORMULARIO,k,d.id))},voltar)
     }}
 }
@@ -113,7 +106,7 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
 fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arquivado:(()->Unit)?=null){
     val p=LocalPortal.current;val path=rota(k)+"/$id"
     var acao by remember { mutableStateOf<String?>(null) }
-    obj.strings("acoes").forEach { id->if(id in listOf("aprovar","entrada","retirar","conferir","resolver"))BotaoPrimario(nome(id),{acao=id}) else BotaoSecundario(nome(id),{acao=id}) }
+    obj.strings("acoes").forEach { id->if(id in listOf("aprovar","retirar","resolver"))BotaoPrimario(nome(id),{acao=id}) else BotaoSecundario(nome(id),{acao=id}) }
     if(editar!=null && obj.texto("podeEditar")=="true")BotaoSecundario("Editar registro",editar)
     if(arquivado!=null && obj.texto("podeExcluir")=="true")TextButton(onClick={acao="arquivar"}, modifier = Modifier.mao()){Text("Arquivar registro",color=CorVermelho)}
     acao?.let { op->
@@ -124,12 +117,10 @@ fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arq
                 when(op){
                     "atender","resolver" -> CampoTexto("Resposta da administração",valor,{valor=it},if(op=="resolver")"Obrigatória" else "Opcional")
                     "recusar","encerrar" -> if(k in listOf("vinculos","membros"))CampoTexto("Motivo",valor,{valor=it},"Opcional")
-                    "entrada" -> CampoTexto("Código apresentado pelo visitante",valor,{valor=it})
-                    "autorizar" -> CampoData("Válida até (padrão de 24h)",valor,{valor=it},true)
                 }
             }
-        },confirmButton={Enviar("Confirmar",when(op){"entrada" -> valor.isNotBlank();"resolver" -> valor.isNotBlank() || obj.texto("resposta").isNotBlank();else -> true}){
-            if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf(when(op){"entrada"->"codigo";"autorizar"->"validade";else->"resposta"} to valor))
+        },confirmButton={Enviar("Confirmar",op!="resolver" || valor.isNotBlank() || obj.texto("resposta").isNotBlank()){
+            if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf("resposta" to valor))
             acao=null;p.confirmar(if(op=="arquivar")"Registro arquivado." else "Situação atualizada.");if(op=="arquivar")arquivado?.invoke()
         }},dismissButton={TextButton(onClick={acao=null}, modifier = Modifier.mao()){Text("Cancelar")}})
     }
@@ -153,17 +144,8 @@ fun FormularioPortal(d:Destino,voltar:()->Unit){
 private fun Editor(d:Destino,m:JsonObject,obj:JsonObject,voltar:()->Unit){
     val p=LocalPortal.current;val k=m.texto("id");val mapa=remember(d,obj){mutableStateMapOf<String,String>().apply{
         obj.forEach { (k,v)->if(v is JsonPrimitive && v.contentOrNull!=null)put(k,v.content) }
-        if(d.id==null){
-            (p.cond ?: p.me.id("condominioId") ?: p.me.lista("vinculos").firstOrNull { it.texto("status")=="Aprovado" }?.id("condominioId"))?.let { put("condominioId",it.toString()) }
-            if(k!="ocupacoes")p.me.lista("vinculos").firstOrNull { it.texto("status")=="Aprovado" && (p.cond==null || it.id("condominioId")==p.cond) }
-                ?.id("apartamentoId")?.let { put("apartamentoId",it.toString()) }
-            d.areaId?.let { put(if(k=="pagamentos")"cobrancaId" else "areaComumId",it.toString()) };d.inicio?.let {put("inicio",it)};d.fim?.let {put("fim",it)}
-            if(k=="comunicados"){put("aberto","false");put("publico","Todos")};if(k=="usuarios")put("papeis","MORADOR")
-            if(k=="suportes")put("prioridade","Normal")
-            if(k=="encomendas")put("recebidaEm",agora().toString())
-        }
     }}
-    val campos=m.lista("campos").filterNot { d.id!=null && it.texto("nome")=="senha" }
+    val campos=m.lista("campos")
     Painel(Modifier.fillMaxWidth()){
         campos.forEach { campo->
             val n=campo.texto("nome");val v=mapa[n].orEmpty();val label=nome(n)+(if(campo.texto("obrigatorio")=="true")" *" else "")
@@ -172,15 +154,13 @@ private fun Editor(d:Destino,m:JsonObject,obj:JsonObject,voltar:()->Unit){
             when{
                 ref.isNotBlank()->SeletorRemoto(label,rota(ref),v,set,inicial=obj.texto(n) to ((obj["referenciasExibicao"] as? JsonObject)?.texto(n).orEmpty()))
                 op.isNotEmpty()->CampoSelecao(label,v,op.map { it to apresentar(n,it) },set)
-                campo.texto("tipo") in listOf("LocalDate","LocalDateTime")->CampoData(label,v,set,campo.texto("tipo")=="LocalDateTime")
-                n in listOf("conteudo","resumo","descricao","mensagem","regras")->OutlinedTextField(v,set,Modifier.fillMaxWidth(),label={Text(label)},minLines=2,maxLines=8)
-                else->CampoTexto(label,v,set,senha=n=="senha")
+                else->CampoTexto(label,v,set)
             }
         }
         Enviar("Salvar",campos.all { it.texto("obrigatorio")!="true" || !mapa[it.texto("nome")].isNullOrBlank() }){
             val dados=campos.associate { it.texto("nome") to mapa[it.texto("nome")].orEmpty() }
             p.enviar(if(d.id==null)HttpMethod.Post else HttpMethod.Put,rota(k)+(d.id?.let { "/$it" } ?: ""),dados)
-            p.confirmar(if(k=="reservas" && d.id==null)"Reserva enviada para aprovação." else "Registro salvo.");voltar()
+            p.confirmar("Registro salvo.");voltar()
         }
         BotaoSecundario("Cancelar",voltar)
     }
