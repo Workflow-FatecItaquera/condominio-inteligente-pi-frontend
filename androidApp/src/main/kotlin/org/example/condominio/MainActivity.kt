@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import org.example.condominio.data.remote.ApiConfig
+import org.example.condominio.data.session.manterSessaoNoAndroid
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,6 +15,7 @@ class MainActivity : ComponentActivity() {
         ApiConfig.baseUrl = ApiConfig.URL_EMULADOR_ANDROID
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        manterSessaoNoAndroid(this)
 
         setContent {
             App(org.example.condominio.presentation.components.Plataforma.ANDROID)

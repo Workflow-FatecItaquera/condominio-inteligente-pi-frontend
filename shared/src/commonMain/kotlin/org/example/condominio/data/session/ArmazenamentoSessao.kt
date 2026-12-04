@@ -1,6 +1,6 @@
 package org.example.condominio.data.session
 
-/** O mínimo para retomar a sessão depois de recarregar a página: o token e o condomínio em uso. Nunca a senha. */
+/** O mínimo para retomar a sessão depois de recarregar ou reabrir: o token e o condomínio em uso. Nunca a senha. */
 data class SessaoGuardada(val token: String, val condominioId: Long?)
 
 interface ArmazenamentoSessao {
@@ -9,7 +9,7 @@ interface ArmazenamentoSessao {
     fun apagar()
 }
 
-/** Sem persistência: vale só enquanto o aplicativo está aberto. É o comportamento atual do Desktop e do Android. */
+/** Sem persistência: vale só enquanto o aplicativo está aberto. Usado nos testes. */
 class ArmazenamentoVolatil : ArmazenamentoSessao {
     private var atual: SessaoGuardada? = null
     override fun ler() = atual

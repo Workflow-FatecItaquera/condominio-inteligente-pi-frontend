@@ -86,15 +86,6 @@ private fun LinhasDeEquipamentos(ir:(Destino)->Unit){
 }
 
 @Composable
-fun SeletorCondominioAtivo(){
-    val p=LocalPortal.current;val lista=p.condominios;val ativo=p.condominioAtivo ?: return
-    if(lista.size>1)CampoSelecao("Condomínio em uso",ativo.texto("id"),lista.map { it.texto("id") to it.texto("nome") },{ it.toLongOrNull()?.let(p::usarCondominio) })
-    else Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        Icone("building",CorTerracota,Modifier.size(18.dp));Text(ativo.texto("nome"),color=CorTexto,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
-    }
-}
-
-@Composable
 fun ServicosPortal(ir:(Destino)->Unit){
     val p=LocalPortal.current
     val grupos=listOf("Convivência" to listOf("areascomuns","reservas","ocorrencias"),

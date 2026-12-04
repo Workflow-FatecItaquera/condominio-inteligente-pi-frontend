@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 
 fun main() = application {
+    remember { org.example.condominio.data.session.manterSessaoNoDesktop() }
     Window(
         icon = remember {
             val bytes = checkNotNull(Thread.currentThread().contextClassLoader.getResourceAsStream("lume.png")).use { it.readBytes() }

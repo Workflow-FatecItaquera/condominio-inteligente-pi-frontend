@@ -93,6 +93,14 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
     falha?.let { MensagemDialogo("Não foi possível excluir", it, { falha = null }) }
 }
 
+private fun grupoDoCampo(rotulo: String) = when (rotulo) {
+    "Endereço", "Bairro", "Cidade", "UF", "CEP" -> "Endereço"
+    "Início", "Término", "Válida até", "Entrada", "Saída", "Recorrência", "Abertura", "Recebida em", "Retirada em" -> "Datas e horários"
+    "Valor", "Vencimento", "Competência", "Pagamento", "Data", "Forma" -> "Valores"
+    "E-mail", "Telefone", "Interfone" -> "Contato"
+    else -> "Informações"
+}
+
 @Composable
 fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () -> Unit) {
     val cat = LocalCatalogo.current
@@ -109,37 +117,38 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
         return
     }
     val ficha = item.ficha()
+    val foto = item.fotografia()
+    val relacionados = cat.servicos.flatMap { outro ->
+        cat[outro].itens.filter { Vinculo(s,id) in it.ficha().vinculos }.map { outro to it }
+    }
     Pagina {
         Cabecalho(ficha.titulo, ficha.grupo, s.titulo)
-        item.fotografia()?.let { (referencia, nome) -> FotoDoVisitante(referencia, nome, Modifier.size(180.dp)) }
-        Painel(Modifier.fillMaxWidth()) {
-            Text("Registro #$id", color = CorTerracota, fontWeight = FontWeight.Bold)
-            ficha.campos.forEach { (nome, valor) ->
-                HorizontalDivider(color = CorBorda)
-                Text(nome, color = CorTextoSecundario, fontSize = 12.sp)
-                SelectionContainer { Text(valor, color = CorTexto) }
+        DuasColunas(principal = {
+            foto?.let { (referencia, nome) -> FotoDoVisitante(referencia, nome, Modifier.size(180.dp)) }
+            // A própria imagem já diz se há fotografia.
+            ficha.campos.filter { foto == null || it.first != "Foto" }.groupBy { grupoDoCampo(it.first) }
+                .forEach { (titulo, dados) -> GrupoDeDados(titulo, dados) }
+            Text("Registro nº $id", color = CorTextoSecundario, fontSize = 12.sp)
+        }, lateral = {
+            if (item is AreaComum && cat.acesso(RESERVAS).criar) BotaoPrimario("Consultar agenda e reservar", { abrir(Destino(PaginaLume.AGENDA, RESERVAS.id, areaId = id)) })
+            // No formulário de visita, areaId leva o visitante já escolhido.
+            if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Agendar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
+            if (item is Visita) AcoesDaVisita(item)
+            // No formulário de pagamento, areaId leva a cobrança de origem.
+            if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })
+            if (s == ENCOMENDAS || s == OCORRENCIAS || s == CONDOMINIOS) AcoesDoServidor(s.id, id)
+            if (cat.podeEditar(s, item)) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })
+            if (cat.podeExcluir(s, item)) TextButton(onClick = { confirmar = true }, enabled = !ocupado, modifier = Modifier.mao(!ocupado)) { Text("Excluir registro", color = CorVermelho) }
+            val ligados = ficha.vinculos.mapNotNull { v -> cat.item(v.servico, v.id)?.let { v to it } }
+            if (ligados.isNotEmpty()) {
+                Secao("Ligado a")
+                ligados.forEach { (v, alvo) -> Linha(alvo.ficha().titulo, v.servico.titulo, v.servico.icone) { abrir(detalhe(v.servico,v.id)) } }
             }
-        }
-        ficha.vinculos.forEach { v ->
-            val alvo = cat.item(v.servico, v.id)
-            if (alvo != null) Linha(alvo.ficha().titulo, v.servico.titulo, v.servico.icone) { abrir(detalhe(v.servico,v.id)) }
-        }
-        if (item is AreaComum && cat.acesso(RESERVAS).criar) BotaoPrimario("Consultar agenda e reservar", { abrir(Destino(PaginaLume.AGENDA, RESERVAS.id, areaId = id)) })
-        // No formulário de visita, areaId leva o visitante já escolhido.
-        if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Agendar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
-        if (item is Visita) AcoesDaVisita(item)
-        // No formulário de pagamento, areaId leva a cobrança de origem.
-        if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })
-        if (s == ENCOMENDAS || s == OCORRENCIAS || s == CONDOMINIOS) AcoesDoServidor(s.id, id)
-        if (cat.podeEditar(s, item)) BotaoSecundario("Editar ${s.singular}", { if (!ocupado) abrir(formulario(s,id)) })
-        if (cat.podeExcluir(s, item)) TextButton(onClick = { confirmar = true }, enabled = !ocupado, modifier = Modifier.mao(!ocupado)) { Text("Excluir registro", color = CorVermelho) }
-        val relacionados = cat.servicos.flatMap { outro ->
-            cat[outro].itens.filter { Vinculo(s,id) in it.ficha().vinculos }.map { outro to it }
-        }
-        if (relacionados.isNotEmpty()) {
-            Secao("Relacionados")
-            Grade(relacionados, 260) { (outro, r) -> Linha(r.ficha().titulo, outro.titulo, outro.icone) { abrir(detalhe(outro, r.id)) } }
-        }
+            if (relacionados.isNotEmpty()) {
+                Secao("Relacionados")
+                relacionados.forEach { (outro, r) -> Linha(r.ficha().titulo, outro.titulo, outro.icone) { abrir(detalhe(outro, r.id)) } }
+            }
+        })
     }
     if (confirmar) ConfirmarDialogo("Excluir ${s.singular}?", "“${ficha.titulo}” sairá da listagem.", { confirmar = false }, {
         confirmar = false

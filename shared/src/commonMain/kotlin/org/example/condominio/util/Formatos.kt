@@ -77,6 +77,23 @@ fun quantiaDoCampo(valor: Double): String {
     return (if (centavos < 0) "-" else "") + "${absoluto / 100},${(absoluto % 100).toString().padStart(2, '0')}"
 }
 
+/* Exibição de documentos e telefones; um valor fora do tamanho esperado aparece como está. */
+
+private fun pontuado(valor: String, formato: String): String {
+    if (valor.length != formato.count { it == '#' } || !valor.all(Char::isDigit)) return valor
+    var lidos = 0
+    return formato.map { if (it == '#') valor[lidos++] else it }.joinToString("")
+}
+
+fun cpfFormatado(valor: String) = pontuado(valor, "###.###.###-##")
+fun cnpjFormatado(valor: String) = pontuado(valor, "##.###.###/####-##")
+fun cepFormatado(valor: String) = pontuado(valor, "#####-###")
+fun telefoneFormatado(valor: String) =
+    pontuado(valor, if (valor.length == 11) "(##) #####-####" else "(##) ####-####")
+
+fun competenciaFormatada(valor: String): String =
+    if (competenciaValida(valor)) valor.drop(5) + "/" + valor.take(4) else valor
+
 fun cpfValido(digitos: String): Boolean {
     if (digitos.length != 11 || !digitos.all(Char::isDigit) || digitos.all { it == digitos[0] }) return false
     fun verificador(quantos: Int): Int {

@@ -3,6 +3,7 @@ package org.example.condominio.presentation.components
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -84,6 +85,31 @@ fun Pagina(conteudo: @Composable ColumnScope.() -> Unit) {
         val margem = when { maxWidth < 600.dp -> 16.dp; LocalPlataforma.current==Plataforma.DESKTOP -> 24.dp; else -> 36.dp }
         Column(Modifier.widthIn(max = 1160.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(margem),
             verticalArrangement = Arrangement.spacedBy(16.dp), content = conteudo)
+    }
+}
+
+/** Duas colunas em telas largas; nas estreitas, a segunda vem logo abaixo da primeira. */
+@Composable
+fun DuasColunas(principal: @Composable ColumnScope.() -> Unit, lateral: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= 760.dp) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(.6f), verticalArrangement = Arrangement.spacedBy(12.dp), content = principal)
+            Column(Modifier.weight(.4f), verticalArrangement = Arrangement.spacedBy(12.dp), content = lateral)
+        } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { principal(); lateral() }
+    }
+}
+
+/** Um grupo de informações com título; os pares rótulo e valor se distribuem conforme a largura. */
+@Composable
+fun GrupoDeDados(titulo: String, dados: List<Pair<String, String>>) {
+    Painel(Modifier.fillMaxWidth()) {
+        if (titulo.isNotBlank()) Text(titulo, color = CorTexto, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Grade(dados, 200) { (rotulo, valor) ->
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(rotulo, color = CorTextoSecundario, fontSize = 12.sp)
+                SelectionContainer { Text(valor, color = CorTexto, fontSize = 15.sp, lineHeight = 20.sp) }
+            }
+        }
     }
 }
 

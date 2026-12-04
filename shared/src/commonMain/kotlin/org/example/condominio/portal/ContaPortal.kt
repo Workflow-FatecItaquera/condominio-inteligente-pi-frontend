@@ -32,21 +32,37 @@ fun PerfilPortal(ir:(Destino)->Unit){
     var salvo by remember {mutableStateOf(false)}
     Pagina {
         Cabecalho("Meu perfil",me.texto("email"))
-        Painel(Modifier.fillMaxWidth()){
-            CampoNomeDePessoa("Nome",nome,{nome=it;salvo=false},erro=erroDoNome)
-            CampoTelefone("Telefone (opcional)",tel,{tel=it;salvo=false},erro=erroDoTelefone)
-            Enviar("Salvar perfil",nome.isNotBlank() && erroDoNome==null && erroDoTelefone==null){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome.trim(),"telefone" to tel));p.versao++;salvo=true}
-            if(salvo)Text("Perfil atualizado.")
-        }
-        Painel(Modifier.fillMaxWidth()){
-            FotoDoCadastro("/api/usuarios/me/foto",referenciaDeFoto(me.texto("fotoUrl").ifBlank{null},me.texto("fotoVersao")),me.texto("nome"),"Foto de perfil"){p.versao++}
-        }
-        SeletorCondominioAtivo()
-        if(s.conta?.papeis.orEmpty().size>1)CampoSelecao("Perfil em uso",p.papel?.name.orEmpty(),s.conta!!.papeis.map { it.name to it.titulo },{s.selecionar(Papel.valueOf(it))})
-        if(p.condominios.isNotEmpty())Linha("Meus condomínios","Trocar de condomínio ou adicionar outro","building"){ir(Destino(PRIMEIRO_ACESSO,perfil="MEUS"))}
-        Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
-        Linha("Segurança","Alterar minha senha","lock"){ir(Destino(SEGURANCA))}
-        BotaoSecundario("Sair da conta",s::encerrar)
+        DuasColunas(principal={
+            Painel(Modifier.fillMaxWidth()){
+                Secao("Dados pessoais")
+                CampoNomeDePessoa("Nome",nome,{nome=it;salvo=false},erro=erroDoNome)
+                CampoTelefone("Telefone (opcional)",tel,{tel=it;salvo=false},erro=erroDoTelefone)
+                Enviar("Salvar perfil",nome.isNotBlank() && erroDoNome==null && erroDoTelefone==null){p.enviar(HttpMethod.Put,"/api/usuarios/me",mapOf("nome" to nome.trim(),"telefone" to tel));p.versao++;salvo=true}
+                if(salvo)Aviso("Perfil atualizado.",TipoAviso.CONFIRMACAO)
+            }
+            Painel(Modifier.fillMaxWidth()){
+                Secao("Fotografia")
+                FotoDoCadastro("/api/usuarios/me/foto",referenciaDeFoto(me.texto("fotoUrl").ifBlank{null},me.texto("fotoVersao")),me.texto("nome"),"Foto de perfil"){p.versao++}
+            }
+        },lateral={
+            Painel(Modifier.fillMaxWidth()){
+                Secao("Acesso em uso")
+                val ativo=p.condominioAtivo
+                if(ativo==null)Text("Você ainda não participa de um condomínio.",color=CorTextoSecundario,fontSize=13.sp)
+                else {
+                    Text(ativo.texto("nome"),color=CorTexto,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                    Text(listOfNotNull(p.papel?.titulo,p.unidadeAtiva).joinToString(", "),color=CorTextoSecundario,fontSize=13.sp)
+                }
+                if(s.conta?.papeis.orEmpty().size>1)CampoSelecao("Perfil em uso",p.papel?.name.orEmpty(),s.conta!!.papeis.map { it.name to it.titulo },{s.selecionar(Papel.valueOf(it))})
+                if(p.condominios.isNotEmpty())Linha("Meus condomínios","Trocar de condomínio ou adicionar outro","building"){ir(Destino(PRIMEIRO_ACESSO,perfil="MEUS"))}
+                Linha("Vínculos e unidades","Consultar ou solicitar acesso","home"){ir(Destino(PRIMEIRO_ACESSO))}
+            }
+            Painel(Modifier.fillMaxWidth()){
+                Secao("Segurança")
+                Linha("Alterar minha senha","Depois de trocar, é preciso entrar de novo","lock"){ir(Destino(SEGURANCA))}
+                BotaoSecundario("Sair da conta",s::encerrar)
+            }
+        })
     }
 }
 

@@ -117,6 +117,9 @@ val nomes=mapOf("condominioId" to "Condomínio","apartamentoId" to "Apartamento"
 fun nome(k:String)=nomes[k] ?: k.replaceFirstChar { it.uppercase() }
 fun apresentar(k:String,v:String):String=when {
     k=="visibilidade" -> org.example.condominio.domain.model.rotuloDaVisibilidade(v)
+    k=="cpf" -> org.example.condominio.util.cpfFormatado(v);k=="cnpj" -> org.example.condominio.util.cnpjFormatado(v)
+    k=="cep" -> org.example.condominio.util.cepFormatado(v);k=="telefone" -> org.example.condominio.util.telefoneFormatado(v)
+    k=="competencia" -> org.example.condominio.util.competenciaFormatada(v)
     k=="tipo" && v=="PROPRIETARIO" -> "Proprietário";k=="tipo" && v=="LOCATARIO" -> "Locatário";k=="tipo" && v=="DEPENDENTE" -> "Dependente"
     v=="true" -> "Sim";v=="false" -> "Não"
     (k=="valor" || k in listOf("Saldo a receber","Total cobrado","Total recebido","Despesas pagas")) -> v.toDoubleOrNull().moeda()

@@ -90,13 +90,14 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
     val path=rota(k)+"/${d.id}"
     Pagina { Remoto(path){v->
         val obj=v.jsonObject;Cabecalho(obj.texto("tituloExibicao"),obj.texto("status"),m.texto("titulo"))
-        Painel(Modifier.fillMaxWidth()){obj.forEach { (campo,raw)->
-            if(campo !in setOf("tituloExibicao","acoes","podeEditar","podeExcluir","active","visitaAutorizada") && raw is JsonPrimitive && raw.contentOrNull!=null){
-                Text(nome(campo),color=CorTextoSecundario)
-                androidx.compose.foundation.text.selection.SelectionContainer { Text((obj["referenciasExibicao"] as? JsonObject)?.texto(campo)?.takeIf(String::isNotBlank) ?: apresentar(campo,raw.content),color=CorTexto) }
-            }
-        }}
-        AcoesDoRegistro(k,d.id,obj,{ir(Destino(FORMULARIO,k,d.id))},voltar)
+        // Identificadores internos só aparecem quando o servidor informa o nome correspondente.
+        val referencias=obj["referenciasExibicao"] as? JsonObject
+        val dados=obj.mapNotNull { (campo,raw)->
+            if(campo in setOf("id","tituloExibicao","status","acoes","podeEditar","podeExcluir","active","visitaAutorizada") || raw !is JsonPrimitive || raw.contentOrNull.isNullOrBlank()) return@mapNotNull null
+            val referencia=referencias?.texto(campo)?.takeIf(String::isNotBlank)
+            if(referencia==null && campo.endsWith("Id")) null else nome(campo) to (referencia ?: apresentar(campo,raw.content))
+        }
+        DuasColunas(principal={ GrupoDeDados("Informações",dados) },lateral={ AcoesDoRegistro(k,d.id,obj,{ir(Destino(FORMULARIO,k,d.id))},voltar) })
     }}
 }
 
