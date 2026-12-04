@@ -32,14 +32,14 @@ fun SiteTela(
         Espaco()
         Beneficios()
         Espaco()
-        Modelo(logado, aoCadastrarCondominio)
+        Modelo()
         Espaco()
         Catalogo()
         Espaco()
         ChamadaFinal(logado, entrar, aoCadastrarCondominio)
         HorizontalDivider(color = CorBorda)
         Text("Lume · Gestão condominial", color = CorTextoSecundario, fontSize = 13.sp)
-        Text("Os produtos Lume Access, Sense, Delivery e Protect ainda não estão à venda.",
+        Text("Os produtos Lume Sense, Delivery e Protect ainda não estão à venda.",
             color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
     }
 }
@@ -47,7 +47,7 @@ fun SiteTela(
 enum class ProdutoLumen(val nome: String, val funcao: String, val icone: String, val descricao: String, val situacao: String) {
     ACCESS("Lume Access", "Controle de acesso", "lock",
         "Sensor de presença, câmera e tranca eletrônica. O porteiro vê quem chegou, consulta visitantes esperados e autoriza a abertura do portão pelo painel.",
-        "Protótipo acadêmico"),
+        ""),
     SENSE("Lume Sense", "Monitoramento de ambientes", "chart",
         "Sensores de presença e contagem de pessoas para academias, salões e outras áreas comuns, mostrando ocupação e horários de maior movimento.",
         "Em planejamento"),
@@ -134,7 +134,7 @@ private fun ComoFunciona() {
     Grade(listOf(
         Triple("1", "Cadastre o condomínio", "O síndico cria a conta e informa blocos, unidades e áreas comuns. O painel de síndico abre assim que o condomínio é cadastrado."),
         Triple("2", "Conecte moradores e equipe", "Moradores e porteiros criam a conta, encontram o condomínio na busca e aguardam a aprovação do síndico."),
-        Triple("3", "Automação opcional", "Dispositivos inteligentes são vendidos à parte e ainda não estão disponíveis.")
+        Triple("3", "Automação opcional", "Dispositivos inteligentes são vendidos à parte. Hoje está disponível o Lume Access, de controle de acesso.")
     ), largura = 250, alturaIgual = true) { (n, titulo, texto) ->
         Painel(Modifier.fillMaxWidth()) {
             Text(n, color = CorTerracota, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp)
@@ -169,7 +169,7 @@ private fun Beneficios() {
 
 @Composable
 private fun Catalogo() {
-    TituloSecao("Catálogo de dispositivos", "Opcionais e separados da gestão. Nenhum está disponível atualmente.")
+    TituloSecao("Catálogo de dispositivos", "Opcionais e separados da gestão. Hoje só o Lume Access está disponível.")
     Grade(ProdutoLumen.entries, largura = 250, alturaIgual = true) { p ->
         Painel(Modifier.fillMaxWidth()) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -181,8 +181,11 @@ private fun Catalogo() {
             }
             Text(p.descricao, color = CorTextoSecundario, fontSize = 14.sp, lineHeight = 20.sp)
             Spacer(Modifier.weight(1f))
-            Selo("Indisponível atualmente", destaque = false)
-            Text(p.situacao, color = CorTextoSecundario, fontSize = 12.sp)
+            if (p == ProdutoLumen.ACCESS) Selo("Disponível agora")
+            else {
+                Selo("Indisponível atualmente", destaque = false)
+                Text(p.situacao, color = CorTextoSecundario, fontSize = 12.sp)
+            }
         }
     }
 }
@@ -192,24 +195,20 @@ private val funcoesGratuitas = listOf(
     "Reserva de áreas comuns", "Controle de visitantes", "Controle de encomendas", "Registro de ocorrências"
 )
 
-private val funcoesAutomacao = listOf(
-    "Controle de acesso", "Integração com sensores", "Monitoramento de ambientes", "Ativação por equipamento"
-)
+private val funcoesAutomacao = listOf("Controle de acesso")
 
 @Composable
-private fun Modelo(logado: Boolean, cadastrar: () -> Unit) {
+private fun Modelo() {
     TituloSecao("Gestão gratuita, automação à parte", "A gestão funciona sem comprar nenhum equipamento.")
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val lado = maxWidth >= 760.dp
         val colunasGratuitas = if (maxWidth >= 520.dp) 2 else 1
         val gratuita: @Composable (Modifier) -> Unit = { m ->
-            CartaoModelo("Gestão gratuita", "Para síndicos, moradores e porteiros.", true, funcoesGratuitas, colunasGratuitas, m) {
-                if (!logado) Box(Modifier.widthIn(max = 320.dp)) { BotaoPrimario("Começar grátis", cadastrar) }
-            }
+            CartaoModelo("Gestão gratuita", "Para síndicos, moradores e porteiros.", true, funcoesGratuitas, colunasGratuitas, m) {}
         }
         val automacao: @Composable (Modifier) -> Unit = { m ->
             CartaoModelo("Automação por dispositivos", "Módulos que acompanham cada equipamento.", false, funcoesAutomacao, 1, m) {
-                Text("Os dispositivos são vendidos à parte e ainda não estão à venda.", color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
+                Text("Os dispositivos são vendidos à parte. Hoje, o único módulo disponível é o Lume Access.", color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
         if (lado) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -227,7 +226,7 @@ private fun CartaoModelo(nome: String, resumo: String, disponivel: Boolean, iten
     Column(modifier.clip(forma).background(if (disponivel) Color(0xFFFFF3DD) else CorCampo)
         .border(if (disponivel) 2.dp else 1.dp, if (disponivel) CorTerracota else CorBorda, forma).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Selo(if (disponivel) "Disponível agora" else "Indisponível atualmente", disponivel)
+        Selo(if (disponivel) "Disponível agora" else "Vendido à parte", disponivel)
         Text(nome, color = CorTexto, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 26.sp)
         Text(resumo, color = CorTextoSecundario, fontSize = 14.sp, lineHeight = 19.sp)
         HorizontalDivider(color = CorBorda)
