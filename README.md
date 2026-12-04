@@ -44,6 +44,10 @@ Testes:
 
 Fica em `shared/src/commonMain/kotlin/org/example/condominio/data/remote/ApiConfig.kt`. Desktop e Web usam `http://localhost:8080`; o emulador Android usa `http://10.0.2.2:8080`. Em um aparelho físico, informe o IP do computador na rede local na `MainActivity`.
 
+## Sessão
+
+O aplicativo guarda somente o token e o condomínio em uso, nunca a senha: na Web até a aba ser fechada; no Desktop e no Android até **Sair**.
+
 ## Equipamento do protótipo
 
 A portaria acompanha as movimentações na central de portaria e pode pedir a abertura, que no protótipo só acende o LED que representa a trava. A câmera exibida é demonstrativa. O síndico ativa e renomeia equipamentos em **Equipamentos**, onde aparece o identificador (a constante `ID_DISPOSITIVO` do firmware). A configuração do MQTT fica somente no backend.
