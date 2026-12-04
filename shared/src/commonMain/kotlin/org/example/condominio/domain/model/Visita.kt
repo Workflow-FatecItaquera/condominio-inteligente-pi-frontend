@@ -28,8 +28,6 @@ data class Visita(
     val inicioPrevisto: String = "",
     val fimPrevisto: String = "",
     val status: String = "",
-    /** Só chega para quem pode apresentá-lo; a portaria não o recebe. */
-    val codigo: String? = null,
     val entradaEm: String? = null,
     val saidaEm: String? = null,
     val motivo: String? = null
@@ -62,9 +60,6 @@ data class NovaVisita(
     val inicioPrevisto: String? = null,
     val fimPrevisto: String? = null
 )
-
-@Serializable
-data class CodigoDeVisita(val codigo: String)
 
 @Serializable
 data class MotivoDeVisita(val motivo: String? = null)

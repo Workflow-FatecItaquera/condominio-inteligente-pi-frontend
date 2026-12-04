@@ -119,7 +119,10 @@ fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arq
             }
         },confirmButton={Enviar("Confirmar",op!="resolver" || valor.isNotBlank() || obj.texto("resposta").isNotBlank()){
             if(op=="arquivar")p.enviar(HttpMethod.Delete,path) else p.enviar(HttpMethod.Post,"$path/acoes/$op",mapOf("resposta" to valor))
-            acao=null;p.confirmar(if(op=="arquivar")"Registro arquivado." else "Situação atualizada.");if(op=="arquivar")arquivado?.invoke()
+            acao=null
+            p.confirmar(when(op){"arquivar"->"Registro arquivado.";"aprovar"->"Solicitação aprovada.";"recusar"->"Solicitação recusada.";else->"Situação atualizada."})
+            // Um pedido decidido sai da fila: a tela de detalhe não tem mais o que mostrar.
+            if(op=="arquivar" || (k=="vinculos" && op in listOf("aprovar","recusar")))arquivado?.invoke()
         }},dismissButton={TextButton(onClick={acao=null}, modifier = Modifier.mao()){Text("Cancelar")}})
     }
 }

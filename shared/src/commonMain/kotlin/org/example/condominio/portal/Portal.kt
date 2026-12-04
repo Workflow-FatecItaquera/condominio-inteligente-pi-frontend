@@ -105,9 +105,9 @@ val nomes=mapOf("condominioId" to "Condomínio","apartamentoId" to "Apartamento"
     "formaPagamento" to "Forma de pagamento","descricao" to "Descrição","inicio" to "Início","fim" to "Término","titulo" to "Título","competencia" to "Competência",
     "relatorId" to "Relator","confirmadoPorId" to "Conferido por","informadoPorId" to "Informado por","numero" to "Número","antecedencia" to "Antecedência mínima (dias)",
     "duracao" to "Duração máxima (horas)","limite" to "Limite de reservas ativas","recorrencia" to "Recorrência","aberto" to "Exibir no site público",
-    "papeis" to "Perfil","slug" to "Endereço da página","conteudo" to "Conteúdo","publico" to "Público","credencial" to "Código da credencial","dataRegistro" to "Cadastro",
+    "papeis" to "Perfil","slug" to "Endereço da página","conteudo" to "Conteúdo","publico" to "Público","dataRegistro" to "Cadastro",
     "especie" to "Espécie","cnpj" to "CNPJ","cpf" to "CPF","email" to "E-mail","active" to "Ativo","ultimaVisita" to "Última visita","criadaEm" to "Abertura",
-    "indisponibilizar" to "Indisponibilizar","saida" to "Registrar saída","entrada" to "Validar e registrar entrada","retirar" to "Confirmar retirada","conferir" to "Conferir pagamento",
+    "indisponibilizar" to "Indisponibilizar","saida" to "Registrar saída","entrada" to "Registrar entrada","retirar" to "Confirmar retirada","conferir" to "Conferir pagamento",
     "aprovar" to "Aprovar","recusar" to "Recusar","suspender" to "Suspender","reativar" to "Reativar","encerrar" to "Encerrar",
     "atender" to "Atender","resolver" to "Resolver","vinculoId" to "Membro","responsavelFinanceiro" to "Responsável financeiro",
     "usuario" to "Pessoa","visibilidade" to "Quem pode ver","uf" to "UF","cep" to "CEP","codigo" to "Código","motivo" to "Motivo","unidades" to "Unidades","despublicar" to "Retirar de publicação","validade" to "Validade da autorização")

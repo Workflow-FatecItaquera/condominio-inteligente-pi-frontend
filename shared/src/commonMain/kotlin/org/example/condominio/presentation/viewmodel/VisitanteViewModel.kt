@@ -117,11 +117,17 @@ class VisitanteViewModel(
         }
     }
 
+    private fun emailValido(texto: String): Boolean {
+        val arroba = texto.indexOf('@')
+        return arroba > 0 && arroba == texto.lastIndexOf('@') && texto.indexOf('.', arroba) > arroba + 1 &&
+            !texto.endsWith(".") && ' ' !in texto
+    }
+
     private fun validar(): String? = when {
         nome.trim().length !in 3..100 -> "Informe o nome com 3 a 100 caracteres."
         documento.trim().length !in 5..20 -> "Informe o documento com 5 a 20 caracteres."
         telefone.isNotBlank() && telefone.trim().length !in 8..20 -> "O telefone precisa ter de 8 a 20 caracteres."
-        email.isNotBlank() && '@' !in email -> "Informe um e-mail válido."
+        email.isNotBlank() && !emailValido(email.trim()) -> "Informe um e-mail válido, como nome@dominio.com."
         foto.trim().length > 255 -> "A referência da foto aceita até 255 caracteres."
         else -> null
     }

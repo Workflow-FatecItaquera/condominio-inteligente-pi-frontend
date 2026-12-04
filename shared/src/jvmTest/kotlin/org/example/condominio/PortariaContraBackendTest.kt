@@ -109,12 +109,7 @@ class PortariaContraBackendTest {
         vm.atualizarTudo()
         assertEquals("AUTORIZADA", situacao())
 
-        vm.registrarEntrada(idVisita, "codigo-errado")
-        esperar { !vm.estado.registrandoVisita && vm.estado.avisoDeVisita != null }
-        assertEquals("AUTORIZADA", situacao())
-        vm.dispensarAvisoDeVisita()
-
-        vm.registrarEntrada(idVisita, visita.codigo!!)
+        vm.registrarEntrada(idVisita)
         esperar { !vm.estado.registrandoVisita && situacao() == "ENTRADA_REGISTRADA" }
 
         vm.escolherVisitaDaAbertura(idVisita)

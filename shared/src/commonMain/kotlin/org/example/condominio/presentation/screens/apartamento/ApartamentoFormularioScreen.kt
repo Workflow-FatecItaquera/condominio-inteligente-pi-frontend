@@ -1,7 +1,7 @@
 package org.example.condominio.presentation.screens.apartamento
 
 import org.example.condominio.presentation.components.AcoesDoFormulario
-import org.example.condominio.presentation.components.CampoVinculo
+import org.example.condominio.presentation.components.CampoCondominioEmUso
 import org.example.condominio.presentation.config.Servico
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,11 +39,11 @@ fun ApartamentoFormularioScreen(viewModel: ApartamentoViewModel, aoVoltar: () ->
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoVinculo("Condomínio", Servico.CONDOMINIOS, viewModel.condominioId, { viewModel.condominioId = it })
-            CampoTexto("Bloco", viewModel.bloco, { viewModel.bloco = it }, "")
-            CampoTexto("Número", viewModel.numero, { viewModel.numero = it.filter(Char::isDigit) }, "Informe o número")
-            CampoTexto("Andar", viewModel.andar, { viewModel.andar = it }, "")
-            CampoTexto("Interfone", viewModel.interfone, { viewModel.interfone = it }, "Opcional")
+            CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
+            CampoTexto("Bloco", viewModel.bloco, { viewModel.bloco = it.take(10) }, "Ex.: A")
+            CampoTexto("Número", viewModel.numero, { viewModel.numero = it.filter(Char::isDigit).take(9) }, "Ex.: 101")
+            CampoTexto("Andar", viewModel.andar, { viewModel.andar = it.take(10) }, "Ex.: 1")
+            CampoTexto("Interfone", viewModel.interfone, { viewModel.interfone = it.take(10) }, "Opcional")
             AcoesDoFormulario(viewModel.carregando, { viewModel.gravar(aoConcluir = aoGravar) }, viewModel::limparCampos, aoVoltar)
         }
     }

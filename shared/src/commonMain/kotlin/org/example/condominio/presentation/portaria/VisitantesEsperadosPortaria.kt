@@ -33,21 +33,23 @@ fun VisitantesEsperadosPortaria(
     /** Em telas com abas, leva também até a comparação. */
     aoComparar: (visitaId: Long) -> Unit = acoes.conferir
 ) {
-    var codigo by remember { mutableStateOf("") }
     var pendente by remember { mutableStateOf<Pair<VisitanteEsperado, Operacao>?>(null) }
     Painel(modifier.fillMaxWidth()) {
         Secao("Visitantes esperados hoje")
-        CampoTexto("Código apresentado pelo visitante", codigo, { codigo = it })
-        BotaoPrimario(
-            if (estado.registrandoVisita) "Registrando…" else "Validar código e registrar entrada",
-            { acoes.validarCodigo(codigo); codigo = "" }, habilitado = codigo.isNotBlank() && !estado.registrandoVisita
+        Text(
+            "Compare a foto, escolha a visita e decida: Autorizar ou Recusar. Depois de autorizar, peça a abertura do LED " +
+                "(se houver equipamento) e registre a entrada.",
+            color = CorTextoSecundario, fontSize = 12.sp, lineHeight = 16.sp
         )
         ConteudoCarga(estado.visitantes, acoes.atualizar) { lista ->
             if (lista.isEmpty()) EstadoVazio("Nenhum visitante esperado para hoje.")
             else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${lista.size} ${if (lista.size == 1) "visita prevista" else "visitas previstas"}", color = CorTextoSecundario, fontSize = 13.sp)
                 lista.sortedWith(compareBy<VisitanteEsperado> { it.status == "FINALIZADA" }.thenBy { it.inicio }).forEach { v ->
-                    CartaoVisitante(v, !estado.registrandoVisita, v.id == estado.visitaEmConferencia, { aoComparar(v.id) }) { pendente = v to it }
+                    CartaoVisitante(
+                        v, !estado.registrandoVisita, v.id == estado.visitaEmConferencia, v.id in estado.autorizadasPeloPorteiro,
+                        { aoComparar(v.id) }, { acoes.autorizar(v.id) }
+                    ) { pendente = v to it }
                 }
             }
         }
@@ -61,21 +63,21 @@ fun VisitantesEsperadosPortaria(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${visitante.nome} · unidade ${visitante.apartamento}")
                     when (operacao) {
-                        Operacao.ENTRADA -> CampoTexto("Código apresentado pelo visitante", texto, { texto = it })
+                        Operacao.ENTRADA -> Text("Confirma que ${visitante.nome} entrou no condomínio? Isso não depende do pedido de abertura do LED.")
                         Operacao.RECUSA -> CampoTexto("Motivo", texto, { texto = it }, "Obrigatório")
                         Operacao.SAIDA -> Text("Confirma que o visitante saiu do condomínio?")
                     }
                 }
             },
             confirmButton = {
-                TextButton(enabled = operacao == Operacao.SAIDA || texto.isNotBlank(), onClick = {
+                TextButton(enabled = operacao != Operacao.RECUSA || texto.isNotBlank(), onClick = {
                     when (operacao) {
-                        Operacao.ENTRADA -> acoes.registrarEntrada(visitante.id, texto)
+                        Operacao.ENTRADA -> acoes.registrarEntrada(visitante.id)
                         Operacao.RECUSA -> acoes.recusar(visitante.id, texto)
                         Operacao.SAIDA -> acoes.registrarSaida(visitante.id)
                     }
                     pendente = null
-                }, modifier = Modifier.mao(operacao == Operacao.SAIDA || texto.isNotBlank())) { Text("Confirmar") }
+                }, modifier = Modifier.mao(operacao != Operacao.RECUSA || texto.isNotBlank())) { Text("Confirmar") }
             },
             dismissButton = { TextButton(onClick = { pendente = null }, modifier = Modifier.mao()) { Text("Voltar") } }
         )
@@ -85,7 +87,8 @@ fun VisitantesEsperadosPortaria(
 
 @Composable
 private fun CartaoVisitante(
-    v: VisitanteEsperado, habilitado: Boolean, emComparacao: Boolean, aoComparar: () -> Unit, aoEscolher: (Operacao) -> Unit
+    v: VisitanteEsperado, habilitado: Boolean, emComparacao: Boolean, autorizada: Boolean,
+    aoComparar: () -> Unit, aoAutorizar: () -> Unit, aoEscolher: (Operacao) -> Unit
 ) {
     val forma = RoundedCornerShape(14.dp)
     Column(
@@ -108,9 +111,15 @@ private fun CartaoVisitante(
         }
         if (v.status != "FINALIZADA")
             BotaoSecundario(if (emComparacao) "Em comparação" else "Comparar com a câmera", aoComparar, Modifier.fillMaxWidth())
-        if (v.status == "AUTORIZADA") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BotaoPrimario("Entrada", { aoEscolher(Operacao.ENTRADA) }, habilitado, Modifier.weight(1f))
-            BotaoSecundario("Recusar", { if (habilitado) aoEscolher(Operacao.RECUSA) }, Modifier.weight(1f))
+        if (v.status == "AUTORIZADA") {
+            if (autorizada) {
+                Text(
+                    "Autorizada por você. Próximos passos: pedir a abertura do LED (painel do equipamento) e registrar a entrada.",
+                    color = CorTexto, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold
+                )
+                BotaoPrimario("Registrar entrada", { aoEscolher(Operacao.ENTRADA) }, habilitado)
+            } else BotaoPrimario("Autorizar", aoAutorizar, habilitado)
+            BotaoSecundario("Recusar", { if (habilitado) aoEscolher(Operacao.RECUSA) }, Modifier.fillMaxWidth())
         }
         if (v.status == "ENTRADA_REGISTRADA") BotaoPrimario("Registrar saída", { aoEscolher(Operacao.SAIDA) }, habilitado)
     }

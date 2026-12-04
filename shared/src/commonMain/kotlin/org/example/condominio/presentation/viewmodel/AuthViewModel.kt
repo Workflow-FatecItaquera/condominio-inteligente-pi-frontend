@@ -23,11 +23,9 @@ class AuthViewModel(
     var senhaLogin by mutableStateOf("")
 
     var nome by mutableStateOf("")
-    var cpf by mutableStateOf("")
     var emailRegistro by mutableStateOf("")
     var senhaRegistro by mutableStateOf("")
     var confirmarSenha by mutableStateOf("")
-    var telefone by mutableStateOf("")
 
     var carregando by mutableStateOf(false)
         private set
@@ -36,7 +34,7 @@ class AuthViewModel(
     /** Confirmação exibida na entrada, por exemplo depois de criar a conta. */
     var aviso by mutableStateOf<String?>(null)
         private set
-    /** Problemas por campo: "nome", "cpf", "email", "senha", "confirmacao", "telefone". */
+    /** Problemas por campo: "nome", "email", "senha", "confirmacao". */
     var erros by mutableStateOf<Map<String, String>>(emptyMap())
         private set
 
@@ -56,11 +54,9 @@ class AuthViewModel(
 
     fun limparRegistro() {
         nome = ""
-        cpf = ""
         emailRegistro = ""
         senhaRegistro = ""
         confirmarSenha = ""
-        telefone = ""
         erros = emptyMap()
         mensagem = null
     }
@@ -96,10 +92,8 @@ class AuthViewModel(
         if (erros.isNotEmpty()) return
         val dados = RegistroRequest(
             nome = nome.trim(),
-            cpf = cpf,
             email = emailRegistro.trim(),
-            senha = senhaRegistro,
-            telefone = telefone.ifEmpty { null }
+            senha = senhaRegistro
         )
         var criada = false
         executar(aoSucesso, aoFalhar = {
@@ -125,15 +119,12 @@ class AuthViewModel(
         val nomeLimpo = nome.trim()
         if (nomeLimpo.isEmpty()) put("nome", "Informe o seu nome.")
         else if (nomeLimpo.length !in 3..100) put("nome", "O nome precisa ter entre 3 e 100 caracteres.")
-        if (cpf.isEmpty()) put("cpf", "Informe o CPF.")
-        else if (cpf.length != 11) put("cpf", "O CPF precisa ter 11 dígitos.")
         val email = emailRegistro.trim()
         if (email.isEmpty()) put("email", "Informe o e-mail.")
         else if (!emailValido(email)) put("email", "Informe um e-mail válido, como nome@exemplo.com.")
         if (senhaRegistro.length !in 6..50) put("senha", "A senha precisa ter entre 6 e 50 caracteres.")
         if (confirmarSenha.isEmpty()) put("confirmacao", "Confirme a senha.")
         else if (confirmarSenha != senhaRegistro) put("confirmacao", "As senhas informadas não coincidem.")
-        if (telefone.isNotEmpty() && telefone.length !in 10..11) put("telefone", "Informe o DDD e o número, com 10 ou 11 dígitos.")
     }
 
     private fun executar(aoSucesso: () -> Unit, aoFalhar: (Exception) -> Unit = { mensagem = it.mensagemAmigavel() }, acao: suspend () -> Unit) {

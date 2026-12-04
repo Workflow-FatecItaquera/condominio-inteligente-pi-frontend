@@ -103,7 +103,11 @@ class PortariaViewModel(
         val convertidos = lista.map { it.paraPortaria() }
         estado = estado.copy(
             visitantes = Carga.Dados(convertidos),
-            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { escolhida -> convertidos.any { it.id == escolhida } },
+            // O servidor recusa o pedido ligado a uma visita recusada, cancelada ou encerrada.
+            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { escolhida ->
+                convertidos.any { it.id == escolhida && it.status in setOf("AUTORIZADA", "ENTRADA_REGISTRADA") }
+            },
+            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro.filter { id -> convertidos.any { it.id == id && it.status == "AUTORIZADA" } }.toSet(),
             visitaEmConferencia = estado.visitaEmConferencia?.takeIf { escolhida ->
                 convertidos.any { it.id == escolhida && it.status != "FINALIZADA" }
             }
@@ -125,8 +129,17 @@ class PortariaViewModel(
         viewModelScope.launch { atualizarSelecionado() }
     }
 
+    /** Escolhe a visita da comparação. Ela só acompanha o pedido de abertura se o porteiro já a autorizou. */
     fun conferir(visitaId: Long?) {
-        estado = estado.copy(visitaEmConferencia = visitaId)
+        estado = estado.copy(visitaEmConferencia = visitaId, visitaDaAbertura = visitaId?.takeIf { it in estado.autorizadasPeloPorteiro })
+    }
+
+    /** Decisão do porteiro; só prepara os próximos passos e não envia nada ao servidor. */
+    fun autorizar(visitaId: Long) {
+        estado = estado.copy(
+            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro + visitaId,
+            visitaEmConferencia = visitaId, visitaDaAbertura = visitaId
+        )
     }
 
     fun escolherVisitaDaAbertura(id: Long?) {
@@ -173,14 +186,17 @@ class PortariaViewModel(
         }
     }
 
-    fun validarCodigo(codigo: String) = registrar { v -> "Entrada registrada: ${v.validarCodigo(codigo.trim()).nome}." }
-
-    fun registrarEntrada(visitaId: Long, codigo: String) =
-        registrar { v -> "Entrada registrada: ${v.registrarEntrada(visitaId, codigo.trim()).nome}." }
+    fun registrarEntrada(visitaId: Long) = registrar { v -> "Entrada registrada: ${v.registrarEntrada(visitaId).nome}." }
 
     fun registrarSaida(visitaId: Long) = registrar { v -> "Saída registrada: ${v.registrarSaida(visitaId).nome}." }
 
-    fun recusar(visitaId: Long, motivo: String) = registrar { v -> "Entrada recusada: ${v.recusar(visitaId, motivo.trim()).nome}." }
+    fun recusar(visitaId: Long, motivo: String) {
+        estado = estado.copy(
+            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro - visitaId,
+            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { it != visitaId }
+        )
+        registrar { v -> "Entrada recusada: ${v.recusar(visitaId, motivo.trim()).nome}." }
+    }
 
     fun dispensarAvisoDeVisita() {
         estado = estado.copy(avisoDeVisita = null)

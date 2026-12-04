@@ -27,12 +27,12 @@ class RepositorioRemotoVisita(private val api: ApiClient, private val condominio
 
     suspend fun recusar(id: Long, motivo: String): Visita = enviar("/$id/recusar", MotivoDeVisita(motivo), MotivoDeVisita.serializer())
 
-    suspend fun registrarEntrada(id: Long, codigo: String): Visita = enviar("/$id/entrada", CodigoDeVisita(codigo), CodigoDeVisita.serializer())
+    suspend fun registrarEntrada(id: Long): Visita = semCorpo("/$id/entrada")
 
-    suspend fun validarCodigo(codigo: String): Visita = enviar("/validar-codigo", CodigoDeVisita(codigo), CodigoDeVisita.serializer())
+    suspend fun registrarSaida(id: Long): Visita = semCorpo("/$id/saida")
 
-    suspend fun registrarSaida(id: Long): Visita =
-        api.conversor.decodeFromString(Visita.serializer(), api.enviar(HttpMethod.Post, "$caminho/$id/saida").bodyAsText())
+    private suspend fun semCorpo(sufixo: String): Visita =
+        api.conversor.decodeFromString(Visita.serializer(), api.enviar(HttpMethod.Post, caminho + sufixo).bodyAsText())
 
     private suspend fun <T> enviar(sufixo: String, corpo: T, serializador: kotlinx.serialization.KSerializer<T>): Visita {
         val resposta = api.enviar(HttpMethod.Post, caminho + sufixo) {

@@ -1,7 +1,7 @@
 package org.example.condominio.presentation.screens.ocorrencia
 
 import org.example.condominio.presentation.components.AcoesDoFormulario
-import org.example.condominio.presentation.components.CampoVinculo
+import org.example.condominio.presentation.components.CampoCondominioEmUso
 import org.example.condominio.presentation.config.Servico
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +42,7 @@ fun OcorrenciaFormularioScreen(viewModel: OcorrenciaViewModel, aoVoltar: () -> U
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoVinculo("Condomínio", Servico.CONDOMINIOS, viewModel.condominioId, { viewModel.condominioId = it })
+            CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
             CampoSelecao(
                 "Categoria",
                 viewModel.categoria,

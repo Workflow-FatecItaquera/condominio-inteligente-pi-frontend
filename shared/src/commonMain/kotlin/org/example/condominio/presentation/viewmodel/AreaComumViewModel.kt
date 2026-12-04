@@ -97,10 +97,14 @@ class AreaComumViewModel(private val repositorio: RepositorioRemotoAreaComum) : 
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (condominioId.trim().toLongOrNull() == null) return "Informe um número válido em Condomínio."
-        if (nome.isBlank()) return "Informe Nome."
-        if (tipo.isBlank()) return "Informe Tipo."
-        if (capacidade.trim().toIntOrNull() == null) return "Informe um número inteiro válido em Capacidade."
+        if (condominioId.trim().toLongOrNull() == null) return "Escolha o condomínio em uso para cadastrar a área comum."
+        if (nome.trim().length < 3) return "O nome precisa ter pelo menos 3 caracteres."
+        if (nome.trim().length > 100) return "O nome aceita até 100 caracteres."
+        if (tipo.isBlank()) return "Informe o tipo da área."
+        if (tipo.trim().length > 50) return "O tipo aceita até 50 caracteres."
+        val c = capacidade.trim().toIntOrNull()
+        if (c == null || c <= 0) return "Informe uma capacidade maior que zero."
+        if (foto.trim().length > 255) return "A referência antiga de foto aceita até 255 caracteres."
         return null
     }
 

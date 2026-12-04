@@ -88,10 +88,14 @@ class ApartamentoViewModel(private val repositorio: RepositorioRemotoApartamento
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (condominioId.trim().toLongOrNull() == null) return "Informe um número válido em Condomínio."
-        if (bloco.isBlank()) return "Informe Bloco."
-        if (numero.trim().toIntOrNull() == null) return "Informe um número inteiro válido em Número."
-        if (andar.isBlank()) return "Informe Andar."
+        if (condominioId.trim().toLongOrNull() == null) return "Escolha o condomínio em uso para cadastrar o apartamento."
+        if (bloco.isBlank()) return "Informe o bloco."
+        if (bloco.trim().length > 10) return "O bloco aceita até 10 caracteres."
+        val n = numero.trim().toIntOrNull()
+        if (n == null || n <= 0) return "Informe um número de apartamento maior que zero."
+        if (andar.isBlank()) return "Informe o andar."
+        if (andar.trim().length > 10) return "O andar aceita até 10 caracteres."
+        if (interfone.trim().length > 10) return "O interfone aceita até 10 caracteres."
         return null
     }
 

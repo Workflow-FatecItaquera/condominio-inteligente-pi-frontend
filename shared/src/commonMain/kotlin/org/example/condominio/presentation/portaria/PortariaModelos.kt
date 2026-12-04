@@ -136,7 +136,13 @@ data class EstadoCentralPortaria(
     val salvandoNome: Boolean = false,
     val erroNome: String? = null,
     val registrandoVisita: Boolean = false,
-    val avisoDeVisita: String? = null
+    val avisoDeVisita: String? = null,
+    /**
+     * Visitas que o porteiro decidiu autorizar nesta tela, depois de comparar a fotografia. É uma etapa
+     * da operação, não um registro no servidor: a entrada efetiva e o pedido de abertura continuam sendo
+     * operações separadas. Perde-se ao sair da central.
+     */
+    val autorizadasPeloPorteiro: Set<Long> = emptySet()
 ) {
     val selecionado: DispositivoPortaria? get() = dispositivos.valorOuNull?.firstOrNull { it.id == selecionadoId }
 }
@@ -153,9 +159,10 @@ class AcoesCentralPortaria(
     val conferir: (visitaId: Long?) -> Unit = {},
     val dispensarComando: () -> Unit = {},
     val carregarMais: (GrupoEvento) -> Unit = {},
-    val validarCodigo: (codigo: String) -> Unit = {},
-    val registrarEntrada: (visitaId: Long, codigo: String) -> Unit = { _, _ -> },
+    val registrarEntrada: (visitaId: Long) -> Unit = {},
     val registrarSaida: (visitaId: Long) -> Unit = {},
+    /** Decisão do porteiro de autorizar a visita escolhida. Não grava nada no servidor. */
+    val autorizar: (visitaId: Long) -> Unit = {},
     val recusar: (visitaId: Long, motivo: String) -> Unit = { _, _ -> },
     val dispensarAvisoDeVisita: () -> Unit = {},
     val gerenciarEquipamentos: (() -> Unit)? = null

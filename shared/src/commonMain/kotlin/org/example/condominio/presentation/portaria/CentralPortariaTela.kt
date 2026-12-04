@@ -48,10 +48,10 @@ fun CentralPortariaTela(ir: (Destino) -> Unit) {
             conferir = vm::conferir,
             dispensarComando = vm::dispensarComando,
             carregarMais = vm::carregarMais,
-            validarCodigo = vm::validarCodigo,
             registrarEntrada = vm::registrarEntrada,
             registrarSaida = vm::registrarSaida,
             recusar = vm::recusar,
+            autorizar = vm::autorizar,
             dispensarAvisoDeVisita = vm::dispensarAvisoDeVisita,
             gerenciarEquipamentos = if (portal.gerenciaEquipamentos) ({ ir(Destino(PaginaLume.EQUIPAMENTOS)) }) else null
         ),

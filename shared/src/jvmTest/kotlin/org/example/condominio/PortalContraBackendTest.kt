@@ -104,13 +104,11 @@ class PortalContraBackendTest {
         morador.app.visitantes.atualizar(id, VisitanteDados("Visita atualizada", documento, "11999990000"))
         assertEquals("Visita atualizada", morador.app.visitantes.buscarPorId(id).nome)
         val visita = morador.app.visitas.autorizar(NovaVisita(id, unidade))
-        val codigo = assertNotNull(visita.codigo)
 
         val porteiro = entrar("porteiro@lumen.test")
         assertEquals(morador.app.sessao.condominio, porteiro.app.sessao.condominio)
         assertTrue(porteiro.app.visitas.esperadas("").any { it.id == visita.id })
-        assertNull(porteiro.app.visitas.listar().first { it.id == visita.id }.codigo)
-        assertEquals("ENTRADA_REGISTRADA", porteiro.app.visitas.validarCodigo(codigo).status)
+        assertEquals("ENTRADA_REGISTRADA", porteiro.app.visitas.registrarEntrada(visita.id!!).status)
         assertEquals("FINALIZADA", porteiro.app.visitas.registrarSaida(visita.id!!).status)
 
         val segunda = morador.app.visitas.autorizar(NovaVisita(id, unidade))
@@ -219,7 +217,7 @@ class PortalContraBackendTest {
 
         val sufixo = Random.nextInt(100_000, 999_999)
         val app = AppContainer()
-        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest("Porteiro Novo $sufixo", "74000$sufixo", "e2e.portaria.$sufixo@lumen.test", senha, null)), "Porteiro Novo")
+        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest("Porteiro Novo $sufixo", "e2e.portaria.$sufixo@lumen.test", senha)), "Porteiro Novo")
         val conta = Portal(app).also { it.estabilizar() }
         val aurora = conta.get("/api/primeiro-acesso/condominios?q=Aurora").objetos().single()
         conta.enviar(HttpMethod.Post, "/api/vinculos", mapOf("condominioId" to aurora.texto("id"), "papel" to "PORTARIA"))
@@ -252,7 +250,7 @@ class PortalContraBackendTest {
         val sufixo = Random.nextInt(100_000, 999_999)
         val email = "e2e.$sufixo@lumen.test"
         val app = AppContainer()
-        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest("Pessoa Nova", "73000$sufixo", email, senha, null)), "Pessoa Nova")
+        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest("Pessoa Nova", email, senha)), "Pessoa Nova")
         val nova = Portal(app).also { it.estabilizar() }
         assertEquals(Papel.MORADOR, app.sessao.papel)
         assertNull(app.sessao.condominio)
@@ -307,9 +305,9 @@ class PortalContraBackendTest {
         entrar("morador@lumen.test").percorrerMenu()
     }
 
-    private suspend fun registrar(nome: String, cpf: String, email: String): Portal {
+    private suspend fun registrar(nome: String, email: String): Portal {
         val app = AppContainer()
-        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest(nome, cpf, email, senha!!, null)), nome)
+        app.sessao.iniciar(app.autenticacao.registrar(RegistroRequest(nome, email, senha!!)), nome)
         return Portal(app).also { it.estabilizar() }
     }
 
@@ -319,7 +317,7 @@ class PortalContraBackendTest {
         ApiConfig.baseUrl = url
         val sufixo = Random.nextInt(100_000, 999_999)
 
-        val sindica = registrar("Sindica Nova", "75000$sufixo", "e2e.sindica.$sufixo@lumen.test")
+        val sindica = registrar("Sindica Nova", "e2e.sindica.$sufixo@lumen.test")
         assertEquals("true", sindica.modulo("condominios")?.texto("criar"))
         sindica.app.condominios.criar(
             Condominio(nome = "Edificio E2E $sufixo", rua = "Rua", numero = 1, bairro = "Centro", cidade = "SP", cnpj = "98000000$sufixo", uf = "SP")
@@ -331,11 +329,11 @@ class PortalContraBackendTest {
         sindica.app.apartamentos.criar(Apartamento(condominioId = cid, bloco = "A", numero = 101, andar = "1", interfone = "101"))
         sindica.app.areasComuns.criar(AreaComum(condominioId = cid, nome = "Salao", tipo = "Festa", capacidade = 20))
 
-        val morador = registrar("Morador Novo", "76000$sufixo", "e2e.morador.$sufixo@lumen.test")
+        val morador = registrar("Morador Novo", "e2e.morador.$sufixo@lumen.test")
         val achado = morador.get("/api/primeiro-acesso/condominios?q=$sufixo").objetos().single()
         val unidade = morador.get("/api/primeiro-acesso/condominios/${achado.texto("id")}/apartamentos").objetos().single()
         morador.enviar(HttpMethod.Post, "/api/vinculos", mapOf("apartamentoId" to unidade.texto("id")))
-        val porteiro = registrar("Porteiro Novo", "77000$sufixo", "e2e.porteiro.$sufixo@lumen.test")
+        val porteiro = registrar("Porteiro Novo", "e2e.porteiro.$sufixo@lumen.test")
         porteiro.enviar(HttpMethod.Post, "/api/vinculos", mapOf("condominioId" to achado.texto("id"), "papel" to "PORTARIA"))
 
         val pendencias = sindica.get("/api/aprovacoes" + sindica.filtro()).objetos()

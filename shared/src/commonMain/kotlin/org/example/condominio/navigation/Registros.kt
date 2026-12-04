@@ -52,7 +52,7 @@ fun ListaScreen(s: Servico, abrir: (Destino) -> Unit) {
         if (acesso.criar) BotaoPrimario(when (s) {
             RESERVAS -> "Escolher espaço"
             OCORRENCIAS -> "Relatar ocorrência"
-            VISITAS -> "Autorizar visita"
+            VISITAS -> "Agendar visita"
             else -> "Adicionar ${s.singular}"
         }, { abrir(if (s == RESERVAS) Destino(PaginaLume.AGENDA, RESERVAS.id) else formulario(s)) }, modificador = Modifier.widthIn(max = 360.dp))
         if (s == VISITAS) PainelDaPortaria { abrir(detalhe(VISITAS, it)) }
@@ -126,7 +126,7 @@ fun DetalheScreen(s: Servico, id: Long?, abrir: (Destino) -> Unit, voltar: () ->
         }
         if (item is AreaComum && cat.acesso(RESERVAS).criar) BotaoPrimario("Consultar agenda e reservar", { abrir(Destino(PaginaLume.AGENDA, RESERVAS.id, areaId = id)) })
         // No formulário de visita, areaId leva o visitante já escolhido.
-        if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Autorizar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
+        if (item is Visitante && cat.acesso(VISITAS).criar) BotaoPrimario("Agendar visita", { abrir(Destino(PaginaLume.FORMULARIO, VISITAS.id, areaId = id)) })
         if (item is Visita) AcoesDaVisita(item)
         // No formulário de pagamento, areaId leva a cobrança de origem.
         if (item is Cobranca && cat.acesso(PAGAMENTOS).criar) BotaoPrimario("Registrar pagamento", { abrir(Destino(PaginaLume.FORMULARIO, PAGAMENTOS.id, areaId = id)) })

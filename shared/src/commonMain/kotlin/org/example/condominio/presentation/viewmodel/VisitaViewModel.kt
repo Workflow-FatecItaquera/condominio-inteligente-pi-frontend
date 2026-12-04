@@ -12,6 +12,7 @@ import org.example.condominio.domain.model.NovaVisita
 import org.example.condominio.domain.model.Visita
 import org.example.condominio.domain.model.VisitaEsperada
 import org.example.condominio.util.paraInstanteUtcOuNull
+import kotlin.time.Clock
 
 /**
  * Visitas: o morador autoriza e cancela; a portaria consulta os esperados e registra entrada,
@@ -19,7 +20,11 @@ import org.example.condominio.util.paraInstanteUtcOuNull
  */
 class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudViewModel<Visita>() {
 
-    override suspend fun buscar() = repositorio.listar()
+    /** Visitas em andamento primeiro, da mais próxima para a mais distante; depois o histórico, da mais recente. */
+    override suspend fun buscar(): List<Visita> {
+        val (vigentes, encerradas) = repositorio.listar().partition { it.status in STATUS_VIGENTES }
+        return vigentes.sortedBy { it.inicioPrevisto } + encerradas.sortedByDescending { it.inicioPrevisto }
+    }
 
     override suspend fun remover(id: Long) = error("O histórico de visitas não é excluído.")
 
@@ -28,7 +33,6 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
     var inicio by mutableStateOf("")
     var fim by mutableStateOf("")
 
-    var codigo by mutableStateOf("")
     var dataEsperadas by mutableStateOf("")
     var esperadas by mutableStateOf<List<VisitaEsperada>>(emptyList())
         private set
@@ -75,16 +79,21 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
     }
 
     /** Sem datas, a autorização vale por 24 horas a partir de agora. */
+    @OptIn(kotlin.time.ExperimentalTime::class)
     fun gravar(aoConcluir: () -> Unit) {
         val visitante = visitanteId.toLongOrNull()
         val apartamento = apartamentoId.toLongOrNull()
         val de = inicio.paraInstanteUtcOuNull()
         val ate = fim.paraInstanteUtcOuNull()
+        val deInstante = de?.paraInstanteOuNull()
+        val ateInstante = ate?.paraInstanteOuNull()
         val erro = when {
             visitante == null -> "Escolha o visitante."
             apartamento == null -> "Escolha a unidade."
             inicio.isNotBlank() && de == null -> "Informe o início no formato AAAA-MM-DD HH:mm."
             fim.isNotBlank() && ate == null -> "Informe a validade no formato AAAA-MM-DD HH:mm."
+            ateInstante != null && ateInstante <= Clock.System.now() -> "A validade precisa estar no futuro."
+            deInstante != null && ateInstante != null && ateInstante <= deInstante -> "A validade precisa ser depois do início."
             else -> null
         }
         if (erro != null) {
@@ -97,22 +106,7 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
         }
     }
 
-    fun validarCodigo() {
-        val informado = codigo.trim()
-        if (informado.isEmpty()) {
-            mensagem = "Informe o código apresentado pelo visitante."
-            return
-        }
-        executar {
-            val visita = repositorio.validarCodigo(informado)
-            codigo = ""
-            mensagem = "Entrada registrada: ${visita.nome}, unidade ${visita.unidade}."
-            recarregar()
-            carregarEsperadas()
-        }
-    }
-
-    fun registrarEntrada(id: Long, informado: String) = executar { repositorio.registrarEntrada(id, informado.trim()); recarregar() }
+    fun registrarEntrada(id: Long) = executar { repositorio.registrarEntrada(id); recarregar() }
 
     fun registrarSaida(id: Long) = executar { repositorio.registrarSaida(id); recarregar() }
 
@@ -124,6 +118,13 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
             return
         }
         executar { repositorio.recusar(id, motivo.trim()); recarregar() }
+    }
+
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    private fun String.paraInstanteOuNull() = runCatching { kotlin.time.Instant.parse(this) }.getOrNull()
+
+    private companion object {
+        val STATUS_VIGENTES = setOf("AUTORIZADA", "ENTRADA_REGISTRADA")
     }
 
     private fun executar(aoConcluir: () -> Unit = {}, acao: suspend () -> Unit) {

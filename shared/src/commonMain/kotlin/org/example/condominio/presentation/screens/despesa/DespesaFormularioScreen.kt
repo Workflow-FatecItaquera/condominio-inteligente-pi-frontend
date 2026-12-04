@@ -1,7 +1,7 @@
 package org.example.condominio.presentation.screens.despesa
 
 import org.example.condominio.presentation.components.AcoesDoFormulario
-import org.example.condominio.presentation.components.CampoVinculo
+import org.example.condominio.presentation.components.CampoCondominioEmUso
 import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.components.CampoData
 import androidx.compose.foundation.clickable
@@ -40,7 +40,7 @@ fun DespesaFormularioScreen(viewModel: DespesaViewModel, aoVoltar: () -> Unit, a
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoVinculo("Condomínio", Servico.CONDOMINIOS, viewModel.condominioId, { viewModel.condominioId = it })
+            CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
             CampoTexto("Descrição", viewModel.descricao, { viewModel.descricao = it }, "")
             CampoTexto("Categoria", viewModel.categoria, { viewModel.categoria = it }, "")
             CampoTexto("Valor", viewModel.valor, { viewModel.valor = it }, "Ex.: 150,00")

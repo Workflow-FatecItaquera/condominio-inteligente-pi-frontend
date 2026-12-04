@@ -1,7 +1,7 @@
 package org.example.condominio.presentation.screens.areacomum
 
 import org.example.condominio.presentation.components.AcoesDoFormulario
-import org.example.condominio.presentation.components.CampoVinculo
+import org.example.condominio.presentation.components.CampoCondominioEmUso
 import org.example.condominio.presentation.config.Servico
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,10 +40,10 @@ fun AreaComumFormularioScreen(viewModel: AreaComumViewModel, aoVoltar: () -> Uni
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CampoVinculo("Condomínio", Servico.CONDOMINIOS, viewModel.condominioId, { viewModel.condominioId = it })
-            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it }, "")
-            CampoTexto("Tipo", viewModel.tipo, { viewModel.tipo = it }, "")
-            CampoTexto("Capacidade", viewModel.capacidade, { viewModel.capacidade = it.filter(Char::isDigit) }, "Informe o número")
+            CampoCondominioEmUso(viewModel.condominioId) { viewModel.condominioId = it }
+            CampoTexto("Nome", viewModel.nome, { viewModel.nome = it.take(100) }, "Ex.: Salão de festas")
+            CampoTexto("Tipo", viewModel.tipo, { viewModel.tipo = it.take(50) }, "Ex.: Lazer")
+            CampoTexto("Capacidade", viewModel.capacidade, { viewModel.capacidade = it.filter(Char::isDigit).take(9) }, "Número de pessoas")
             val tinhaReferencia = remember(viewModel.idEmEdicao) { viewModel.foto.isNotBlank() }
             if (tinhaReferencia) CampoTexto("Referência antiga de foto (texto)", viewModel.foto, { viewModel.foto = it }, "Opcional")
             val id = viewModel.idEmEdicao

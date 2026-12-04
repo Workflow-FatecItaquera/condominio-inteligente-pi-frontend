@@ -68,7 +68,6 @@ class EntradaTest {
 
     private fun preencher() {
         vm.nome = "Pessoa de Exemplo"
-        vm.cpf = "00000000000"
         vm.emailRegistro = "pessoa@example.test"
         vm.senhaRegistro = "segredo-1"
         vm.confirmarSenha = "segredo-1"
@@ -79,9 +78,8 @@ class EntradaTest {
         vm.emailRegistro = "sem-arroba"
         vm.senhaRegistro = "123"
         vm.confirmarSenha = "456"
-        vm.telefone = "119"
         vm.registrar({})
-        assertEquals(setOf("nome", "cpf", "email", "senha", "confirmacao", "telefone"), vm.erros.keys)
+        assertEquals(setOf("nome", "email", "senha", "confirmacao"), vm.erros.keys)
         assertEquals("As senhas informadas não coincidem.", vm.erros["confirmacao"])
         assertTrue(pedidos.isEmpty())
     }

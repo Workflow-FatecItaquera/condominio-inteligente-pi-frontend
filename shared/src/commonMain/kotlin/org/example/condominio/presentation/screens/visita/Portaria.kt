@@ -25,11 +25,6 @@ fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
     val vm = cat.modelo<VisitaViewModel>(Servico.VISITAS)
     LaunchedEffect(vm) { vm.carregarEsperadas() }
     Painel(Modifier.fillMaxWidth()) {
-        Secao("Registrar entrada")
-        CampoTexto("Código apresentado pelo visitante", vm.codigo, { vm.codigo = it })
-        BotaoPrimario(if (vm.carregando) "Validando…" else "Validar e registrar entrada", vm::validarCodigo, !vm.carregando)
-    }
-    Painel(Modifier.fillMaxWidth()) {
         Secao("Visitantes esperados")
         CampoData("Dia (vazio mostra hoje)", vm.dataEsperadas, { vm.dataEsperadas = it })
         TextButton(onClick = vm::consultarEsperadas, enabled = !vm.carregandoEsperadas, modifier = Modifier.mao(!vm.carregandoEsperadas)) { Text("Consultar") }
@@ -74,7 +69,7 @@ fun AcoesDaVisita(visita: Visita) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${visita.nome} · unidade ${visita.unidade}")
                     when (operacao) {
-                        "Registrar entrada" -> CampoTexto("Código apresentado pelo visitante", texto, { texto = it })
+                        "Registrar entrada" -> Text("Confirma que ${visita.nome} entrou no condomínio?")
                         "Recusar entrada" -> CampoTexto("Motivo", texto, { texto = it }, "Obrigatório")
                         "Cancelar autorização" -> CampoTexto("Motivo", texto, { texto = it }, "Opcional")
                     }
@@ -82,16 +77,16 @@ fun AcoesDaVisita(visita: Visita) {
             },
             confirmButton = {
                 TextButton(
-                    enabled = texto.isNotBlank() || operacao == "Registrar saída" || operacao == "Cancelar autorização",
+                    enabled = texto.isNotBlank() || operacao != "Recusar entrada",
                     onClick = {
                         when (operacao) {
-                            "Registrar entrada" -> vm.registrarEntrada(id, texto)
+                            "Registrar entrada" -> vm.registrarEntrada(id)
                             "Recusar entrada" -> vm.recusar(id, texto)
                             "Cancelar autorização" -> vm.cancelar(id, texto)
                             else -> vm.registrarSaida(id)
                         }
                         acao = null
-                    }, modifier = Modifier.mao(texto.isNotBlank() || operacao == "Registrar saída" || operacao == "Cancelar autorização")) { Text("Confirmar") }
+                    }, modifier = Modifier.mao(texto.isNotBlank() || operacao != "Recusar entrada")) { Text("Confirmar") }
             },
             dismissButton = { TextButton(onClick = { acao = null }, modifier = Modifier.mao()) { Text("Voltar") } }
         )

@@ -37,20 +37,21 @@ fun InicioPortal(ir:(Destino)->Unit){
             MORADOR -> if(unidade!=null) Destaque(unidade.texto("unidade"),"Ver detalhes","Minha unidade") {ir(Destino(DETALHE,"apartamentos",unidade.id("apartamentoId")))}
                 else Destaque(if(links.any{it.texto("status")=="Aguardando"})"Vínculo em análise" else "Vincule sua unidade","Consultar vínculo"){ir(Destino(PRIMEIRO_ACESSO))}
             PORTARIA -> Destaque("Central de portaria","Abrir a central"){ir(Destino(CENTRAL_PORTARIA))}
-            SINDICO -> Destaque("Solicitações de ingresso","Abrir aprovações"){ir(Destino(APROVACOES))}
+            SINDICO -> PainelSindico(ir)
             null -> {}
         }
         if(p.papel==MORADOR) {
             val acoes=listOfNotNull(
-                Triple("Autorizar visita","pass","visitas").takeIf { p.modulo("visitas")?.texto("criar")=="true" },
+                Triple("Agendar visita","pass","visitas").takeIf { p.modulo("visitas")?.texto("criar")=="true" },
                 Triple("Cadastrar visitante","person","visitantes").takeIf { p.modulo("visitantes")?.texto("criar")=="true" },
                 Triple("Relatar ocorrência","flag","ocorrencias").takeIf { p.modulo("ocorrencias")?.texto("criar")=="true" })
             if(acoes.isNotEmpty()) { Secao("Ações rápidas");Grade(acoes,230){ (titulo,icone,id)->AcaoRapida(titulo,icone){ir(Destino(FORMULARIO,id))} } }
         }
         if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
-        if(p.papel==PORTARIA && p.modulo("visitas")!=null) Linha("Validar credencial","Registrar a entrada pelo código da visita","pass"){ir(Destino(CREDENCIAL))}
+        if(p.papel==PORTARIA) PainelPorteiro(ir)
         LinhasDeEquipamentos(ir)
-        Remoto("/api/indicadores"+p.filtro()) { dados ->
+        // O painel do síndico já traz os próprios números.
+        if(p.papel!=SINDICO) Remoto("/api/indicadores"+p.filtro()) { dados ->
             // O total de unidades do condomínio não diz nada ao morador.
             val numeros=dados.jsonObject.entries.filter { p.papel!=MORADOR || it.key!="Unidades" }
             if(numeros.isNotEmpty()) Secao("Resumo")
@@ -107,7 +108,6 @@ fun ServicosPortal(ir:(Destino)->Unit){
         }
         Linha("Participar de um condomínio","Solicitar e acompanhar pedidos","home"){ir(Destino(PRIMEIRO_ACESSO))}
         if(p.papel==SINDICO)Linha("Aprovações","Pedidos de moradores e porteiros","check"){ir(Destino(APROVACOES))}
-        if(p.papel==PORTARIA && p.modulo("visitas")!=null)Linha("Validar credencial","Registrar entrada pelo código da visita","pass"){ir(Destino(CREDENCIAL))}
         if(p.modulo("cobrancas")!=null)Linha("Finanças","Cobranças, pagamentos e despesas","chart"){ir(Destino(FINANCAS))}
     }
 }
