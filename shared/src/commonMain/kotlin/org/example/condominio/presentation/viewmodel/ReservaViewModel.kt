@@ -101,8 +101,8 @@ class ReservaViewModel(private val repositorio: RepositorioRemotoReserva) : Crud
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (usuarioId.trim().toLongOrNull() == null) return "Informe um número válido em Usuário."
-        if (areaComumId.trim().toLongOrNull() == null) return "Informe um número válido em Área comum."
+        if (usuarioId.trim().toLongOrNull() == null) return "Selecione o usuário."
+        if (areaComumId.trim().toLongOrNull() == null) return "Selecione a área comum."
         if (inicio.paraDataHoraOuNull() == null) return "Informe o início como DD/MM/AAAA HH:mm."
         if (fim.paraDataHoraOuNull() == null) return "Informe o término como DD/MM/AAAA HH:mm."
         if (!edicao && inicio.paraDataHoraOuNull()!! < agora()) return "O início precisa estar no futuro."

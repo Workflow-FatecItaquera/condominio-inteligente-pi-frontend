@@ -93,7 +93,7 @@ class EncomendaViewModel(private val repositorio: RepositorioRemotoEncomenda) : 
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (apartamentoId.trim().toLongOrNull() == null) return "Informe um número válido em Apartamento."
+        if (apartamentoId.trim().toLongOrNull() == null) return "Selecione o apartamento."
         if (codigo.isBlank()) return "Informe Código."
         if (descricao.isBlank()) return "Informe Descrição."
         if (recebidaEm.paraDataHoraOuNull() == null) return "Informe o recebimento como DD/MM/AAAA HH:mm."

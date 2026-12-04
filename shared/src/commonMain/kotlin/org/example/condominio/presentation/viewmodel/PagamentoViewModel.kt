@@ -92,12 +92,12 @@ class PagamentoViewModel(private val repositorio: RepositorioRemotoPagamento) : 
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (cobrancaId.trim().toLongOrNull() == null) return "Informe um número válido em Cobrança."
+        if (cobrancaId.trim().toLongOrNull() == null) return "Selecione a cobrança."
         if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor pago maior que zero."
         if (dataPagamento.paraDataOuNull() == null) return "Informe a data de pagamento como DD/MM/AAAA."
         if (dataPagamento.paraDataOuNull()!! > agora().date) return "A data de pagamento não pode estar no futuro."
         if (formaPagamento.isBlank()) return "Selecione Forma de pagamento."
-        if (confirmadoPorId.trim().toLongOrNull() == null) return "Informe um número válido em Confirmado por."
+        if (confirmadoPorId.trim().toLongOrNull() == null) return "Selecione quem confirmou o pagamento."
         return null
     }
 

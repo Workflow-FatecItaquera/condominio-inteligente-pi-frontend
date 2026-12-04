@@ -95,7 +95,7 @@ class DespesaViewModel(private val repositorio: RepositorioRemotoDespesa) : Crud
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (condominioId.trim().toLongOrNull() == null) return "Informe um número válido em Condomínio."
+        if (condominioId.trim().toLongOrNull() == null) return "Selecione o condomínio."
         if (descricao.isBlank()) return "Informe Descrição."
         if (categoria.isBlank()) return "Informe Categoria."
         if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor maior que zero."

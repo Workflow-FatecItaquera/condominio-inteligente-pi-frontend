@@ -92,7 +92,7 @@ class CobrancaViewModel(private val repositorio: RepositorioRemotoCobranca) : Cr
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (apartamentoId.trim().toLongOrNull() == null) return "Informe um número válido em Apartamento."
+        if (apartamentoId.trim().toLongOrNull() == null) return "Selecione o apartamento."
         if (!competenciaValida(competencia.trim())) return "Informe a competência como MM/AAAA."
         if ((valor.paraDecimalOuNull() ?: 0.0) <= 0.0) return "Informe um valor maior que zero."
         if (descricao.isBlank()) return "Informe Descrição."

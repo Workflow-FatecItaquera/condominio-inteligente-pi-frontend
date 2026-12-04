@@ -126,6 +126,8 @@ class PortariaViewModel(
 
     /** Escolhe a visita em atendimento. Ela só acompanha o pedido de abertura se já foi liberada. */
     fun conferir(visitaId: Long?) {
+        // O retorno do pedido anterior não pode parecer ser da visita que passou a ser atendida.
+        if (visitaId != estado.visitaEmConferencia) dispensarComando()
         estado = estado.copy(visitaEmConferencia = visitaId)
     }
 

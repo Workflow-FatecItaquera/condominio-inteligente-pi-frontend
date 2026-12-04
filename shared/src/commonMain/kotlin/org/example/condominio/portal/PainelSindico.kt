@@ -42,7 +42,7 @@ fun PainelSindico(ir: (Destino) -> Unit) {
     var totais by remember(p.cond, p.versao) { mutableStateOf<Map<String, Long?>>(emptyMap()) }
     LaunchedEffect(p.cond, p.versao) {
         val estados = mapOf("membros" to "Ativo")
-        val recursos = listOf("membros", "apartamentos", "areascomuns", "ocorrencias", "despesas").filter { p.modulo(it) != null }
+        val recursos = listOf("membros", "apartamentos", "areascomuns", "ocorrencias").filter { p.modulo(it) != null }
         totais = coroutineScope {
             val portal = recursos.map { r ->
                 async {
@@ -52,10 +52,11 @@ fun PainelSindico(ir: (Destino) -> Unit) {
                     }.getOrNull()
                 }
             }
-            // Reservas, cobranças, pedidos e equipamentos têm rotas próprias, que devolvem a lista inteira.
+            // Reservas, cobranças, despesas, pedidos e equipamentos têm rotas próprias, que devolvem a lista inteira.
             val listas = listOf<Pair<String, suspend () -> Int>>(
                 "reservas" to { p.app.reservas.listar().size },
                 "cobrancas" to { p.app.cobrancas.listar().size },
+                "despesas" to { p.app.despesas.listar().size },
                 "vinculos" to { p.get("/api/aprovacoes" + p.filtro()).objetos().size },
                 "equipamentos" to { RepositorioRemotoDispositivo(p.app.api) { p.cond }.listar().size }
             ).map { (chave, ler) -> async { chave to runCatching { ler().toLong() }.getOrNull() } }

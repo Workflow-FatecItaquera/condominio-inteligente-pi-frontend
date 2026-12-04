@@ -99,7 +99,7 @@ class OcorrenciaViewModel(private val repositorio: RepositorioRemotoOcorrencia) 
     }
 
     private fun validar(edicao: Boolean): String? {
-        if (condominioId.trim().toLongOrNull() == null) return "Informe um número válido em Condomínio."
+        if (condominioId.trim().toLongOrNull() == null) return "Selecione o condomínio."
         if (categoria.isBlank()) return "Selecione Categoria."
         if (descricao.isBlank()) return "Informe Descrição."
         if (descricao.trim().length < 10) return "Descrição deve ter ao menos 10 caracteres."

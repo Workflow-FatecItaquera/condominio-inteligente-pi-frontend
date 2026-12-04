@@ -36,12 +36,13 @@ fun AcessoDoVisitante(estado: EstadoCentralPortaria, acoes: AcoesCentralPortaria
         if (!acoes.operaVisitas) {
             Text("Consulta. Quem autoriza, recusa e registra entradas é o porteiro.", color = CorTextoSecundario, fontSize = 13.sp)
         } else {
-            Text(proximoPasso(visita), color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
+            // O aviso de envio fica no texto: o mesmo estado cobre autorizar, recusar, entrada e saída.
+            Text(if (estado.registrandoVisita) "Registrando…" else proximoPasso(visita),
+                color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp)
             val livre = !estado.registrandoVisita
             val status = visita?.status
             val autorizar: @Composable (Modifier) -> Unit = { m ->
-                BotaoPrimario(if (estado.registrandoVisita) "Registrando…" else "Autorizar entrada",
-                    { visita?.let { acoes.autorizar(it.id) } }, livre && status == "AUTORIZADA", m)
+                BotaoPrimario("Autorizar entrada", { visita?.let { acoes.autorizar(it.id) } }, livre && status == "AUTORIZADA", m)
             }
             val recusar: @Composable (Modifier) -> Unit = { m ->
                 BotaoSecundario("Recusar entrada", { pendente = Operacao.RECUSA }, m,
