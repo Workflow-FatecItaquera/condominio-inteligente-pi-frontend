@@ -74,7 +74,7 @@ fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
         }
         ENCOMENDAS -> {
             val vm = cat.modelo<EncomendaViewModel>(s)
-            preparar { if (item is Encomenda) vm.editar(item) else { vm.novo(); vm.status = "Na portaria"; vm.recebidaEm = agora().toString() } }
+            preparar { if (item is Encomenda) vm.editar(item) else { vm.novo(); vm.status = "Na portaria"; vm.recebidaEm = agora().toString().take(16).replace('T', ' ') } }
             EncomendaFormularioScreen(vm, voltar, concluir)
         }
         OCORRENCIAS -> {

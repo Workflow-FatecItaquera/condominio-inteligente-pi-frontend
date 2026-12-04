@@ -31,7 +31,7 @@ fun VisitaFormularioScreen(viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoG
     val visitantes = cat[Servico.VISITANTES]
     val escolhido = visitantes.itens.filterIsInstance<Visitante>().firstOrNull { it.id?.toString() == viewModel.visitanteId }
     TelaBase(
-        if (cat.papel == Papel.MORADOR) "Agendar visita" else "Autorizar visita",
+        "Agendar visita",
         "Sem datas, a visita vale a partir de agora por 24 horas. A portaria confere a foto na chegada."
     ) {
         Column(

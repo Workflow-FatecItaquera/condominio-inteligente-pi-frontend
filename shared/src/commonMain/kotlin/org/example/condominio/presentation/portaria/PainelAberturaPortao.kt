@@ -93,7 +93,7 @@ private fun SituacaoDoComando(comando: ComandoAbertura, aoTentarNovamente: (() -
             "Aguarde a resposta.", progresso = true)
         is ComandoAbertura.Enviado -> Faixa(FundoNeutro, CorTexto, "gate",
             if (comando.simulado) "Pedido registrado (simulado)" else "Comando enviado",
-            comando.mensagem + " Abertura física não confirmada.", aoDispensar = aoDispensar)
+            comando.mensagem.trimEnd('.') + ".", aoDispensar = aoDispensar)
         is ComandoAbertura.Falhou -> Faixa(FundoErro, CorVermelho, "alert", comando.titulo, comando.detalhe,
             aoTentarNovamente = aoTentarNovamente, aoDispensar = aoDispensar)
         is ComandoAbertura.SemResposta -> Faixa(FundoAlerta, CorTexto, "alert", "Sem resposta do servidor",
