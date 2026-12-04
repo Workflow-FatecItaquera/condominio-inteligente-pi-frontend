@@ -2,6 +2,7 @@ package org.example.condominio.presentation.portaria
 
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDateTime
+import org.example.condominio.domain.model.STATUS_DE_VISITA_EM_ABERTO
 
 sealed interface Carga<out T> {
     data object Carregando : Carga<Nothing>
@@ -29,7 +30,8 @@ data class MovimentacaoDetectada(
     val recebidaEm: LocalDateTime?,
     val sensor: String,
     /** O LED da câmera foi acionado. Não significa que exista uma fotografia. */
-    val cameraAcionada: Boolean
+    val cameraAcionada: Boolean,
+    val tipo: String = "Movimentação detectada"
 )
 
 @Immutable
@@ -66,12 +68,17 @@ data class VisitanteEsperado(
     val autorizadoPor: String,
     val inicio: LocalDateTime?,
     val fim: LocalDateTime?,
-    /** Valor da API: AUTORIZADA, ENTRADA_REGISTRADA ou FINALIZADA. */
+    /** Valor da API: AUTORIZADA, LIBERADA_PELA_PORTARIA, ENTRADA_REGISTRADA ou FINALIZADA. */
     val status: String,
     val situacao: String,
     val entrada: LocalDateTime?,
     val saida: LocalDateTime?
 )
+
+val VisitanteEsperado.emAberto: Boolean get() = status in STATUS_DE_VISITA_EM_ABERTO
+
+/** Só uma visita liberada pela portaria, ou já com entrada registrada, acompanha o acionamento. */
+val VisitanteEsperado.podeAcionar: Boolean get() = status == "LIBERADA_PELA_PORTARIA" || status == "ENTRADA_REGISTRADA"
 
 /**
  * Estado do pedido de abertura. Não há estado de "portão aberto": o equipamento não confirma a execução.
@@ -127,8 +134,7 @@ data class EstadoCentralPortaria(
     val aberturas: Carga<Historico> = Carga.Carregando,
     val visitantes: Carga<List<VisitanteEsperado>> = Carga.Carregando,
     val comando: ComandoAbertura = ComandoAbertura.Ocioso,
-    val visitaDaAbertura: Long? = null,
-    /** Visita cuja fotografia está em comparação visual com a câmera demonstrativa. Só existe na tela. */
+    /** Visita selecionada pelo porteiro: é comparada com a câmera demonstrativa e recebe as ações. */
     val visitaEmConferencia: Long? = null,
     /** Falha da última atualização automática; os dados exibidos são os anteriores. */
     val falhaDeAtualizacao: String? = null,
@@ -136,15 +142,12 @@ data class EstadoCentralPortaria(
     val salvandoNome: Boolean = false,
     val erroNome: String? = null,
     val registrandoVisita: Boolean = false,
-    val avisoDeVisita: String? = null,
-    /**
-     * Visitas que o porteiro decidiu autorizar nesta tela, depois de comparar a fotografia. É uma etapa
-     * da operação, não um registro no servidor: a entrada efetiva e o pedido de abertura continuam sendo
-     * operações separadas. Perde-se ao sair da central.
-     */
-    val autorizadasPeloPorteiro: Set<Long> = emptySet()
+    val avisoDeVisita: String? = null
 ) {
     val selecionado: DispositivoPortaria? get() = dispositivos.valorOuNull?.firstOrNull { it.id == selecionadoId }
+    val visitaSelecionada: VisitanteEsperado? get() = visitantes.valorOuNull?.firstOrNull { it.id == visitaEmConferencia }
+    /** Visita que acompanha o pedido de acionamento: a selecionada, se já estiver liberada. */
+    val visitaDaAbertura: Long? get() = visitaSelecionada?.takeIf { it.podeAcionar }?.id
 }
 
 /** Ações da central. Ação nula = o perfil não a tem e o controle correspondente não aparece. */
@@ -154,16 +157,18 @@ class AcoesCentralPortaria(
     val renomear: ((dispositivoId: Long, novoNome: String) -> Unit)? = null,
     /** Chamada somente depois que o operador confirma o diálogo. */
     val solicitarAbertura: ((dispositivoId: Long) -> Unit)? = null,
-    val escolherVisitaDaAbertura: (visitaId: Long?) -> Unit = {},
-    /** Escolhe o visitante da comparação visual; não envia nada ao servidor. */
+    /** Escolhe o visitante; não envia nada ao servidor. */
     val conferir: (visitaId: Long?) -> Unit = {},
     val dispensarComando: () -> Unit = {},
     val carregarMais: (GrupoEvento) -> Unit = {},
     val registrarEntrada: (visitaId: Long) -> Unit = {},
     val registrarSaida: (visitaId: Long) -> Unit = {},
-    /** Decisão do porteiro de autorizar a visita escolhida. Não grava nada no servidor. */
+    /** Falso para quem apenas consulta: os botões de decisão, entrada e saída não aparecem. */
+    val operaVisitas: Boolean = true,
+    /** Decisão do porteiro de autorizar a visita; fica registrada no servidor. */
     val autorizar: (visitaId: Long) -> Unit = {},
     val recusar: (visitaId: Long, motivo: String) -> Unit = { _, _ -> },
     val dispensarAvisoDeVisita: () -> Unit = {},
-    val gerenciarEquipamentos: (() -> Unit)? = null
+    val gerenciarEquipamentos: (() -> Unit)? = null,
+    val abrirDispositivos: (() -> Unit)? = null
 )

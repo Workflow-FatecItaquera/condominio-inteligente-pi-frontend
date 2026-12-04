@@ -242,7 +242,7 @@ fun BotaoPrimario(texto: String, aoClicar: () -> Unit, habilitado: Boolean = tru
 }
 
 @Composable
-fun BotaoSecundario(texto: String, aoClicar: () -> Unit, modificador: Modifier = Modifier) {
+fun BotaoSecundario(texto: String, aoClicar: () -> Unit, modificador: Modifier = Modifier, habilitado: Boolean = true) {
     val acesso = LocalRotulo.current == CorFundo
     val fonte = remember { MutableInteractionSource() }
     val sobre by fonte.collectIsHoveredAsState()
@@ -250,13 +250,16 @@ fun BotaoSecundario(texto: String, aoClicar: () -> Unit, modificador: Modifier =
     val contorno = if (acesso) CorFundo else CorTerracota
     OutlinedButton(
         onClick = aoClicar,
+        enabled = habilitado,
         interactionSource = fonte,
-        modifier = modificador.fillMaxWidth().heightIn(min = 48.dp).mao(),
+        modifier = modificador.fillMaxWidth().heightIn(min = 48.dp).mao(habilitado),
         shape = FormaBotao,
-        border = BorderStroke(if (foco) 3.dp else 1.5.dp, if (acesso || foco || sobre) contorno else contorno.copy(alpha = .55f)),
+        border = BorderStroke(if (foco) 3.dp else 1.5.dp,
+            if (!habilitado) CorBorda else if (acesso || foco || sobre) contorno else contorno.copy(alpha = .55f)),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (acesso) CorFundo.copy(alpha = if (sobre) .18f else .06f) else if (sobre) CorAreiaClara else CorCampo,
-            contentColor = if (acesso) CorFundo else CorTerracota
+            contentColor = if (acesso) CorFundo else CorTerracota,
+            disabledContentColor = CorTextoSecundario
         )
     ) { Text(texto, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
 }

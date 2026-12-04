@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.repository.RepositorioRemotoVisita
 import org.example.condominio.domain.model.NovaVisita
+import org.example.condominio.domain.model.STATUS_DE_VISITA_EM_ABERTO
 import org.example.condominio.domain.model.Visita
 import org.example.condominio.domain.model.VisitaEsperada
 import org.example.condominio.util.paraInstanteUtcOuNull
@@ -22,7 +23,7 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
 
     /** Visitas em andamento primeiro, da mais próxima para a mais distante; depois o histórico, da mais recente. */
     override suspend fun buscar(): List<Visita> {
-        val (vigentes, encerradas) = repositorio.listar().partition { it.status in STATUS_VIGENTES }
+        val (vigentes, encerradas) = repositorio.listar().partition { it.status in STATUS_DE_VISITA_EM_ABERTO }
         return vigentes.sortedBy { it.inicioPrevisto } + encerradas.sortedByDescending { it.inicioPrevisto }
     }
 
@@ -106,6 +107,8 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
         }
     }
 
+    fun liberar(id: Long) = executar { repositorio.liberar(id); recarregar() }
+
     fun registrarEntrada(id: Long) = executar { repositorio.registrarEntrada(id); recarregar() }
 
     fun registrarSaida(id: Long) = executar { repositorio.registrarSaida(id); recarregar() }
@@ -122,10 +125,6 @@ class VisitaViewModel(private val repositorio: RepositorioRemotoVisita) : CrudVi
 
     @OptIn(kotlin.time.ExperimentalTime::class)
     private fun String.paraInstanteOuNull() = runCatching { kotlin.time.Instant.parse(this) }.getOrNull()
-
-    private companion object {
-        val STATUS_VIGENTES = setOf("AUTORIZADA", "ENTRADA_REGISTRADA")
-    }
 
     private fun executar(aoConcluir: () -> Unit = {}, acao: suspend () -> Unit) {
         if (carregando) return

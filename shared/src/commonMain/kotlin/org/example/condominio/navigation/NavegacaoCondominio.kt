@@ -18,6 +18,7 @@ import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.config.Servico.*
 import org.example.condominio.presentation.config.lembrarCatalogo
 import org.example.condominio.presentation.portaria.CentralPortariaTela
+import org.example.condominio.presentation.portaria.DispositivosPortariaTela
 import org.example.condominio.presentation.screens.auth.*
 import org.example.condominio.presentation.screens.equipamento.*
 import org.example.condominio.presentation.viewmodel.AuthViewModel
@@ -93,7 +94,8 @@ private fun SessaoCondominio(container: AppContainer) {
                     }
                 }else if(d.pagina in listOf(LISTA,DETALHE,FORMULARIO,AGENDA) && d.servico in CADASTROS) TelaDeCadastro(catalogo!!,d,::ir,::voltar)
                 else when(d.pagina){
-                    CENTRAL_PORTARIA -> CentralPortariaTela(::ir)
+                    CENTRAL_PORTARIA -> CentralPortariaTela(::ir, d.id)
+                    DISPOSITIVOS -> DispositivosPortariaTela(::ir)
                     EQUIPAMENTOS -> EquipamentosTela(::ir)
                     INICIO -> InicioPortal(::ir)
                     SERVICOS -> ServicosPortal(::ir)
@@ -103,6 +105,7 @@ private fun SessaoCondominio(container: AppContainer) {
                     PERFIL -> PerfilPortal(::ir)
                     PRIMEIRO_ACESSO -> VinculoPortal(::ir,::voltar,d.perfil)
                     SEGURANCA -> SenhaPortal()
+                    COMO_FUNCIONA -> ComoFuncionaPortal()
                     APROVACOES,FINANCAS -> GestaoPortal(d,::ir)
                     SITE_PUBLICO -> SiteTela({ir(Destino(INICIO))},{ir(Destino(INICIO))})
                     else -> InicioPortal(::ir)

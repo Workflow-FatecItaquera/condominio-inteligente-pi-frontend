@@ -67,7 +67,7 @@ class PortariaViewModel(
         paginas = mutableMapOf()
         estado = estado.copy(
             selecionadoId = id, disponibilidade = Carga.Carregando, movimentacoes = Carga.Carregando,
-            aberturas = Carga.Carregando, visitaDaAbertura = null, erroNome = null
+            aberturas = Carga.Carregando, erroNome = null
         )
     }
 
@@ -103,13 +103,8 @@ class PortariaViewModel(
         val convertidos = lista.map { it.paraPortaria() }
         estado = estado.copy(
             visitantes = Carga.Dados(convertidos),
-            // O servidor recusa o pedido ligado a uma visita recusada, cancelada ou encerrada.
-            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { escolhida ->
-                convertidos.any { it.id == escolhida && it.status in setOf("AUTORIZADA", "ENTRADA_REGISTRADA") }
-            },
-            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro.filter { id -> convertidos.any { it.id == id && it.status == "AUTORIZADA" } }.toSet(),
             visitaEmConferencia = estado.visitaEmConferencia?.takeIf { escolhida ->
-                convertidos.any { it.id == escolhida && it.status != "FINALIZADA" }
+                convertidos.any { it.id == escolhida && it.emAberto }
             }
         )
     }, { mensagem -> if (estado.visitantes !is Carga.Dados) estado = estado.copy(visitantes = Carga.Falha(mensagem)) })
@@ -129,21 +124,16 @@ class PortariaViewModel(
         viewModelScope.launch { atualizarSelecionado() }
     }
 
-    /** Escolhe a visita da comparação. Ela só acompanha o pedido de abertura se o porteiro já a autorizou. */
+    /** Escolhe a visita em atendimento. Ela só acompanha o pedido de abertura se já foi liberada. */
     fun conferir(visitaId: Long?) {
-        estado = estado.copy(visitaEmConferencia = visitaId, visitaDaAbertura = visitaId?.takeIf { it in estado.autorizadasPeloPorteiro })
+        estado = estado.copy(visitaEmConferencia = visitaId)
     }
 
-    /** Decisão do porteiro; só prepara os próximos passos e não envia nada ao servidor. */
-    fun autorizar(visitaId: Long) {
-        estado = estado.copy(
-            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro + visitaId,
-            visitaEmConferencia = visitaId, visitaDaAbertura = visitaId
-        )
-    }
-
-    fun escolherVisitaDaAbertura(id: Long?) {
-        estado = estado.copy(visitaDaAbertura = id)
+    /** Grava a decisão do porteiro. A entrada e o acionamento continuam sendo operações separadas. */
+    fun autorizar(visitaId: Long) = registrar { v ->
+        val liberada = v.liberar(visitaId)
+        estado = estado.copy(visitaEmConferencia = visitaId)
+        "Entrada autorizada: ${liberada.nome}. Se houver equipamento, peça o acionamento; depois registre a entrada."
     }
 
     fun dispensarComando() {
@@ -163,7 +153,7 @@ class PortariaViewModel(
             } catch (e: Exception) {
                 estadoDaFalha(dispositivoId, e)
             }
-            estado = estado.copy(comando = resultado, visitaDaAbertura = null)
+            estado = estado.copy(comando = resultado)
             atualizarSelecionado()
         }
     }
@@ -190,13 +180,8 @@ class PortariaViewModel(
 
     fun registrarSaida(visitaId: Long) = registrar { v -> "Saída registrada: ${v.registrarSaida(visitaId).nome}." }
 
-    fun recusar(visitaId: Long, motivo: String) {
-        estado = estado.copy(
-            autorizadasPeloPorteiro = estado.autorizadasPeloPorteiro - visitaId,
-            visitaDaAbertura = estado.visitaDaAbertura?.takeIf { it != visitaId }
-        )
+    fun recusar(visitaId: Long, motivo: String) =
         registrar { v -> "Entrada recusada: ${v.recusar(visitaId, motivo.trim()).nome}." }
-    }
 
     fun dispensarAvisoDeVisita() {
         estado = estado.copy(avisoDeVisita = null)

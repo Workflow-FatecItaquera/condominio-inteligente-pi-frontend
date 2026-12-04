@@ -1,6 +1,7 @@
 package org.example.condominio.presentation.portaria
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -65,10 +66,16 @@ private fun LinhaEvento(e: EventoPortaria) {
         Box(Modifier.size(34.dp).background(fundo, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Icone(e.tipo.icone(), tinta, Modifier.size(18.dp))
         }
+        var aberto by rememberSaveable(e.id) { mutableStateOf(false) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(e.titulo, color = CorTexto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             Text(e.em.comSegundos(), color = CorTextoSecundario, fontSize = 12.sp)
-            e.detalhes.forEach { Text(it, color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp) }
+            if (aberto) e.detalhes.forEach { Text(it, color = CorTextoSecundario, fontSize = 13.sp, lineHeight = 18.sp) }
+            if (e.detalhes.isNotEmpty()) Text(
+                if (aberto) "Ocultar detalhes" else "Ver detalhes",
+                Modifier.mao().clickable { aberto = !aberto }.padding(vertical = 6.dp),
+                color = CorTerracota, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }

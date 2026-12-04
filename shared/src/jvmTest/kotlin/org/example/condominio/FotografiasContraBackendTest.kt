@@ -168,7 +168,9 @@ class FotografiasContraBackendTest {
         assertEquals("Visitante com foto" to "AUTORIZADA", conferido.nome to conferido.status)
         assertContentEquals(segunda.bytes, porteiro.app.imagens.baixar(assertNotNull(conferido.foto)))
         assertNotNull(central.estado.selecionado?.ultimaMovimentacao)
-        central.escolherVisitaDaAbertura(visita.id)
+        central.autorizar(visita.id!!)
+        withTimeout(15_000) { while (central.estado.registrandoVisita) delay(50) }
+        assertEquals(visita.id, central.estado.visitaDaAbertura)
         central.solicitarAbertura(equipamento)
         withTimeout(15_000) { while (central.estado.comando is ComandoAbertura.Enviando) delay(50) }
         assertIs<ComandoAbertura.Enviado>(central.estado.comando)

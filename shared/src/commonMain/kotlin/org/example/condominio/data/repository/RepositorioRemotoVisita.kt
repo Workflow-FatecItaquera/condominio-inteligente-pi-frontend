@@ -27,6 +27,9 @@ class RepositorioRemotoVisita(private val api: ApiClient, private val condominio
 
     suspend fun recusar(id: Long, motivo: String): Visita = enviar("/$id/recusar", MotivoDeVisita(motivo), MotivoDeVisita.serializer())
 
+    /** Decisão do porteiro de autorizar a entrada; ela fica registrada no servidor. */
+    suspend fun liberar(id: Long): Visita = semCorpo("/$id/autorizar")
+
     suspend fun registrarEntrada(id: Long): Visita = semCorpo("/$id/entrada")
 
     suspend fun registrarSaida(id: Long): Visita = semCorpo("/$id/saida")

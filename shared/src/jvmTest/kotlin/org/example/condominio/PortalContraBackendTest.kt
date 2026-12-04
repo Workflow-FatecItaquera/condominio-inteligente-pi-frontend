@@ -108,6 +108,7 @@ class PortalContraBackendTest {
         val porteiro = entrar("porteiro@lumen.test")
         assertEquals(morador.app.sessao.condominio, porteiro.app.sessao.condominio)
         assertTrue(porteiro.app.visitas.esperadas("").any { it.id == visita.id })
+        assertEquals("LIBERADA_PELA_PORTARIA", porteiro.app.visitas.liberar(visita.id!!).status)
         assertEquals("ENTRADA_REGISTRADA", porteiro.app.visitas.registrarEntrada(visita.id!!).status)
         assertEquals("FINALIZADA", porteiro.app.visitas.registrarSaida(visita.id!!).status)
 

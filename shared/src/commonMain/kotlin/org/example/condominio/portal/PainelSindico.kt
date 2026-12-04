@@ -89,14 +89,4 @@ fun PainelSindico(ir: (Destino) -> Unit) {
         Secao("Primeiros passos")
         passos.forEach { (titulo, detalhe, destino) -> Linha(titulo, detalhe, destino.first) { ir(destino.second) } }
     }
-
-    Secao("Como funciona")
-    Painel(Modifier.fillMaxWidth()) {
-        listOf(
-            "1. Cadastre as unidades e as áreas comuns do condomínio.",
-            "2. Moradores e porteiros encontram o condomínio e pedem ingresso; você decide em Aprovações.",
-            "3. Aprovados, os moradores reservam áreas, relatam ocorrências e consultam as próprias cobranças.",
-            "4. O Lume Access é opcional: sem equipamentos, a portaria registra tudo manualmente."
-        ).forEach { Text(it, color = CorTexto, fontSize = 14.sp, lineHeight = 20.sp) }
-    }
 }

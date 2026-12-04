@@ -109,10 +109,13 @@ class PortariaContraBackendTest {
         vm.atualizarTudo()
         assertEquals("AUTORIZADA", situacao())
 
+        vm.autorizar(idVisita)
+        esperar { !vm.estado.registrandoVisita && situacao() == "LIBERADA_PELA_PORTARIA" }
+
         vm.registrarEntrada(idVisita)
         esperar { !vm.estado.registrandoVisita && situacao() == "ENTRADA_REGISTRADA" }
 
-        vm.escolherVisitaDaAbertura(idVisita)
+        assertEquals(idVisita, vm.estado.visitaDaAbertura)
         vm.solicitarAbertura(id)
         esperar { vm.estado.comando !is ComandoAbertura.Enviando }
         val enviado = assertIs<ComandoAbertura.Enviado>(vm.estado.comando)

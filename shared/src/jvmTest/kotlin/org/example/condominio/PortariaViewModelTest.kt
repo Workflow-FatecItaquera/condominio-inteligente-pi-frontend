@@ -46,6 +46,10 @@ class PortariaViewModelTest {
             else respostaDoComando to """{"id":9,"status":"FALHOU","mensagem":"Motivo informado pelo servidor."}"""
         caminho.endsWith("/comandos") -> 200 to """{"content":[],"total":0}"""
         caminho.endsWith("/visitas/esperadas") -> 200 to esperadas
+        caminho.endsWith("/visitas/7/autorizar") -> {
+            esperadas = esperadas.replace("AUTORIZADA", "LIBERADA_PELA_PORTARIA")
+            200 to """{"id":7,"nome":"Ana","status":"LIBERADA_PELA_PORTARIA"}"""
+        }
         else -> 404 to "{}"
     }
 
@@ -136,6 +140,18 @@ class PortariaViewModelTest {
         esperadas = visita("FINALIZADA")
         vm.atualizarTudo()
         assertNull(vm.estado.visitaEmConferencia)
+    }
+
+    @Test
+    fun autorizacaoDoPorteiroEGravadaNoServidorAntesDeAcompanharOAcionamento() = runBlocking<Unit> {
+        esperadas = """[{"id":7,"nome":"Ana","unidade":"A 101","status":"AUTORIZADA"}]"""
+        val vm = modelo()
+        vm.atualizarTudo()
+        vm.autorizar(7)
+        esperar { !vm.estado.registrandoVisita }
+        assertTrue("POST /api/condominios/1/visitas/7/autorizar" in pedidos, pedidos.toString())
+        assertEquals("LIBERADA_PELA_PORTARIA", vm.estado.visitantes.valorOuNull?.single()?.status)
+        assertEquals(7L, vm.estado.visitaDaAbertura)
     }
 
     @Test

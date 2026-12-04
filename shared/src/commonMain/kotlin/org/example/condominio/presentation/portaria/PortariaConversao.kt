@@ -27,8 +27,11 @@ fun EventoDispositivo.paraMovimentacao() = MovimentacaoDetectada(
     noDispositivo = if (horarioDisponivel) timestamp?.paraDataHoraOuNull() else null,
     recebidaEm = receivedAt.noFusoLocal(),
     sensor = sensor,
-    cameraAcionada = cameraTriggered
+    cameraAcionada = cameraTriggered,
+    tipo = nomeDoEvento(eventType)
 )
+
+private fun nomeDoEvento(tipo: String) = if (tipo == "MOTION_DETECTED" || tipo.isBlank()) "Movimentação detectada" else tipo
 
 fun Dispositivo.paraPortaria(): DispositivoPortaria = DispositivoPortaria(
     id = id,
@@ -68,8 +71,9 @@ fun EventoDispositivo.paraHistorico(): EventoPortaria {
         id = "m$id",
         tipo = TipoEventoPortaria.MOVIMENTACAO,
         em = m.recebidaEm,
-        titulo = if (eventType == "MOTION_DETECTED") "Movimentação detectada" else eventType,
+        titulo = m.tipo,
         detalhes = listOf(
+            "Registro nº $id · tipo $eventType",
             "Horário no equipamento: " + (m.noDispositivo?.comSegundos() ?: "não informado"),
             "Recebido pelo servidor: " + m.recebidaEm.comSegundos(),
             "Sensor $sensor · " + if (cameraTriggered) "LED da câmera acionado (sem fotografia)" else "câmera não acionada"
@@ -92,6 +96,7 @@ fun ComandoDispositivo.paraHistorico(): EventoPortaria {
     return EventoPortaria(
         id = "c$id", tipo = tipo, em = solicitadoEm.noFusoLocal(), titulo = titulo,
         detalhes = listOfNotNull(
+            "Pedido nº $id",
             "Solicitado por $solicitadoPor" + (visitaId?.let { " · visita nº $it" } ?: ""),
             mensagem.ifBlank { motivoFalha.orEmpty() }.ifBlank { null }
         )

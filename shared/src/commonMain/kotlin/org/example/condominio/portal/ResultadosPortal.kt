@@ -23,7 +23,7 @@ import org.example.condominio.presentation.components.*
 internal fun Situacao(texto:String) {
     if(texto.isBlank()) return
     val (fundo,tinta)=when(texto) {
-        "Aprovada","Aprovado","Autorizado","Autorizada","Ativado","Paga","Conferido","Resolvida","Ativa","Publicado" -> Color(0xFFE3EAD8) to Color(0xFF415B39)
+        "Aprovada","Aprovado","Autorizado","Autorizada","Liberado","Liberada pela portaria","Ativado","Paga","Conferido","Resolvida","Ativa","Publicado" -> Color(0xFFE3EAD8) to Color(0xFF415B39)
         "Vencida","Recusada","Recusado","Cancelada","Desativado","Indisponível" -> Color(0xFFF5DDD1) to CorVermelho
         else -> Color(0xFFF5E6D0) to CorTexto
     }

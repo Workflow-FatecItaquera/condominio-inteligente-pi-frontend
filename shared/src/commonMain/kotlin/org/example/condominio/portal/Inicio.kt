@@ -21,7 +21,6 @@ fun InicioPortal(ir:(Destino)->Unit){
     Pagina {
         Cabecalho("Olá, ${p.me.texto("nome").substringBefore(' ')}.",
             "Sua conta está pronta. Entre num condomínio ou cadastre o seu.".takeIf { semCondominio })
-        SeletorCondominioAtivo()
         if(semCondominio) {
             val pedido=links.any{it.texto("status")=="Aguardando"}
             val recusado=!pedido && links.any{it.texto("status")=="Recusado"}
@@ -36,7 +35,7 @@ fun InicioPortal(ir:(Destino)->Unit){
         when(p.papel){
             MORADOR -> if(unidade!=null) Destaque(unidade.texto("unidade"),"Ver detalhes","Minha unidade") {ir(Destino(DETALHE,"apartamentos",unidade.id("apartamentoId")))}
                 else Destaque(if(links.any{it.texto("status")=="Aguardando"})"Vínculo em análise" else "Vincule sua unidade","Consultar vínculo"){ir(Destino(PRIMEIRO_ACESSO))}
-            PORTARIA -> Destaque("Central de portaria","Abrir a central"){ir(Destino(CENTRAL_PORTARIA))}
+            PORTARIA -> Destaque("Controle de acesso","Atender a portaria"){ir(Destino(CENTRAL_PORTARIA))}
             SINDICO -> PainelSindico(ir)
             null -> {}
         }
@@ -66,6 +65,7 @@ fun InicioPortal(ir:(Destino)->Unit){
             val itens=ids.mapNotNull(p::modulo)
             if(itens.isNotEmpty()) { Secao(titulo);Grade(itens){ m->Atalho(m.texto("titulo"),m.texto("icone"),{ir(Destino(LISTA,m.texto("id")))}) } }
         }
+        Linha("Como funciona","O que você faz neste condomínio","flag"){ir(Destino(COMO_FUNCIONA))}
         BotaoSecundario("Ver todos os serviços",{ir(Destino(SERVICOS))},Modifier.widthIn(max=360.dp))
     }
 }

@@ -3,8 +3,11 @@ package org.example.condominio.portal
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -54,24 +57,19 @@ private enum class Etapa { COMECAR, MEUS, ACOMPANHAR, FORMULARIO }
 fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit,perfil:String?=null){
     val p=LocalPortal.current;val escopo=rememberCoroutineScope()
     val meus=p.me.lista("vinculos")
+    val pendentes=meus.filter { it.texto("status")!="Aprovado" }
     var etapa by remember(perfil){mutableStateOf(when(perfil){
         "MEUS"->Etapa.MEUS;"COMECAR"->Etapa.COMECAR;"MORADOR","PORTARIA"->Etapa.FORMULARIO
         else->if(meus.isEmpty())Etapa.COMECAR else Etapa.ACOMPANHAR })}
     var funcao by remember(perfil){mutableStateOf(if(perfil=="PORTARIA")"PORTARIA" else "MORADOR")}
     var veioDaEscolha by remember{mutableStateOf(false)}
     var anterior by remember{mutableStateOf<Etapa?>(null)}
-    var busca by remember{mutableStateOf("")};var termo by remember{mutableStateOf("")}
-    var cond by remember{mutableStateOf("")};var unidade by remember(cond){mutableStateOf("")}
-    var enviando by remember{mutableStateOf(false)};var erroEnvio by remember{mutableStateOf<String?>(null)}
     var atualizando by remember{mutableStateOf(false)};var resultado by remember{mutableStateOf<ResultadoDaAtualizacao?>(null)}
     var avisar by remember{mutableStateOf(false)}
-    // A busca só vai ao servidor depois de uma pausa na digitação.
-    LaunchedEffect(busca){ if(busca.isNotEmpty())delay(350);termo=busca }
     val abrir:(Long)->Unit={id->p.usarCondominio(id);ir(Destino(INICIO))}
-    val morador=funcao=="MORADOR"
 
     fun irPara(nova:Etapa){anterior=etapa;etapa=nova}
-    fun escolher(papel:String){funcao=papel;veioDaEscolha=true;cond="";busca="";termo="";etapa=Etapa.FORMULARIO}
+    fun escolher(papel:String){funcao=papel;veioDaEscolha=true;etapa=Etapa.FORMULARIO}
     fun atualizar(){
         if(atualizando)return
         atualizando=true;resultado=null
@@ -83,79 +81,159 @@ fun VinculoPortal(ir:(Destino)->Unit,voltar:()->Unit,perfil:String?=null){
             finally{atualizando=false}
         }
     }
+
+    @Composable
+    fun comoComecar(aoVoltar:(()->Unit)?)=ComoDesejaComecar(
+        {escolher("MORADOR")},{escolher("PORTARIA")},{ir(Destino(FORMULARIO,"condominios"))},
+        {ir(Destino(PERFIL))},p.app.sessao::encerrar,aoVoltar)
+
+    @Composable
+    fun pedidos(lista:List<LinhaJson>){
+        lista.takeIf { it.isNotEmpty() }?.let { itens->
+            Grade(itens,320){ pedido->AcompanhamentoDoPedido(pedido,abrir){ escolher(if("PORTARIA" in pedido.strings("papeis"))"PORTARIA" else "MORADOR") } }
+        }
+        resultado?.let { Aviso(it.texto,it.tipo) }
+        BotaoSecundario(if(atualizando)"Atualizando…" else "Atualizar situação",{atualizar()},Modifier.widthIn(max=360.dp))
+    }
+
+    when(etapa){
+        Etapa.COMECAR->{
+            val retorno=anterior
+            comoComecar(when{ retorno!=null->{ { etapa=retorno } }; p.condominios.isNotEmpty()->voltar; else->null })
+        }
+        Etapa.MEUS->{
+            val itens=condominiosDoAcesso(p.me)
+            if(itens.isEmpty() && meus.isEmpty())comoComecar(null)
+            else MeusCondominios(itens,p.app.sessao.condominio,abrir,{irPara(Etapa.COMECAR)},{ir(Destino(PERFIL))},p.app.sessao::encerrar){
+                if(pendentes.isNotEmpty()){
+                    Secao("Solicitações sem acesso")
+                    pedidos(pendentes)
+                }
+            }
+        }
+        Etapa.ACOMPANHAR->Pagina{
+            Cabecalho("Minhas solicitações","Acompanhe os pedidos de ingresso e abra os condomínios já aprovados.")
+            if(meus.isEmpty())Aviso("Você ainda não enviou nenhuma solicitação.",TipoAviso.INFORMACAO)
+            pedidos(meus)
+            BotaoPrimario("Adicionar condomínio",{irPara(Etapa.COMECAR)},modificador=Modifier.widthIn(max=360.dp))
+            BotaoSecundario("Voltar para Meus condomínios",{resultado=null;irPara(Etapa.MEUS)},Modifier.widthIn(max=360.dp))
+        }
+        Etapa.FORMULARIO->PedidoDeIngresso(funcao=="MORADOR",
+            aoEnviar={resultado=null;etapa=Etapa.ACOMPANHAR;avisar=true},
+            aoVoltar={if(veioDaEscolha)etapa=Etapa.COMECAR else voltar()})
+    }
+    if(avisar)MensagemDialogo("Solicitação enviada!","O responsável pelo condomínio analisará seu pedido de ingresso. Você poderá acessar os recursos do condomínio após a aprovação.",{avisar=false},"Acompanhar solicitação")
+}
+
+/** Busca o condomínio, confirma o perfil pretendido e, para morador, a unidade cadastrada pelo síndico. */
+@Composable
+private fun PedidoDeIngresso(morador:Boolean,aoEnviar:()->Unit,aoVoltar:()->Unit){
+    val p=LocalPortal.current;val escopo=rememberCoroutineScope()
+    val meus=p.me.lista("vinculos")
+    var busca by remember{mutableStateOf("")};var termo by remember{mutableStateOf("")}
+    var escolhido by remember{mutableStateOf<LinhaJson?>(null)}
+    var bloco by remember(escolhido){mutableStateOf("")};var unidade by remember(escolhido){mutableStateOf("")}
+    var enviando by remember{mutableStateOf(false)};var erroEnvio by remember{mutableStateOf<String?>(null)}
+    // A busca só vai ao servidor depois de uma pausa na digitação.
+    LaunchedEffect(busca){ if(busca.isNotEmpty())delay(350);termo=busca }
+    val condominioId=escolhido?.texto("id").orEmpty()
+
     fun enviar(){
         if(enviando)return
         enviando=true
         escopo.launch{
             try{
-                p.enviar(HttpMethod.Post,"/api/vinculos",if(morador)mapOf("apartamentoId" to unidade) else mapOf("condominioId" to cond,"papel" to "PORTARIA"))
+                p.enviar(HttpMethod.Post,"/api/vinculos",if(morador)mapOf("apartamentoId" to unidade) else mapOf("condominioId" to condominioId,"papel" to "PORTARIA"))
                 // O pedido já foi aceito: se só a releitura falhar, a navegação principal tenta de novo.
                 try{p.carregar()}catch(e:CancellationException){throw e}catch(e:Exception){p.versao++}
-                cond="";busca="";termo="";resultado=null;etapa=Etapa.ACOMPANHAR;avisar=true
+                aoEnviar()
             }catch(e:CancellationException){throw e}
             catch(e:Exception){erroEnvio=e.mensagemDoIngresso()}
             finally{enviando=false}
         }
     }
 
-    when(etapa){
-        Etapa.COMECAR->{
-            val retorno=anterior
-            ComoDesejaComecar({escolher("MORADOR")},{escolher("PORTARIA")},{ir(Destino(FORMULARIO,"condominios"))},
-                aoVoltar=retorno?.let { destino->{etapa=destino} })
-        }
-        Etapa.MEUS->{
-            val itens=condominiosDoAcesso(p.me)
-            if(itens.isEmpty())ComoDesejaComecar({escolher("MORADOR")},{escolher("PORTARIA")},{ir(Destino(FORMULARIO,"condominios"))})
-            else MeusCondominios(itens,p.app.sessao.condominio,abrir,{irPara(Etapa.COMECAR)},{irPara(Etapa.ACOMPANHAR)})
-        }
-        Etapa.ACOMPANHAR->Pagina{
-            Cabecalho("Minhas solicitações","Acompanhe os pedidos de ingresso e abra os condomínios já aprovados.")
-            if(meus.isEmpty())Aviso("Você ainda não enviou nenhuma solicitação.",TipoAviso.INFORMACAO)
-            meus.forEach { AcompanhamentoDoPedido(it,abrir) }
-            resultado?.let { Aviso(it.texto,it.tipo) }
-            BotaoSecundario(if(atualizando)"Atualizando…" else "Atualizar situação",{atualizar()},Modifier.widthIn(max=360.dp))
-            BotaoPrimario("Participar de outro condomínio",{irPara(Etapa.COMECAR)},modificador=Modifier.widthIn(max=360.dp))
-        }
-        Etapa.FORMULARIO->Pagina{
-            Cabecalho(if(morador)"Participar como morador" else "Participar como porteiro",
-                if(morador)"Busque o condomínio, escolha a sua unidade e envie o pedido. O responsável analisa cada solicitação."
-                else "Busque o condomínio onde trabalha e envie o pedido. Porteiros não informam apartamento.")
-            CampoTexto("Buscar condomínio",busca,{busca=it;cond=""},"Nome, bairro ou cidade")
+    Pagina{
+        Cabecalho(if(morador)"Participar como morador" else "Participar como porteiro",
+            if(morador)"Encontre o condomínio, indique a sua unidade e envie o pedido."
+            else "Encontre o condomínio onde trabalha e envie o pedido. Porteiros não informam apartamento.")
+        val condominio=escolhido
+        if(condominio==null){
+            CampoTexto("Buscar condomínio",busca,{busca=it},"Nome, bairro ou cidade")
             Remoto("/api/primeiro-acesso/condominios?q=${termo.url()}"){d->
                 val achados=d.objetos()
-                if(achados.isEmpty())Text("Nenhum condomínio encontrado com esse nome.")
-                else CampoSelecao("Condomínio",cond,achados.map{it.texto("id") to listOf(it.texto("nome"),it.texto("bairro"),it.texto("cidade")).filter(String::isNotBlank).joinToString(" · ")},{cond=it})
+                if(achados.isEmpty())EstadoVazio("Nenhum condomínio encontrado","Confira o nome ou tente pelo bairro ou pela cidade.")
+                else Grade(achados,320){ c->ResultadoDaBusca(c){escolhido=c} }
             }
-            if(cond.isNotBlank()){
-                if(!veioDaEscolha&&perfil!="MORADOR"&&perfil!="PORTARIA")CampoSelecao("Participar como",funcao,listOf("MORADOR" to "Morador","PORTARIA" to "Porteiro"),{funcao=it;unidade=""})
-                if(morador)Remoto("/api/primeiro-acesso/condominios/$cond/apartamentos"){d->CampoSelecao("Apartamento",unidade,d.objetos().filterNot { item -> meus.any { it.texto("apartamentoId")==item.texto("id") && it.texto("status") in listOf("Aguardando","Aprovado") } }.map { it.texto("id") to it.texto("nome") },{unidade=it})}
+        }else{
+            Painel(Modifier.fillMaxWidth()){
+                Row(horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                    FotoDoCondominio(condominio.fotoDoCondominio(),condominio.texto("nome"))
+                    Column(Modifier.weight(1f)){
+                        Text(condominio.texto("nome"),color=CorTexto,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                        Text(condominio.localDoCondominio(),color=CorTextoSecundario,fontSize=13.sp)
+                        Text("Perfil solicitado: "+if(morador)"Morador" else "Porteiro",color=CorTexto,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                }
+                if(morador)Remoto("/api/primeiro-acesso/condominios/$condominioId/apartamentos"){d->
+                    val todas=d.objetos()
+                    val livres=todas.filterNot { item->meus.any { it.texto("apartamentoId")==item.texto("id") && it.texto("status") in listOf("Aguardando","Aprovado") } }
+                    when{
+                        todas.isEmpty()->Aviso("Este condomínio ainda não cadastrou unidades. Peça ao síndico para cadastrar a sua e tente novamente.",TipoAviso.ATENCAO)
+                        livres.isEmpty()->Aviso("Você já tem pedido ou acesso em todas as unidades deste condomínio.",TipoAviso.INFORMACAO)
+                        else->{
+                            val blocos=livres.map { it.texto("bloco") }.distinct()
+                            val blocoAtual=bloco.ifBlank { blocos.singleOrNull().orEmpty() }
+                            CampoSelecao("Bloco",blocoAtual,blocos.map { it to it },{bloco=it;unidade=""})
+                            if(blocoAtual.isNotBlank())CampoSelecao("Apartamento",unidade,
+                                livres.filter { it.texto("bloco")==blocoAtual }.map { it.texto("id") to it.texto("numero") },{unidade=it})
+                        }
+                    }
+                }
+                BotaoSecundario("Escolher outro condomínio",{escolhido=null},Modifier.widthIn(max=360.dp))
             }
-            BotaoPrimario(if(enviando)"Enviando…" else "Solicitar ingresso",{enviar()},cond.isNotBlank() && (!morador || unidade.isNotBlank()) && !enviando,Modifier.widthIn(max=360.dp))
-            BotaoSecundario("Voltar",{if(veioDaEscolha)etapa=Etapa.COMECAR else voltar()},Modifier.widthIn(max=360.dp))
+            BotaoPrimario(if(enviando)"Enviando…" else "Solicitar ingresso",{enviar()},(!morador || unidade.isNotBlank()) && !enviando,Modifier.widthIn(max=360.dp))
         }
+        BotaoSecundario("Voltar",aoVoltar,Modifier.widthIn(max=360.dp))
     }
     erroEnvio?.let { MensagemDialogo("Não foi possível enviar o pedido",it,{erroEnvio=null}) }
-    if(avisar)MensagemDialogo("Solicitação enviada!","O responsável pelo condomínio analisará seu pedido de ingresso. Você poderá acessar os recursos do condomínio após a aprovação.",{avisar=false},"Acompanhar solicitação")
+}
+
+/** Só identificação: nome, localização e foto. Nada sobre quem mora lá. */
+@Composable
+private fun ResultadoDaBusca(c:LinhaJson,escolher:()->Unit){
+    Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao,CorCampo,acao=escolher).padding(14.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+        FotoDoCondominio(c.fotoDoCondominio(),c.texto("nome"),Modifier.size(60.dp))
+        Column(Modifier.weight(1f)){
+            Text(c.texto("nome"),color=CorTexto,fontSize=16.sp,fontWeight=FontWeight.Bold)
+            Text(c.localDoCondominio(),color=CorTextoSecundario,fontSize=13.sp)
+            Text("Selecionar",color=CorTerracota,fontSize=13.sp,fontWeight=FontWeight.Bold)
+        }
+    }
 }
 
 /** Situação real informada pelo servidor; só um acesso aprovado abre o condomínio. */
 @Composable
-private fun AcompanhamentoDoPedido(v:LinhaJson,abrir:(Long)->Unit){
+private fun AcompanhamentoDoPedido(v:LinhaJson,abrir:(Long)->Unit,pedirDeNovo:()->Unit){
+    val p=LocalPortal.current
     val situacao=v.texto("status")
-    val papeis=v.strings("papeis").joinToString(", "){ when(it){"PORTARIA"->"Porteiro";"MORADOR"->"Morador";"SINDICO"->"Síndico";else->it} }
+    val papeis=v.strings("papeis").joinToString(", "){ n->Papel.entries.find { it.name==n }?.titulo ?: n }
+    val unidade=v.texto("unidade").takeIf { v.texto("apartamentoId").isNotBlank() }
     Painel(Modifier.fillMaxWidth()){
         Secao(v.texto("condominio"))
-        Text(listOf(papeis,v.texto("unidade").takeIf { it!="Portaria" }.orEmpty()).filter(String::isNotBlank).joinToString(" · "),color=CorTextoSecundario)
-        when(situacao){
-            "Aguardando"->Aviso("Aguardando aprovação",TipoAviso.ATENCAO)
-            "Aprovado"->Aviso("Aprovada",TipoAviso.CONFIRMACAO)
-            "Recusado"->Aviso("Recusada",TipoAviso.ERRO)
-            else->Aviso(situacao,TipoAviso.INFORMACAO)
+        Text("Perfil solicitado: $papeis",color=CorTexto,fontSize=14.sp)
+        unidade?.let { Text("Unidade: $it",color=CorTexto,fontSize=14.sp) }
+        val explicacao=when(situacao){
+            "Aguardando"->{ Aviso("Aguardando aprovação",TipoAviso.ATENCAO);"O responsável ainda não decidiu. Os dados do condomínio só aparecem depois da aprovação." }
+            "Aprovado"->{ Aviso("Aprovada",TipoAviso.CONFIRMACAO);"O acesso está liberado nesta conta." }
+            "Recusado"->{ Aviso("Recusada",TipoAviso.ERRO);"O pedido não foi aceito. Confira os dados com o responsável e, se quiser, envie outro." }
+            else->{ Aviso(situacao,TipoAviso.INFORMACAO);"" }
         }
+        if(explicacao.isNotBlank())Text(explicacao,color=CorTextoSecundario,fontSize=13.sp,lineHeight=18.sp)
         val id=v.id("condominioId")
-        val p=LocalPortal.current
-        if(situacao=="Aprovado" && p.condominios.any { it.id()==id })BotaoSecundario("Abrir este condomínio",{id?.let(abrir)},Modifier.widthIn(max=360.dp))
+        if(situacao=="Aprovado" && p.condominios.any { it.id()==id })BotaoSecundario("Abrir este condomínio",{id?.let(abrir)})
+        if(situacao=="Recusado")BotaoSecundario("Fazer novo pedido",pedirDeNovo)
     }
 }
 

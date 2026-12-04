@@ -4,13 +4,23 @@ import kotlinx.serialization.json.JsonObject
 import org.example.condominio.data.remote.ApiException
 import org.example.condominio.data.remote.mensagemAmigavel
 import org.example.condominio.data.session.Papel
+import org.example.condominio.domain.model.referenciaDeFoto
 import org.example.condominio.portal.*
 import org.example.condominio.presentation.components.TipoAviso
 
 /** Um condomínio que a conta acessa hoje, como a tela "Meus condomínios" o mostra. */
 data class CondominioDoAcesso(
-    val id: Long, val nome: String, val perfis: List<Papel>, val unidade: String?, val emVerificacao: Boolean
+    val id: Long, val nome: String, val perfis: List<Papel>, val unidade: String?, val emVerificacao: Boolean,
+    val local: String = "", val foto: String? = null
 )
+
+/** "Bairro · Cidade/UF" com o que a API tiver informado. */
+fun LinhaJson.localDoCondominio(): String {
+    val cidade = listOf(texto("cidade"), texto("uf")).filter(String::isNotBlank).joinToString("/")
+    return listOf(texto("bairro"), cidade).filter(String::isNotBlank).joinToString(" · ")
+}
+
+fun LinhaJson.fotoDoCondominio(): String? = referenciaDeFoto(texto("fotoUrl").ifBlank { null }, texto("fotoVersao"))
 
 /** Monta a lista a partir de GET /api/usuarios/me: `condominios` (só os que dão acesso) e `vinculos` (unidades). */
 fun condominiosDoAcesso(me: JsonObject): List<CondominioDoAcesso> {
@@ -21,7 +31,8 @@ fun condominiosDoAcesso(me: JsonObject): List<CondominioDoAcesso> {
         val unidades = vinculos
             .filter { it.texto("status") == "Aprovado" && it.id("condominioId") == id && it.id("apartamentoId") != null }
             .map { it.texto("unidade") }.filter(String::isNotBlank).distinct()
-        CondominioDoAcesso(id, c.texto("nome"), perfis, unidades.joinToString(", ").ifBlank { null }, c.texto("statusVerificacao") == "PENDENTE")
+        CondominioDoAcesso(id, c.texto("nome"), perfis, unidades.joinToString(", ").ifBlank { null }, c.texto("statusVerificacao") == "PENDENTE",
+            c.localDoCondominio(), c.fotoDoCondominio())
     }
 }
 

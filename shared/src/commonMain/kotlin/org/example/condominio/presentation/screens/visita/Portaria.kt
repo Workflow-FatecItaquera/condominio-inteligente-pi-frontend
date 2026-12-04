@@ -16,12 +16,12 @@ import org.example.condominio.presentation.config.Servico
 import org.example.condominio.presentation.viewmodel.VisitaViewModel
 import org.example.condominio.util.instanteFormatado
 
-private val Papel.operaPortaria get() = this == Papel.PORTARIA || this == Papel.SINDICO
+private val Papel.consultaPortaria get() = this == Papel.PORTARIA || this == Papel.SINDICO
 
 @Composable
 fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
     val cat = LocalCatalogo.current
-    if (!cat.papel.operaPortaria) return
+    if (!cat.papel.consultaPortaria) return
     val vm = cat.modelo<VisitaViewModel>(Servico.VISITAS)
     LaunchedEffect(vm) { vm.carregarEsperadas() }
     Painel(Modifier.fillMaxWidth()) {
@@ -52,15 +52,16 @@ fun AcoesDaVisita(visita: Visita) {
     val id = visita.id ?: return
     var acao by remember(id) { mutableStateOf<String?>(null) }
     var texto by remember(acao) { mutableStateOf("") }
-    val portaria = cat.papel.operaPortaria
-    if (visita.status == "AUTORIZADA") {
-        if (portaria) {
-            BotaoPrimario("Registrar entrada", { acao = "Registrar entrada" }, !vm.carregando)
-            BotaoSecundario("Recusar entrada", { acao = "Recusar entrada" })
-        }
-        if (cat.papel != Papel.PORTARIA) BotaoSecundario("Cancelar autorização", { acao = "Cancelar autorização" })
+    // Decidir e registrar acesso é do porteiro; o síndico e o morador consultam e cancelam.
+    val porteiro = cat.papel == Papel.PORTARIA
+    if (porteiro) when (visita.status) {
+        "AUTORIZADA" -> BotaoPrimario(if (vm.carregando) "Registrando…" else "Autorizar entrada", { vm.liberar(id) }, !vm.carregando)
+        "LIBERADA_PELA_PORTARIA" -> BotaoPrimario("Registrar entrada", { acao = "Registrar entrada" }, !vm.carregando)
+        "ENTRADA_REGISTRADA" -> BotaoPrimario("Registrar saída", { acao = "Registrar saída" }, !vm.carregando)
     }
-    if (visita.status == "ENTRADA_REGISTRADA" && portaria) BotaoPrimario("Registrar saída", { acao = "Registrar saída" }, !vm.carregando)
+    if (porteiro && (visita.status == "AUTORIZADA" || visita.status == "LIBERADA_PELA_PORTARIA"))
+        BotaoSecundario("Recusar entrada", { acao = "Recusar entrada" })
+    if (!porteiro && visita.status == "AUTORIZADA") BotaoSecundario("Cancelar autorização", { acao = "Cancelar autorização" })
     acao?.let { operacao ->
         AlertDialog(
             onDismissRequest = { acao = null },

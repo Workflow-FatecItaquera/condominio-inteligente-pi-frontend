@@ -44,6 +44,9 @@ class Portal(val app:AppContainer) {
     suspend fun get(path:String)=enviar(HttpMethod.Get,path)
     val condominios get()=me.lista("condominios")
     val condominioAtivo get()=condominios.firstOrNull { it.id()==app.sessao.condominio }
+    /** Unidade aprovada do morador no condomínio em uso. */
+    val unidadeAtiva get()=me.lista("vinculos").filter { it.texto("status")=="Aprovado" && it.id("condominioId")==app.sessao.condominio && it.id("apartamentoId")!=null }
+        .map { it.texto("unidade") }.distinct().joinToString(", ").ifBlank { null }
     /** Porteiro ou síndico no condomínio em uso. O servidor confere de novo cada operação. */
     val acessaPortaria get()=papeisEm(condominioAtivo).any { it==Papel.PORTARIA || it==Papel.SINDICO }
     val gerenciaEquipamentos get()=Papel.SINDICO in papeisEm(condominioAtivo)

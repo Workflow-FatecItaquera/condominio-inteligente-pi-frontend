@@ -15,7 +15,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import org.example.condominio.data.session.Papel
 import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.portal.*
@@ -23,7 +25,13 @@ import org.example.condominio.portal.*
 private data class Link(val texto: String, val icone: String, val destino: Destino)
 private val principais = listOf(Link("Início","home",Destino(INICIO)), Link("Serviços","grid",Destino(SERVICOS)), Link("Meu perfil","person",Destino(PERFIL)))
 private val linkPortaria = Link("Portaria","gate",Destino(CENTRAL_PORTARIA))
+private val linkDispositivos = Link("Dispositivos","camera",Destino(DISPOSITIVOS))
 private val linkEquipamentos = Link("Equipamentos","camera",Destino(EQUIPAMENTOS))
+private val linkPerfil = Link("Meu perfil","person",Destino(PERFIL))
+private val linkCondominios = Link("Meus condomínios","building",Destino(PRIMEIRO_ACESSO,perfil="MEUS"))
+private val linkComoFunciona = Link("Como funciona","flag",Destino(COMO_FUNCIONA))
+private val linkSair = Link("Sair","exit",Destino(BOAS_VINDAS))
+private val daConta = listOf(linkCondominios, linkComoFunciona)
 
 @Composable
 private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destino) -> Unit) {
@@ -47,6 +55,22 @@ private fun LinkMenu(link: Link, ativo: Boolean, escuro: Boolean, abrir: (Destin
     }
 }
 
+/** Condomínio, perfil e unidade em uso, sempre à vista, com a troca a um toque. */
+@Composable
+private fun FaixaDoCondominio(nome: String, contexto: String, compacto: Boolean, trocar: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(CorAreiaSuave).padding(horizontal = if (compacto) 12.dp else 24.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icone("building", CorTerracota, Modifier.size(18.dp))
+        Column(Modifier.weight(1f)) {
+            Text(nome, color = CorTexto, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (contexto.isNotBlank()) Text(contexto, color = CorTextoSecundario, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        TextButton(onClick = trocar, modifier = Modifier.mao()) {
+            Text(if (compacto) "Trocar" else "Trocar condomínio", color = CorTerracota, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
 @Composable
 fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos: SnackbarHostState = remember { SnackbarHostState() }, conteudo: @Composable () -> Unit) {
     val cat = LocalPortal.current
@@ -56,9 +80,17 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
     val perfil = cat.papel?.titulo.orEmpty()
     val plataforma=LocalPlataforma.current
     var menuAberto by remember { mutableStateOf(false) }
+    var contaAberta by remember { mutableStateOf(false) }
     var busca by remember { mutableStateOf("") }
     fun ativo(link:Link) = atual==link.destino || link.destino.pagina==SERVICOS && atual.servicoId!=null
-    val principais = if(cat.acessaPortaria) listOf(principais.first(),linkPortaria)+principais.drop(1) else principais
+    // Sem condomínio não há serviços nem portaria para abrir.
+    val principais = when {
+        cat.condominioAtivo==null -> listOf(principais.first(),linkPerfil)
+        cat.papel==Papel.PORTARIA -> listOf(principais.first(),linkDispositivos,linkPortaria)+principais.drop(1)
+        cat.acessaPortaria -> listOf(principais.first(),linkPortaria)+principais.drop(1)
+        else -> principais
+    }
+    fun acionar(link:Link) = if(link==linkSair) cat.app.sessao.encerrar() else abrir(link.destino)
     val gestao = listOfNotNull(linkEquipamentos.takeIf { cat.gerenciaEquipamentos })
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo).onPreviewKeyEvent { event ->
         if(plataforma!=Plataforma.DESKTOP || event.type!=KeyEventType.KeyDown) false
@@ -79,10 +111,10 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                 Marca(true)
                 Spacer(Modifier.height(12.dp))
                 principais.forEach { LinkMenu(it, ativo(it), true, abrir) }
+                daConta.forEach { LinkMenu(it, ativo(it), true, abrir) }
+                LinkMenu(linkSair, false, true) { acionar(linkSair) }
                 Spacer(Modifier.height(12.dp))
-                Legenda(perfil, CorAreia)
-                cat.condominioAtivo?.let { Text(it.texto("nome"), color = CorFundo, fontSize = 13.sp) }
-                if(plataforma==Plataforma.DESKTOP) {
+                if(plataforma==Plataforma.DESKTOP && cat.menu.isNotEmpty()) {
                     CompositionLocalProvider(LocalRotulo provides CorFundo) {
                         CampoTexto("Localizar serviço",busca,{busca=it},"Nome do serviço")
                     }
@@ -99,18 +131,27 @@ fun Moldura(atual: Destino, abrir: (Destino) -> Unit, voltar: () -> Unit, avisos
                     if(menuRecolhido) Box {
                         IconButton(onClick={menuAberto=true}, modifier = Modifier.mao()){Icon(icones.getValue("menu"),"Abrir navegação",tint=CorTexto)}
                         DropdownMenu(expanded=menuAberto,onDismissRequest={menuAberto=false}) {
-                            (principais+gestao).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;abrir(link.destino)}, modifier = Modifier.mao()) }
+                            (principais+gestao+daConta+linkSair).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={menuAberto=false;acionar(link)}, modifier = Modifier.mao()) }
                         }
                     }
                     if (!lateral) Marca() else Text(cat.modulo(atual.servicoId)?.texto("titulo") ?: (principais+gestao).firstOrNull { it.destino==atual }?.texto.orEmpty(), color = CorTexto, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     if (!compacto && !lateral) principais.forEach { LinkMenu(it, ativo(it), false, abrir) }
-                    if (perfil.isNotBlank()) Row(Modifier.clip(RoundedCornerShape(50)).background(CorTexto).mao().clickable { abrir(Destino(PERFIL)) }
-                        .heightIn(min = 40.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Icone("person", CorFundo, Modifier.size(16.dp))
-                        Text(perfil, color = CorFundo, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Box {
+                        Row(Modifier.clip(RoundedCornerShape(50)).background(CorTexto).mao().clickable(onClickLabel="Abrir menu da conta") { contaAberta = true }
+                            .heightIn(min = 40.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Icone("person", CorFundo, Modifier.size(16.dp))
+                            Text("Conta", color = CorFundo, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                        DropdownMenu(expanded=contaAberta,onDismissRequest={contaAberta=false}) {
+                            (listOf(linkPerfil)+daConta+linkSair).forEach { link -> DropdownMenuItem(text={Text(link.texto)},leadingIcon={Icone(link.icone)},onClick={contaAberta=false;acionar(link)}, modifier = Modifier.mao()) }
+                        }
                     }
+                }
+                cat.condominioAtivo?.let { condominio ->
+                    FaixaDoCondominio(condominio.texto("nome"), listOfNotNull(perfil.ifBlank { null }, cat.unidadeAtiva).joinToString(" · "),
+                        compacto) { abrir(linkCondominios.destino) }
                 }
                 HorizontalDivider(color = CorBordaCampo)
                 Box(Modifier.weight(1f)) {
