@@ -25,8 +25,6 @@ import org.example.condominio.presentation.components.*
 @Composable
 fun PainelAprovacoes(ir: (Destino) -> Unit) {
     val p = LocalPortal.current
-    SeletorCondominioAtivo()
-
     Secao("Solicitações pendentes")
     // A lista traz só o que esta conta pode decidir; os próprios pedidos dela ficam de fora.
     Remoto("/api/aprovacoes" + p.filtro()) { v ->

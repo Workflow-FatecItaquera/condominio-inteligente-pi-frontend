@@ -11,9 +11,25 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.*
 import org.example.condominio.data.repository.RepositorioRemotoDispositivo
+import org.example.condominio.data.session.Papel
 import org.example.condominio.navigation.*
 import org.example.condominio.navigation.PaginaLume.*
 import org.example.condominio.presentation.components.*
+
+private val modulosDoCartao = mapOf("moradores" to "membros", "porteiros" to "membros")
+
+/** Papéis de cada membro ativo do condomínio em uso; o servidor entrega no máximo 100 por página. */
+private suspend fun papeisDosMembros(p: Portal): List<List<String>> {
+    val papeis = mutableListOf<List<String>>()
+    var pagina = 0
+    do {
+        val corpo = p.get(rota("membros") + "?pagina=$pagina&tamanho=100&q=&status=Ativo" + p.filtro("&")).jsonObject
+        val itens = corpo.lista("content")
+        papeis += itens.map { membro -> membro.texto("papeis").split(",").map { it.trim() } }
+        pagina++
+    } while (itens.isNotEmpty() && papeis.size < (corpo.texto("total").toIntOrNull() ?: 0))
+    return papeis
+}
 
 /**
  * Painel do síndico. Os números vêm do servidor (total de cada cadastro no condomínio em uso);
@@ -26,7 +42,7 @@ fun PainelSindico(ir: (Destino) -> Unit) {
     var totais by remember(p.cond, p.versao) { mutableStateOf<Map<String, Long?>>(emptyMap()) }
     LaunchedEffect(p.cond, p.versao) {
         val estados = mapOf("membros" to "Ativo")
-        val recursos = listOf("membros", "apartamentos", "areascomuns", "ocorrencias").filter { p.modulo(it) != null }
+        val recursos = listOf("membros", "apartamentos", "areascomuns", "ocorrencias", "despesas").filter { p.modulo(it) != null }
         totais = coroutineScope {
             val portal = recursos.map { r ->
                 async {
@@ -43,7 +59,14 @@ fun PainelSindico(ir: (Destino) -> Unit) {
                 "vinculos" to { p.get("/api/aprovacoes" + p.filtro()).objetos().size },
                 "equipamentos" to { RepositorioRemotoDispositivo(p.app.api) { p.cond }.listar().size }
             ).map { (chave, ler) -> async { chave to runCatching { ler().toLong() }.getOrNull() } }
-            (portal + listas).awaitAll().toMap()
+            val pessoas = async { runCatching { papeisDosMembros(p) }.getOrNull() }
+            val porPerfil = pessoas.await().let { papeis ->
+                listOf(
+                    "moradores" to papeis?.count { Papel.MORADOR.name in it }?.toLong(),
+                    "porteiros" to papeis?.count { Papel.PORTARIA.name in it }?.toLong()
+                )
+            }
+            (portal + listas).awaitAll().toMap() + porPerfil
         }
     }
     val carregado = totais.isNotEmpty()
@@ -62,14 +85,16 @@ fun PainelSindico(ir: (Destino) -> Unit) {
 
     Secao("O condomínio em números")
     val cartoes = listOf(
-        Triple("Membros ativos", "membros", "person" to Destino(LISTA, "membros")),
+        Triple("Moradores", "moradores", "person" to Destino(LISTA, "membros")),
+        Triple("Porteiros", "porteiros", "gate" to Destino(LISTA, "membros")),
         Triple("Apartamentos", "apartamentos", "home" to Destino(LISTA, "apartamentos")),
         Triple("Áreas comuns", "areascomuns", "sun" to Destino(LISTA, "areascomuns")),
         Triple("Reservas registradas", "reservas", "cal" to Destino(LISTA, "reservas")),
         Triple("Ocorrências registradas", "ocorrencias", "flag" to Destino(LISTA, "ocorrencias")),
         Triple("Cobranças lançadas", "cobrancas", "wallet" to Destino(LISTA, "cobrancas")),
+        Triple("Despesas lançadas", "despesas", "chart" to Destino(LISTA, "despesas")),
         Triple("Equipamentos associados", "equipamentos", "camera" to Destino(EQUIPAMENTOS))
-    ).filter { (_, chave, _) -> chave == "equipamentos" || p.modulo(chave) != null }
+    ).filter { (_, chave, _) -> p.modulo(modulosDoCartao[chave] ?: chave) != null || chave == "equipamentos" }
     Grade(cartoes, 200) { (rotulo, chave, destino) ->
         Indicador(valor(chave), rotulo, destino.first) { ir(destino.second) }
     }

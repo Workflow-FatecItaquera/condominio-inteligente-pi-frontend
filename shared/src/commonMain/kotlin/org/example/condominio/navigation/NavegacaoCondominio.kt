@@ -131,7 +131,7 @@ private fun TelaDeCadastro(catalogo: Catalogo, d: Destino, ir: (Destino) -> Unit
             FORMULARIO -> {
                 val escopo = rememberCoroutineScope()
                 val idsAntes = remember(d) { portal.idsDosCondominios() }
-                FormularioModulo(d, voltar) {
+                FormularioModulo(d, ir, voltar) {
                     // Quem cadastra um condomínio vira o síndico dele e já passa a usá-lo.
                     if (s == CONDOMINIOS && d.id == null) escopo.launch {
                         val achou = try { portal.selecionarCondominioCriado(idsAntes) }

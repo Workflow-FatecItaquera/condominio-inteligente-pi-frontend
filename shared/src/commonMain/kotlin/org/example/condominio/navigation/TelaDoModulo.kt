@@ -23,7 +23,7 @@ import org.example.condominio.presentation.viewmodel.*
 
 /** Segundo nível de navegação: o formulário de um CRUD, de onde se volta para a listagem. */
 @Composable
-fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
+fun FormularioModulo(d: Destino, ir: (Destino) -> Unit, voltar: () -> Unit, salvo: () -> Unit) {
     val cat = LocalCatalogo.current
     val s = d.servico ?: return
     val item = cat.item(s, d.id)
@@ -70,7 +70,7 @@ fun FormularioModulo(d: Destino, voltar: () -> Unit, salvo: () -> Unit) {
                 d.areaId?.let { vm.visitanteId = it.toString() }
                 if (cat.papel == Papel.MORADOR) vm.apartamentoId = unidadeUnica?.toString().orEmpty()
             }
-            VisitaFormularioScreen(vm, voltar, concluir)
+            VisitaFormularioScreen(vm, voltar, concluir) { ir(Destino(PaginaLume.FORMULARIO, "visitantes")) }
         }
         ENCOMENDAS -> {
             val vm = cat.modelo<EncomendaViewModel>(s)

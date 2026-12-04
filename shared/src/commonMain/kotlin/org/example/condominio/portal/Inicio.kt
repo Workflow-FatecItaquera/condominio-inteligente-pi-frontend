@@ -45,6 +45,7 @@ fun InicioPortal(ir:(Destino)->Unit){
                 Triple("Cadastrar visitante","person","visitantes").takeIf { p.modulo("visitantes")?.texto("criar")=="true" },
                 Triple("Relatar ocorrência","flag","ocorrencias").takeIf { p.modulo("ocorrencias")?.texto("criar")=="true" })
             if(acoes.isNotEmpty()) { Secao("Ações rápidas");Grade(acoes,230){ (titulo,icone,id)->AcaoRapida(titulo,icone){ir(Destino(FORMULARIO,id))} } }
+            PainelMorador(ir)
         }
         if(p.papel!=PORTARIA && p.acessaPortaria) Linha("Central de portaria","Visitantes esperados, movimentações e portão","gate"){ir(Destino(CENTRAL_PORTARIA))}
         if(p.papel==PORTARIA) PainelPorteiro(ir)

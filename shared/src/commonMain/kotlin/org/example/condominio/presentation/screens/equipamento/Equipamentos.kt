@@ -25,7 +25,6 @@ import org.example.condominio.domain.model.Dispositivo
 import org.example.condominio.navigation.Destino
 import org.example.condominio.navigation.PaginaLume
 import org.example.condominio.portal.LocalPortal
-import org.example.condominio.portal.SeletorCondominioAtivo
 import org.example.condominio.portal.Situacao
 import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.components.mao
@@ -53,7 +52,6 @@ fun EquipamentosTela(ir: (Destino) -> Unit) {
     LaunchedEffect(vm, portal.versao) { vm.acompanhar() }
     Pagina {
         Cabecalho("Equipamentos", "Associe e configure os equipamentos deste condomínio.")
-        SeletorCondominioAtivo()
         Text("O controle de visitantes pela portaria funciona mesmo sem equipamentos.",
             color = CorTextoSecundario, fontSize = 13.sp)
         Linha("Central de portaria", "Acompanhar movimentações e visitantes", "gate") { ir(Destino(PaginaLume.CENTRAL_PORTARIA)) }

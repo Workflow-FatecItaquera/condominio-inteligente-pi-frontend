@@ -23,7 +23,9 @@ import org.example.condominio.presentation.viewmodel.VisitaViewModel
 
 /** Agendamento de visita: o morador escolhe um visitante já cadastrado e apenas entre as próprias unidades. */
 @Composable
-fun VisitaFormularioScreen(viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit) {
+fun VisitaFormularioScreen(
+    viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoGravar: () -> Unit, aoCadastrarVisitante: () -> Unit
+) {
     val cat = LocalCatalogo.current
     val unidades = cat[Servico.APARTAMENTOS].itens.filterIsInstance<Apartamento>()
         .filter { it.condominioId == cat.app.sessao.condominio }
@@ -40,7 +42,7 @@ fun VisitaFormularioScreen(viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoG
         ) {
             CampoVinculo("Visitante", Servico.VISITANTES, viewModel.visitanteId, { viewModel.visitanteId = it })
             if (visitantes.itens.isEmpty() && !visitantes.carregando && visitantes.erro == null)
-                Text("Cadastre o visitante antes, em Visitantes, com a fotografia.", color = CorTextoSecundario)
+                Text("Nenhum visitante cadastrado ainda. Cadastre a pessoa, com a fotografia, para agendar.", color = CorTextoSecundario)
             escolhido?.let {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FotoDoVisitante(it.referenciaDaFoto ?: it.foto, it.nome, Modifier.size(56.dp))
@@ -50,6 +52,7 @@ fun VisitaFormularioScreen(viewModel: VisitaViewModel, aoVoltar: () -> Unit, aoG
                     }
                 }
             }
+            BotaoSecundario("Cadastrar novo visitante", aoCadastrarVisitante)
             CampoSelecao("Unidade de destino", viewModel.apartamentoId,
                 unidades.map { it.id.toString() to "Bloco ${it.bloco} · Apto ${it.numero}" }, { viewModel.apartamentoId = it })
             if (unidades.isEmpty() && !cat[Servico.APARTAMENTOS].carregando)
