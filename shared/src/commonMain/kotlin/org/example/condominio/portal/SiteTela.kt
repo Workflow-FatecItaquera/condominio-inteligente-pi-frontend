@@ -133,7 +133,7 @@ private fun Heroi(logado: Boolean, entrar: () -> Unit, cadastrar: () -> Unit) {
 private fun ComoFunciona() {
     TituloSecao("Como funciona")
     Grade(listOf(
-        Triple("1", "Cadastre o condomínio", "O síndico cria a conta e informa blocos, unidades e áreas comuns. Após validar a responsabilidade pelo condomínio, o painel é liberado."),
+        Triple("1", "Cadastre o condomínio", "O síndico cria a conta e informa blocos, unidades e áreas comuns. O painel de síndico abre assim que o condomínio é cadastrado."),
         Triple("2", "Conecte moradores e equipe", "Moradores e porteiros criam a conta, encontram o condomínio na busca e aguardam a aprovação do síndico."),
         Triple("3", "Automação opcional", "Dispositivos inteligentes são vendidos à parte e ainda não estão disponíveis.")
     ), largura = 250, alturaIgual = true) { (n, titulo, texto) ->
