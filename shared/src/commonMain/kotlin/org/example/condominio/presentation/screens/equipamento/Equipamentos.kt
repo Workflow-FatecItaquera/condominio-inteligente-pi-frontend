@@ -33,7 +33,6 @@ import org.example.condominio.presentation.components.*
 import org.example.condominio.presentation.portaria.*
 import org.example.condominio.presentation.viewmodel.EquipamentosViewModel
 
-/** Gestão dos equipamentos do condomínio em uso pelo síndico. */
 @Composable
 fun EquipamentosTela(ir: (Destino) -> Unit) {
     val portal = LocalPortal.current

@@ -20,13 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-// Tons dos estados da portaria, alinhados aos de `Situacao`.
 internal val FundoErro = Color(0xFFF5DDD1)
 internal val FundoAlerta = Color(0xFFF8E3B8)
 internal val FundoNeutro = Color(0xFFF5E6D0)
 internal val FundoSelecao = Color(0xFFF8E5D1)
 
-/** Mostra progresso, falha (com "Tentar novamente") ou o conteúdo carregado. */
 @Composable
 internal fun <T> ConteudoCarga(carga: Carga<T>, aoTentarNovamente: (() -> Unit)?, conteudo: @Composable (T) -> Unit) {
     when (carga) {

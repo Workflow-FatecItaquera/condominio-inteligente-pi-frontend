@@ -25,7 +25,6 @@ private sealed interface EstadoDaFoto {
     data object Falha : EstadoDaFoto
 }
 
-/** Carregador usado por [FotoDoVisitante]: baixa os bytes com o token da sessão e os desenha. */
 fun carregadorDeFoto(imagens: RepositorioRemotoImagem): @Composable (String, String, Modifier) -> Unit =
     { referencia, descricao, modificador -> FotoDoServidor(imagens, referencia, descricao, modificador) }
 
@@ -49,7 +48,6 @@ private fun FotoDoServidor(imagens: RepositorioRemotoImagem, referencia: String,
     Box(modifier.onSizeChanged { largura = it.width }, contentAlignment = Alignment.Center) {
         when (val atual = estado) {
             EstadoDaFoto.Carregando -> CircularProgressIndicator(Modifier.size(20.dp), color = CorTerracota, strokeWidth = 2.dp)
-            // Em destaque a fotografia aparece inteira; nas miniaturas ela preenche o quadro.
             is EstadoDaFoto.Pronta -> Image(atual.imagem, descricao, Modifier.fillMaxSize(),
                 contentScale = if (grande) ContentScale.Fit else ContentScale.Crop)
             EstadoDaFoto.Falha -> Text("falha na foto\ntoque para repetir",

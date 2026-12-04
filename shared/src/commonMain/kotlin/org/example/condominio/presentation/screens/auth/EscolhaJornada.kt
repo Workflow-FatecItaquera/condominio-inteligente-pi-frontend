@@ -16,7 +16,6 @@ import org.example.condominio.presentation.components.*
 /** O que a pessoa quer fazer depois de entrar. É só uma intenção: não concede papel nem acesso. */
 enum class Jornada { ENCONTRAR, CADASTRAR }
 
-/** Passo entre "Criar minha conta" e o formulário da conta. */
 @Composable
 fun EscolhaJornada(escolher: (Jornada) -> Unit, entrar: () -> Unit, voltar: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(CorFundo)) {
@@ -93,7 +92,6 @@ private fun BlocoDaJornada(
             }
         }
         Spacer(Modifier.weight(1f))
-        // No bloco vermelho vale o botão marrom das telas de acesso.
         CompositionLocalProvider(LocalRotulo provides if (escuro) CorFundo else LocalRotulo.current) { BotaoPrimario(botao, acao) }
     }
 }

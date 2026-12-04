@@ -36,7 +36,6 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
 
     val quantidadeGuardada get() = guardadas.size
 
-    /** Esvazia a memória se a sessão ou o condomínio mudaram. */
     fun conferirContexto(): Pair<String?, Long?> {
         val atual = contextoAtual
         if (atual != contexto) {
@@ -58,7 +57,6 @@ class RepositorioRemotoImagem(private val api: ApiClient, private val sessao: Se
         return bytes
     }
 
-    /** POST multipart no campo `arquivo`: grava a primeira fotografia ou substitui a atual. */
     suspend fun enviar(rota: String, imagem: ImagemSelecionada) {
         val nome = imagem.nome.filter { it.isLetterOrDigit() && it.code < 128 || it in ".-_" }.take(80)
             .ifBlank { if (imagem.tipoMime == "image/png") "foto.png" else "foto.jpg" }

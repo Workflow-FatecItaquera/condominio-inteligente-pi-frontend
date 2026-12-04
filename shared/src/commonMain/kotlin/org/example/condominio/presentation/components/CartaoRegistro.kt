@@ -20,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Card das listagens: título, situação, três campos e os ícones de edição e exclusão permitidos. */
 @Composable
 fun CartaoRegistro(
     titulo: String,
@@ -30,7 +29,6 @@ fun CartaoRegistro(
     abrir: () -> Unit,
     editar: (() -> Unit)? = null,
     excluir: (() -> Unit)? = null,
-    /** Substitui o ícone quando o registro tem fotografia. */
     foto: (@Composable () -> Unit)? = null
 ) {
     Column(

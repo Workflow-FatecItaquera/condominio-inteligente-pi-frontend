@@ -75,7 +75,6 @@ fun InicioPortal(ir:(Destino)->Unit){
     }
 }
 
-/** Atalhos do início, agrupados pelas responsabilidades de cada perfil. O menu do servidor filtra o que aparece. */
 private fun gruposDoPainel(papel:org.example.condominio.data.session.Papel?):List<Pair<String,List<String>>> = when(papel){
     MORADOR->listOf("Meu dia a dia" to listOf("visitas","visitantes","reservas","encomendas"),"Condomínio e conta" to listOf("areascomuns","ocorrencias","cobrancas","condominios"))
     PORTARIA->listOf("Operação" to listOf("visitas","visitantes","encomendas","ocorrencias"),"Consulta" to listOf("apartamentos","membros"))
@@ -91,7 +90,6 @@ private fun LinhasDeEquipamentos(ir:(Destino)->Unit){
     if(p.administraPlataforma)Linha("Equipamentos da plataforma","Registrar, liberar e diagnosticar","camera"){ir(Destino(PLATAFORMA_IOT))}
 }
 
-/** Quem participa de mais de um condomínio escolhe qual está usando. */
 @Composable
 fun SeletorCondominioAtivo(){
     val p=LocalPortal.current;val lista=p.condominios;val ativo=p.condominioAtivo ?: return

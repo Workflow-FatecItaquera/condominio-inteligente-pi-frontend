@@ -22,7 +22,6 @@ import org.example.condominio.di.AppContainer
 import org.example.condominio.presentation.portaria.*
 import org.example.condominio.presentation.viewmodel.PortariaViewModel
 
-/** Estados da central diante de respostas e falhas, com um servidor falso em 127.0.0.1. */
 class PortariaViewModelTest {
 
     private lateinit var servidor: HttpServer
@@ -108,7 +107,6 @@ class PortariaViewModelTest {
         vm.atualizarTudo()
         assertNotNull(vm.estado.falhaDeAtualizacao)
         assertEquals(1, vm.estado.dispositivos.valorOuNull?.size)
-        // Sem a situação atual do equipamento, a abertura deixa de ser oferecida.
         assertIs<Carga.Falha>(vm.estado.disponibilidade)
     }
 
@@ -132,7 +130,6 @@ class PortariaViewModelTest {
         vm.conferir(7)
         vm.atualizarTudo()
         assertEquals(7L, vm.estado.visitaEmConferencia)
-        // Escolher quem comparar não envia nada, não autoriza e não relaciona a visita à abertura.
         assertNull(vm.estado.visitaDaAbertura)
         assertEquals(ComandoAbertura.Ocioso, vm.estado.comando)
         assertTrue(pedidos.all { it.startsWith("GET ") }, pedidos.toString())

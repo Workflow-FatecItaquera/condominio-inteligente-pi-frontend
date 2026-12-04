@@ -141,7 +141,6 @@ class FotografiasContraBackendTest {
         val referencia = esperado()
         assertContentEquals(primeira.bytes, porteiro.app.imagens.baixar(referencia))
 
-        // Substituição: a versão muda e a portaria recebe a nova imagem.
         vm.editar(registro())
         val segunda = imagem("jpeg", 0x224488)
         vm.fotografia.escolher(ResultadoSelecao.Selecionada(segunda))
@@ -150,7 +149,6 @@ class FotografiasContraBackendTest {
         assertNotEquals(referencia, nova)
         assertContentEquals(segunda.bytes, porteiro.app.imagens.baixar(nova))
 
-        // Arquivo corrompido: o servidor recusa e o aplicativo não diz que gravou.
         vm.editar(registro())
         vm.fotografia.escolher(ResultadoSelecao.Selecionada(ImagemSelecionada("x.png", "image/png", primeira.bytes.copyOf(30))))
         assertTrue(!vm.gravarEEsperar())
@@ -158,7 +156,6 @@ class FotografiasContraBackendTest {
         assertContentEquals(segunda.bytes, porteiro.app.imagens.baixar(esperado()))
         vm.dispensarMensagem()
 
-        // Eventos do equipamento e abertura simulada, após a conferência humana.
         central.atualizarTudo()
         val equipamento = central.estado.dispositivos.valorOuNull!!.single { it.deviceId == "condominio-esp32-01" }.id
         central.selecionar(equipamento)
@@ -176,14 +173,12 @@ class FotografiasContraBackendTest {
         withTimeout(15_000) { while (central.estado.comando is ComandoAbertura.Enviando) delay(50) }
         assertIs<ComandoAbertura.Enviado>(central.estado.comando)
 
-        // Quem não pertence ao condomínio não baixa a foto, nem pela rota de lá.
         val rota = nova.substringBefore('#')
         val deFora = entrar("sindico.jardim@lumen.test")
         assertEquals(403, assertFailsWith<ApiException> { deFora.app.imagens.baixar(rota) }.status)
         val administrador = entrar("admin@condominio.com")
         assertEquals(403, assertFailsWith<ApiException> { administrador.app.imagens.baixar(rota) }.status)
 
-        // Remoção.
         vm.editar(registro())
         vm.fotografia.pedirRemocao()
         assertTrue(vm.gravarEEsperar(), vm.mensagem.orEmpty())

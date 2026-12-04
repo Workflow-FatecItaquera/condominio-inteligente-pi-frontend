@@ -16,14 +16,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-/** Página comercial do Lume (web pública), com conteúdo estático. */
 @Composable
 fun SiteTela(
     entrar: () -> Unit,
     cadastrar: () -> Unit,
     logado: Boolean = LocalPortal.current.app.sessao.autenticado,
-    aoCadastrarCondominio: () -> Unit = cadastrar,
-    aoSolicitarProduto: ((ProdutoLumen) -> Unit)? = null
+    aoCadastrarCondominio: () -> Unit = cadastrar
 ) {
     Pagina {
         BarraSuperior(logado, entrar, cadastrar)
@@ -36,7 +34,7 @@ fun SiteTela(
         Espaco()
         Modelo(logado, aoCadastrarCondominio)
         Espaco()
-        Catalogo(aoSolicitarProduto)
+        Catalogo()
         Espaco()
         ChamadaFinal(logado, entrar, aoCadastrarCondominio)
         HorizontalDivider(color = CorBorda)
@@ -108,7 +106,6 @@ private fun Heroi(logado: Boolean, entrar: () -> Unit, cadastrar: () -> Unit) {
         val arte: @Composable () -> Unit = {
             Box(Modifier.fillMaxWidth().height(if (amplo) 340.dp else 230.dp).clip(RoundedCornerShape(24.dp)).background(CorAreia)) {
                 CenarioCondominio(Modifier.fillMaxWidth().align(Alignment.BottomCenter), alturaMaxima = if (amplo) 270.dp else 190.dp)
-                // O mascote fica no céu, à esquerda, sem cobrir a casa.
                 MascoteLume(Expressao.FELIZ, Modifier.align(Alignment.TopStart).padding(16.dp)
                     .size(if (amplo) 84.dp else 58.dp, if (amplo) 108.dp else 74.dp))
             }
@@ -172,7 +169,7 @@ private fun Beneficios() {
 }
 
 @Composable
-private fun Catalogo(aoSolicitar: ((ProdutoLumen) -> Unit)?) {
+private fun Catalogo() {
     TituloSecao("Catálogo de dispositivos", "Opcionais e separados da gestão. Nenhum está disponível atualmente.")
     Grade(ProdutoLumen.entries, largura = 250, alturaIgual = true) { p ->
         Painel(Modifier.fillMaxWidth()) {
@@ -187,8 +184,6 @@ private fun Catalogo(aoSolicitar: ((ProdutoLumen) -> Unit)?) {
             Spacer(Modifier.weight(1f))
             Selo("Indisponível atualmente", destaque = false)
             Text(p.situacao, color = CorTextoSecundario, fontSize = 12.sp)
-            // Gancho opcional para uma futura lista de interesse; hoje não é exibido.
-            aoSolicitar?.let { cb -> OutlinedButton(onClick = { cb(p) }, shape = RoundedCornerShape(13.dp), modifier = Modifier.mao()) { Text("Avise-me quando chegar", color = CorTerracota) } }
         }
     }
 }
@@ -202,7 +197,6 @@ private val funcoesAutomacao = listOf(
     "Controle de acesso", "Integração com sensores", "Monitoramento de ambientes", "Ativação por equipamento"
 )
 
-/** Modelo do produto: a gestão é gratuita e a automação depende de dispositivos à parte. */
 @Composable
 private fun Modelo(logado: Boolean, cadastrar: () -> Unit) {
     TituloSecao("Gestão gratuita, automação à parte", "A gestão funciona sem comprar nenhum equipamento.")
@@ -249,7 +243,6 @@ private fun CartaoModelo(nome: String, resumo: String, disponivel: Boolean, iten
                 repeat(colunas - linha.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        // Empurra o botão ou a nota para a base, alinhando os dois cartões lado a lado.
         Spacer(Modifier.weight(1f))
         rodape()
     }

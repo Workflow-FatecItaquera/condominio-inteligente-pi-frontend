@@ -23,10 +23,8 @@ import org.example.condominio.util.dataHoraFormatada
 
 private enum class Operacao(val titulo: String) { ENTRADA("Registrar entrada"), SAIDA("Registrar saída"), RECUSA("Recusar entrada") }
 
-/** "dd/MM HH:mm" */
 internal fun LocalDateTime?.diaEHora(): String = if (this == null) "—" else dataHoraFormatada().let { it.take(5) + " " + it.takeLast(5) }
 
-/** Visitantes esperados hoje, com validação de código e registro de entrada, saída e recusa. */
 @Composable
 fun VisitantesEsperadosPortaria(
     estado: EstadoCentralPortaria,

@@ -150,7 +150,6 @@ class PortariaContraBackendTest {
         vm.renomear(id, original.nome)
         esperar { !vm.estado.salvandoNome && vm.estado.selecionado?.nome == original.nome }
 
-        // O mesmo síndico é apenas morador em outro condomínio: lá a central não é oferecida nem autorizada.
         val comoMorador = entrar("sindico@lumen.test", "Residencial Jardim")
         assertFalse(comoMorador.acessaPortaria)
         val negado = central(comoMorador)

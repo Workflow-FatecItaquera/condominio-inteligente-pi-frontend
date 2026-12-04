@@ -35,7 +35,6 @@ data class Visita(
     val motivo: String? = null
 ) : Entidade
 
-/** Dados mínimos para a portaria conferir quem é esperado no dia. */
 @Serializable
 data class VisitaEsperada(
     val id: Long,

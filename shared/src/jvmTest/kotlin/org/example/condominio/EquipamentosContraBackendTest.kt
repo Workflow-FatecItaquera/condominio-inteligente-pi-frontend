@@ -113,7 +113,6 @@ class EquipamentosContraBackendTest {
         assertEquals("Fundos", vm.selecionado?.localizacao)
         assertEquals(0, assertNotNull(vm.eventos.valorOuNull).total)
 
-        // Outro condomínio não consegue se apropriar de um equipamento já ativado.
         val outro = entrar("sindico.jardim@lumen.test")
         val jardim = RepositorioRemotoDispositivo(outro.app.api) { outro.app.sessao.condominio }
         assertEquals(409, assertFailsWith<ApiException> { jardim.ativar(AtivacaoDeDispositivo(deviceId, codigo)) }.status)
@@ -137,7 +136,6 @@ class EquipamentosContraBackendTest {
         esperar { central.estado.comando !is ComandoAbertura.Enviando }
         assertEquals("Equipamento indisponível", assertIs<ComandoAbertura.Falhou>(central.estado.comando).titulo)
 
-        // O administrador não ganha operação sobre o condomínio.
         val comoAdmin = RepositorioRemotoDispositivo(admin.app.api) { cid }
         assertEquals(403, assertFailsWith<ApiException> { comoAdmin.desativar(id) }.status)
 

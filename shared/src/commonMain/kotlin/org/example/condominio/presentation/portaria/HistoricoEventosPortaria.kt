@@ -24,7 +24,6 @@ private fun TipoEventoPortaria.icone() = when (this) {
 private fun TipoEventoPortaria.cores(): Pair<Color, Color> =
     if (this == TipoEventoPortaria.ABERTURA_FALHOU) FundoErro to CorVermelho else FundoNeutro to CorTexto
 
-/** Movimentações e pedidos de abertura do equipamento selecionado, mais recentes primeiro. */
 @Composable
 fun HistoricoEventosPortaria(
     movimentacoes: Carga<Historico>,

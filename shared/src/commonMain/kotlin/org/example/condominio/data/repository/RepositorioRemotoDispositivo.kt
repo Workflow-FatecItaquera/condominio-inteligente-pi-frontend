@@ -11,7 +11,6 @@ import org.example.condominio.data.remote.ApiClient
 import org.example.condominio.data.remote.ApiConfig
 import org.example.condominio.domain.model.*
 
-/** Equipamentos, eventos e comandos do condomínio informado. O servidor confere vínculo e permissão. */
 class RepositorioRemotoDispositivo(private val api: ApiClient, private val condominio: () -> Long?) {
 
     private val caminho get() = ApiConfig.doCondominio(condominio(), "dispositivos")
@@ -55,7 +54,6 @@ class RepositorioRemotoDispositivo(private val api: ApiClient, private val condo
     ): T = api.ler(rota, serializador, metodo, bloco)
 }
 
-/** Rotas exclusivas do administrador global: autorização e diagnóstico, sem operar condomínios. */
 class RepositorioRemotoPlataformaIot(private val api: ApiClient) {
 
     private val caminho = "/admin/dispositivos"

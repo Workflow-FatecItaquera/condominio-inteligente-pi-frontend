@@ -18,7 +18,6 @@ private fun situacaoDoCondominio(status: String?) = when (status) {
 private fun situacaoDaFoto(temFoto: Boolean, referenciaAntiga: String?) =
     if (temFoto) "Fotografia enviada" else referenciaAntiga.textoOuTraco()
 
-/** Fotografia dos registros que a têm: referência (nula quando não há) e nome para o espaço reservado. */
 fun Entidade.fotografia(): Pair<String?, String>? = when (this) {
     is Visitante -> referenciaDaFoto to nome
     is Visita -> visitante.referenciaDaFoto to nome

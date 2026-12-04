@@ -23,7 +23,6 @@ private val vantagens = listOf(
     Triple("gate", "Lume Access", "Automação de portaria com equipamento ativado.")
 )
 
-/** Área institucional das telas largas. */
 @Composable
 private fun Institucional(modifier: Modifier) {
     BoxWithConstraints(modifier.background(CorAreia)) {
@@ -61,7 +60,6 @@ private fun Institucional(modifier: Modifier) {
     }
 }
 
-/** Mascote com os anéis e círculos das referências de entrada. */
 @Composable
 private fun Simbolo(expressao: Expressao, tamanho: Dp) {
     Box(Modifier.size(tamanho), contentAlignment = Alignment.Center) {
@@ -102,7 +100,6 @@ fun AcessoLume(titulo: String, descricao: String?, cadastro: Boolean, reacao: Ex
     }
 }
 
-/** Ação discreta sobre o fundo vermelho. */
 @Composable
 fun LinkDeAcesso(texto: String, acao: () -> Unit) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

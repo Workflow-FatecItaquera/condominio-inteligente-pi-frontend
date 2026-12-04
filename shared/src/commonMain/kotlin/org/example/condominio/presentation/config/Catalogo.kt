@@ -38,7 +38,6 @@ class Catalogo(
         return Colecao(vm.itens, vm.carregandoLista, vm.erroLista)
     }
 
-    /** O único ViewModel do CRUD: guarda a listagem e os campos do formulário. */
     @Suppress("UNCHECKED_CAST")
     fun <V : CrudViewModel<out Entidade>> modelo(s: Servico) = modelos.getValue(s) as V
 
@@ -50,7 +49,6 @@ class Catalogo(
         it.email.equals(app.sessao.conta?.email, ignoreCase = true)
     }
 
-    /** Unidades do condomínio em uso às quais a própria pessoa está vinculada. */
     val minhasUnidades: Set<Long>
         get() = portal.me.lista("vinculos")
             .filter { it.texto("status") == "Aprovado" && it.id("condominioId") == app.sessao.condominio }

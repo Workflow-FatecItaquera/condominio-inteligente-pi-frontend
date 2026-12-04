@@ -48,7 +48,6 @@ fun Legenda(texto: String, cor: Color = CorTerracota) {
 @Composable
 fun Cabecalho(titulo: String, descricao: String? = null, contexto: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // Contexto: o módulo acima de um registro, em texto simples. Só quando ajuda a se localizar.
         contexto?.let { Text(it, fontSize = 13.sp, color = CorTextoSecundario) }
         Text(titulo, fontWeight = FontWeight.ExtraBold, color = CorTexto, fontSize = 30.sp, lineHeight = 35.sp, letterSpacing = (-1).sp)
         descricao?.let { Text(it, fontSize = 15.sp, lineHeight = 21.sp, color = CorTextoSecundario) }
@@ -123,7 +122,6 @@ fun Atalho(titulo: String, icone: String, acao: () -> Unit, detalhe: String? = n
     }
 }
 
-/** Número em destaque dos painéis, com o que ele conta. */
 @Composable
 fun Indicador(valor: String, rotulo: String, icone: String, acao: () -> Unit) {
     Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorTexto, CorTexto, acao).heightIn(min = 92.dp).padding(16.dp),
@@ -136,7 +134,6 @@ fun Indicador(valor: String, rotulo: String, icone: String, acao: () -> Unit) {
     }
 }
 
-/** Ação que começa uma tarefa, em preenchimento vermelho para se distinguir dos números do painel. */
 @Composable
 fun AcaoRapida(titulo: String, icone: String, acao: () -> Unit) {
     Row(Modifier.fillMaxWidth().superficieClicavel(FormaCartao, CorTerracota, CorTerracota, acao).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 12.dp),

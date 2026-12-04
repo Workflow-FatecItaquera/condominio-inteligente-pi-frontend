@@ -31,7 +31,6 @@ val CorAreiaSuave = Color(0xFFFBEFD8)
 val CorBordaCampo = Color(0xFFD9BE9C)
 val CorErroSuave = Color(0xFFF8DBD3)
 
-/** Degradê das telas de acesso e dos destaques; o texto marfim mantém contraste sobre ele. */
 val DegradeLume = Brush.linearGradient(listOf(Color(0xFFC94D3B), Color(0xFFB0413E), Color(0xFF8F3634)))
 
 val FormaCampo = RoundedCornerShape(12.dp)
@@ -64,7 +63,6 @@ private val formas = Shapes(
     large = FormaCartao, extraLarge = RoundedCornerShape(22.dp)
 )
 
-/** Tema único do aplicativo: diálogos, menus e controles do Material herdam a identidade do Lume. */
 @Composable
 fun TemaLume(conteudo: @Composable () -> Unit) {
     MaterialTheme(colorScheme = esquema, typography = tipografia, shapes = formas, content = conteudo)
@@ -73,7 +71,6 @@ fun TemaLume(conteudo: @Composable () -> Unit) {
 /** Cursor de mão na Web e no Desktop. Em controles desabilitados, mantém o cursor comum. */
 fun Modifier.mao(ativo: Boolean = true): Modifier = if (ativo) pointerHoverIcon(PointerIcon.Hand) else this
 
-/** Superfície clicável com cursor de mão e contorno destacado sob o ponteiro ou o foco do teclado. */
 @Composable
 fun Modifier.superficieClicavel(
     forma: Shape,

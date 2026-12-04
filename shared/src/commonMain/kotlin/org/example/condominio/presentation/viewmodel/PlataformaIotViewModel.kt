@@ -14,7 +14,6 @@ import org.example.condominio.domain.model.Dispositivo
 import org.example.condominio.domain.model.RegistroDeDispositivo
 import org.example.condominio.presentation.portaria.Carga
 
-/** Registro, liberação e diagnóstico de equipamentos pelo administrador global. */
 class PlataformaIotViewModel(private val repositorio: RepositorioRemotoPlataformaIot) : ViewModel() {
 
     var dispositivos by mutableStateOf<Carga<List<Dispositivo>>>(Carga.Carregando)

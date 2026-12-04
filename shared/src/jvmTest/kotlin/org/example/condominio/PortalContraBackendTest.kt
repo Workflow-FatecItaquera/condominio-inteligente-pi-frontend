@@ -71,10 +71,8 @@ class PortalContraBackendTest {
         else -> null
     }
 
-    /** Toda lista que o menu oferece precisa abrir, e o primeiro item precisa ter detalhe. */
     private suspend fun Portal.percorrerMenu() {
         for (modulo in modulos()) {
-            // Cadastros com telas próprias usam o repositório de cada entidade.
             val repositorio = cadastro(modulo)
             if (repositorio != null) { repositorio(); continue }
             val primeiro = listar(modulo).firstOrNull() ?: continue
@@ -121,7 +119,6 @@ class PortalContraBackendTest {
         assertTrue(entrar("admin@condominio.com").modulos().none { it == "visitantes" || it == "visitas" })
     }
 
-    /** Cria pelo repositório, confere a listagem, altera e exclui: o mesmo caminho dos ViewModels. */
     private suspend fun <T : Entidade> ciclo(
         nome: String, listar: suspend () -> List<T>, criar: suspend () -> Unit,
         alterar: suspend (T) -> Unit, excluir: suspend (Long) -> Unit, excluirPor: suspend () -> Unit = {}
@@ -180,7 +177,6 @@ class PortalContraBackendTest {
         val porteiro = entrar("porteiro@lumen.test")
         val admin = entrar("admin@condominio.com")
         val recebida = LocalDateTime(hoje.minus(1, DateTimeUnit.DAY), LocalTime(9, 0))
-        // A portaria registra e corrige; a exclusão é da plataforma.
         val antes = porteiro.app.encomendas.listar().map { it.id }.toSet()
         porteiro.app.encomendas.criar(Encomenda(apartamentoId = porteiro.app.apartamentos.listar().first().id!!, codigo = "E$sufixo", descricao = "Caixa", recebidaEm = recebida, status = "Na portaria"))
         val encomenda = porteiro.app.encomendas.listar().single { it.id !in antes }
@@ -209,7 +205,6 @@ class PortalContraBackendTest {
         conta.enviar(HttpMethod.Post, "/api/vinculos", mapOf("condominioId" to aurora.texto("id"), "papel" to "PORTARIA"))
         conta.estabilizar()
 
-        // Pedido pendente é só intenção: sem condomínio, sem portaria e sem decidir o próprio pedido.
         assertEquals("Aguardando", conta.me.lista("vinculos").single().texto("status"))
         assertTrue(conta.condominios.isEmpty() && !conta.acessaPortaria)
         assertEquals(setOf("condominios", "vinculos"), conta.modulos())
@@ -234,7 +229,6 @@ class PortalContraBackendTest {
         if (url == null || senha == null) return@runBlocking
         ApiConfig.baseUrl = url
 
-        // Cadastro pela mesma rotina da tela, sem vínculo algum.
         val sufixo = Random.nextInt(100_000, 999_999)
         val email = "e2e.$sufixo@lumen.test"
         val app = AppContainer()
@@ -245,7 +239,6 @@ class PortalContraBackendTest {
         assertEquals(setOf("condominios", "vinculos"), nova.modulos())
         nova.percorrerMenu()
 
-        // Primeiro acesso: pesquisa, unidade e pedido.
         val aurora = nova.get("/api/primeiro-acesso/condominios?q=Aurora").objetos().single()
         val unidades = nova.get("/api/primeiro-acesso/condominios/${aurora.texto("id")}/apartamentos").objetos()
         val unidade = unidades.first { it.texto("nome").endsWith("201") }
@@ -253,7 +246,6 @@ class PortalContraBackendTest {
         nova.estabilizar()
         assertEquals("Aguardando", nova.me.lista("vinculos").single().texto("status"))
 
-        // O síndico decide pela tela de aprovações.
         val sindico = entrar("sindico@lumen.test")
         sindico.usarCondominio(sindico.idDoCondominio("Residencial Aurora"))
         sindico.estabilizar()
@@ -266,7 +258,6 @@ class PortalContraBackendTest {
         assertEquals("Aguardando", detalhe.texto("status"))
         sindico.enviar(HttpMethod.Post, rota("vinculos") + "/" + pendencia.texto("id") + "/acoes/aprovar", mapOf("resposta" to ""))
 
-        // O novo morador passa a enxergar apenas o condomínio aprovado.
         nova.estabilizar()
         assertEquals(Papel.MORADOR, app.sessao.papel)
         assertNotNull(app.sessao.condominio)
@@ -275,7 +266,6 @@ class PortalContraBackendTest {
         assertTrue(minhas.any { it.texto("id") == unidade.texto("id") })
         nova.percorrerMenu()
 
-        // A mesma conta de síndico é apenas moradora no Jardim.
         val noAurora = sindico.listar("membros").map { it.texto("id") }.toSet()
         sindico.usarCondominio(sindico.idDoCondominio("Residencial Jardim"))
         sindico.estabilizar()
@@ -283,7 +273,6 @@ class PortalContraBackendTest {
         assertTrue("ocupacoes" !in sindico.modulos() && "membros" !in sindico.modulos())
         assertTrue(sindico.get("/api/aprovacoes" + sindico.filtro()).objetos().isEmpty())
 
-        // Isolamento: a síndica do Jardim não alcança nada do Aurora.
         val jardim = entrar("sindico.jardim@lumen.test")
         jardim.percorrerMenu()
         assertTrue(jardim.listar("membros").none { it.texto("id") in noAurora })

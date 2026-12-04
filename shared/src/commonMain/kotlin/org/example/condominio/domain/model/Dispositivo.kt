@@ -47,7 +47,6 @@ data class EventoDispositivo(
     val timestamp: String? = null,
     val ocorridoEm: String? = null,
     val horarioDisponivel: Boolean = false,
-    /** Quando o servidor recebeu. Não é a hora da movimentação. */
     val receivedAt: String = "",
     /** O LED da câmera foi acionado; não existe fotografia. */
     val cameraTriggered: Boolean = false,
@@ -87,7 +86,6 @@ data class PedidoDeComando(val visitaId: Long? = null)
 @Serializable
 data class ConfiguracaoDoDispositivo(val nome: String, val localizacao: String? = null, val areaComumId: Long? = null)
 
-/** Ativação pelo síndico. O código é conferido no servidor e nunca é devolvido. */
 @Serializable
 data class AtivacaoDeDispositivo(
     val identificadorExterno: String,

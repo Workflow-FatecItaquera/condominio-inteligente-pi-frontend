@@ -3,16 +3,12 @@ package org.example.condominio.presentation.portaria
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDateTime
 
-/* Modelos de estado da central de portaria. A conversão a partir da API fica em PortariaConversao.kt. */
-
-/** Estado de carregamento de uma seção independente da tela. */
 sealed interface Carga<out T> {
     data object Carregando : Carga<Nothing>
     data class Falha(val mensagem: String) : Carga<Nothing>
     data class Dados<T>(val valor: T) : Carga<T>
 }
 
-/** Valor carregado, ou nulo enquanto carrega/falha. */
 val <T> Carga<T>.valorOuNull: T? get() = if (this is Carga.Dados<T>) valor else null
 
 /** Situação de ativação. Não existe "online": o equipamento não envia sinal periódico. */
@@ -29,9 +25,7 @@ data class DetalheDispositivo(val rotulo: String, val valor: String)
 
 @Immutable
 data class MovimentacaoDetectada(
-    /** Hora que o equipamento informou (relógio dele); nula quando ele não tinha horário. */
     val noDispositivo: LocalDateTime?,
-    /** Quando o servidor recebeu o evento, no fuso deste aparelho. */
     val recebidaEm: LocalDateTime?,
     val sensor: String,
     /** O LED da câmera foi acionado. Não significa que exista uma fotografia. */
@@ -43,7 +37,6 @@ data class DispositivoPortaria(
     val id: Long,
     val deviceId: String,
     val nome: String,
-    /** Nulo quando o síndico não informou. */
     val localizacao: String?,
     val areaComumId: Long?,
     val situacao: SituacaoDispositivo,
@@ -68,7 +61,6 @@ data class DisponibilidadeAbertura(
 data class VisitanteEsperado(
     val id: Long,
     val nome: String,
-    /** Referência recebida da API; exibida por `FotoDoVisitante`. */
     val foto: String?,
     val apartamento: String,
     val autorizadoPor: String,
@@ -91,10 +83,8 @@ sealed interface ComandoAbertura {
 
     data class Enviando(override val dispositivoId: Long) : ComandoAbertura
 
-    /** O servidor entregou o comando ao transporte (ou o registrou como simulado). */
     data class Enviado(override val dispositivoId: Long, val mensagem: String, val simulado: Boolean) : ComandoAbertura
 
-    /** O servidor recusou ou não conseguiu enviar. */
     data class Falhou(override val dispositivoId: Long, val titulo: String, val detalhe: String) : ComandoAbertura
 
     /** Não houve resposta utilizável: não se sabe se o comando saiu. */
@@ -124,7 +114,6 @@ data class EventoPortaria(
     val detalhes: List<String> = emptyList()
 )
 
-/** Parte carregada de uma lista que pode ter mais itens no servidor. */
 @Immutable
 data class Historico(val itens: List<EventoPortaria>, val total: Long)
 
@@ -138,7 +127,6 @@ data class EstadoCentralPortaria(
     val aberturas: Carga<Historico> = Carga.Carregando,
     val visitantes: Carga<List<VisitanteEsperado>> = Carga.Carregando,
     val comando: ComandoAbertura = ComandoAbertura.Ocioso,
-    /** Visita escolhida para acompanhar o próximo pedido de abertura (opcional). */
     val visitaDaAbertura: Long? = null,
     /** Visita cuja fotografia está em comparação visual com a câmera demonstrativa. Só existe na tela. */
     val visitaEmConferencia: Long? = null,
@@ -170,6 +158,5 @@ class AcoesCentralPortaria(
     val registrarSaida: (visitaId: Long) -> Unit = {},
     val recusar: (visitaId: Long, motivo: String) -> Unit = { _, _ -> },
     val dispensarAvisoDeVisita: () -> Unit = {},
-    /** Abre a gestão de equipamentos (síndico). */
     val gerenciarEquipamentos: (() -> Unit)? = null
 )

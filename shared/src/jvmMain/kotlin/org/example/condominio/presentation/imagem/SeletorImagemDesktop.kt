@@ -57,7 +57,6 @@ private fun escolherArquivo(): File? {
     }
 }
 
-/** Lê e valida o arquivo escolhido; o tamanho é conferido antes da leitura. */
 fun lerImagemDoArquivo(arquivo: File, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES): ResultadoSelecao = try {
     if (arquivo.isFile && arquivo.length() > limiteBytes)
         falhaDaSelecao(MotivoFalhaSelecao.ARQUIVO_MUITO_GRANDE, limiteBytes)

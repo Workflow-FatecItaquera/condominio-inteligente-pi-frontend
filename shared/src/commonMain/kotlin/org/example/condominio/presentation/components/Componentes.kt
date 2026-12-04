@@ -80,7 +80,6 @@ fun RotuloDoCampo(rotulo: String) {
     Text(rotulo, color = LocalRotulo.current, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
-/** Mensagem de validação logo abaixo do campo a que se refere. */
 @Composable
 fun MensagemDeCampo(texto: String) {
     val escuro = LocalRotulo.current == CorFundo
@@ -109,7 +108,6 @@ fun CampoTexto(
         val focoSenha = LocalFocoSenha.current
         var focado by remember { mutableStateOf(false) }
         var visivel by remember { mutableStateOf(false) }
-        // Textos longos ganham mais linhas; os demais ficam centralizados numa linha só.
         val longo = !senha && listOf("Descrição", "Observa", "Motivo", "Resposta").any { rotulo.startsWith(it) }
         val teclado = when {
             senha -> KeyboardType.Password
@@ -200,7 +198,6 @@ fun CampoBooleano(rotulo: String, valor: String, aoAlterar: (String) -> Unit) {
     CampoSelecao(rotulo, valor, listOf("true" to "Sim / ativo", "false" to "Não / inativo"), aoAlterar)
 }
 
-/** Ação principal da tela. Nas telas de acesso (fundo vermelho) o preenchimento é marrom. */
 @Composable
 fun BotaoPrimario(texto: String, aoClicar: () -> Unit, habilitado: Boolean = true, modificador: Modifier = Modifier) {
     val acesso = LocalRotulo.current == CorFundo

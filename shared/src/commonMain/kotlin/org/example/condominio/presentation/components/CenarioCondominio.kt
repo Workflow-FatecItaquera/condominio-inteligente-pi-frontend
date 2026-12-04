@@ -43,7 +43,6 @@ private class FormaCenario(d: String, val fundo: Color? = null, val traco: Color
     val caminho: Path by lazy { PathParser().parsePathString(d).toPath() }
 }
 
-// Ordem de desenho: do fundo para a frente (colina, prédio, casa, árvores).
 private val formasCenario by lazy {
     listOf(
         // Colinas
@@ -87,7 +86,6 @@ private val formasCenario by lazy {
     )
 }
 
-/** Cenário no rodapé, em toda a largura. A altura segue a proporção do desenho, até [alturaMaxima]. */
 @Composable
 fun CenarioCondominio(modifier: Modifier = Modifier, alturaMaxima: Dp = Dp.Infinity) {
     BoxWithConstraints(modifier) {
@@ -98,7 +96,6 @@ fun CenarioCondominio(modifier: Modifier = Modifier, alturaMaxima: Dp = Dp.Infin
                 val x0 = (size.width - LarguraCenario * escala) / 2f
                 val y0 = size.height - AlturaCenario * escala
                 val solo = y0 + SoloCenario * escala
-                // O chão se estende até as bordas do painel mesmo quando o desenho é mais estreito.
                 drawRect(tom(CorTerracota, .13f), Offset(0f, solo), Size(size.width, size.height - solo))
                 withTransform({
                     translate(x0, y0)

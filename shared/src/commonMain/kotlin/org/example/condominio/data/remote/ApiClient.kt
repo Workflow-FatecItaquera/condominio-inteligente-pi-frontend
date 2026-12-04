@@ -24,7 +24,6 @@ import org.example.condominio.data.session.Papel
 import org.example.condominio.data.session.SessaoAuth
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Cliente HTTP único da aplicação. Anexa o token JWT da sessão em todas as requisições. */
 class ApiClient(private val sessao: SessaoAuth) {
 
     val conversor = Json {
@@ -83,7 +82,6 @@ class ApiClient(private val sessao: SessaoAuth) {
         return conversor.decodeFromJsonElement(ListSerializer(serializer), array)
     }
 
-    /** Procura o token JWT na resposta (campos "token", "accessToken", "jwt"...). */
     fun extrairToken(texto: String): String? {
         val limpo = texto.trim()
         if (limpo.isEmpty()) return null

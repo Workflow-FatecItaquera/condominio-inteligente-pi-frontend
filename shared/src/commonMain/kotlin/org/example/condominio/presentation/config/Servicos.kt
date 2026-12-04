@@ -17,7 +17,6 @@ enum class Servico(val id: String, val titulo: String, val singular: String, val
     APARTAMENTOS("apartamentos", "Apartamentos", "apartamento", "home", "Identifique cada unidade pelo condomínio, bloco e número."),
     CONDOMINIOS("condominios", "Condomínios", "condomínio", "building", "Consulte o endereço e os apartamentos de cada condomínio.");
 
-    /** Outras listagens usadas pelos campos de vínculo e pelos detalhes deste cadastro. */
     val dependencias: List<Servico>
         get() = when (this) {
             AREAS, OCORRENCIAS, DESPESAS, APARTAMENTOS -> listOf(CONDOMINIOS)

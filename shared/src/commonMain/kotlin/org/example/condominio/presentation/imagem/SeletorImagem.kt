@@ -2,12 +2,10 @@ package org.example.condominio.presentation.imagem
 
 import androidx.compose.runtime.Composable
 
-/** Limite padrão da fotografia: 1 MB. */
 const val LIMITE_IMAGEM_PADRAO_BYTES: Int = 1024 * 1024
 
 val TIPOS_IMAGEM_ACEITOS: List<String> = listOf("image/jpeg", "image/png")
 
-/** Fotografia escolhida pelo usuário, já lida e validada. [tipoMime] é "image/jpeg" ou "image/png". */
 class ImagemSelecionada(
     val nome: String,
     val tipoMime: String,
@@ -31,7 +29,6 @@ sealed interface ResultadoSelecao {
 
     data object Cancelada : ResultadoSelecao
 
-    /** [mensagem] pode ser exibida ao usuário. */
     class Falha(val motivo: MotivoFalhaSelecao, val mensagem: String) : ResultadoSelecao
 }
 
@@ -49,7 +46,6 @@ expect fun rememberSeletorImagem(
     aoConcluir: (ResultadoSelecao) -> Unit,
 ): SeletorImagem
 
-/** Tipo deduzido dos primeiros bytes; nulo se não for JPEG nem PNG. */
 fun tipoPeloConteudo(bytes: ByteArray): String? {
     fun comeca(vararg assinatura: Int) =
         bytes.size >= assinatura.size && assinatura.indices.all { bytes[it] == assinatura[it].toByte() }
@@ -63,7 +59,6 @@ fun tipoPeloConteudo(bytes: ByteArray): String? {
 fun falhaDaSelecao(motivo: MotivoFalhaSelecao, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES) =
     ResultadoSelecao.Falha(motivo, mensagemDaFalha(motivo, limiteBytes))
 
-/** O tipo é decidido pelo conteúdo do arquivo. */
 fun resultadoDaLeitura(nome: String, bytes: ByteArray, limiteBytes: Int = LIMITE_IMAGEM_PADRAO_BYTES): ResultadoSelecao {
     val tipo = tipoPeloConteudo(bytes).orEmpty()
     val motivo = when {
@@ -75,7 +70,6 @@ fun resultadoDaLeitura(nome: String, bytes: ByteArray, limiteBytes: Int = LIMITE
     else ResultadoSelecao.Selecionada(ImagemSelecionada(nome, tipo, bytes))
 }
 
-/** Validação comum às plataformas: devolve o motivo da recusa, ou nulo se a imagem é válida. */
 fun validarImagem(
     tipoMime: String,
     tamanhoBytes: Int,

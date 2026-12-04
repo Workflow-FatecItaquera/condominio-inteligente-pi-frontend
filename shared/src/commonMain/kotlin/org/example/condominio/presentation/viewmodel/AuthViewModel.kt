@@ -12,20 +12,14 @@ import org.example.condominio.data.repository.RepositorioRemotoAutenticacao
 import org.example.condominio.data.session.SessaoAuth
 import kotlin.coroutines.cancellation.CancellationException
 
-/**
- * ViewModel das telas de Login e Registro.
- * Em caso de sucesso, o token JWT recebido é guardado na [SessaoAuth] compartilhada.
- */
 class AuthViewModel(
     private val repositorio: RepositorioRemotoAutenticacao,
     private val sessao: SessaoAuth
 ) : ViewModel() {
 
-    // Login
     var emailLogin by mutableStateOf("")
     var senhaLogin by mutableStateOf("")
 
-    // Registro
     var nome by mutableStateOf("")
     var cpf by mutableStateOf("")
     var emailRegistro by mutableStateOf("")

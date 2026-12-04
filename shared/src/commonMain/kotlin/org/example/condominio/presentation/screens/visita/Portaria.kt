@@ -18,7 +18,6 @@ import org.example.condominio.util.instanteFormatado
 
 private val Papel.operaPortaria get() = this == Papel.PORTARIA || this == Papel.SINDICO
 
-/** Validação de código e lista de visitantes esperados no dia, para portaria e síndico. */
 @Composable
 fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
     val cat = LocalCatalogo.current
@@ -51,7 +50,6 @@ fun PainelDaPortaria(abrirVisita: (Long) -> Unit) {
     }
 }
 
-/** Ações disponíveis no detalhe de uma visita. O servidor confere vínculo, unidade e situação. */
 @Composable
 fun AcoesDaVisita(visita: Visita) {
     val cat = LocalCatalogo.current

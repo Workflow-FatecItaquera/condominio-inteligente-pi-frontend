@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.condominio.presentation.components.*
 
-/** Larguras a partir das quais a central mostra três colunas, duas ou uma com abas. */
 private val TRES_COLUNAS = 1180.dp
 private val DUAS_COLUNAS = 740.dp
 

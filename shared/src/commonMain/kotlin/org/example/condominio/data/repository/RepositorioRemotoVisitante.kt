@@ -40,7 +40,6 @@ class RepositorioRemotoVisitante(private val api: ApiClient, private val condomi
         }
     }
 
-    /** Arquiva o registro. */
     suspend fun excluir(id: Long) {
         api.enviar(HttpMethod.Delete, "$caminho/$id")
     }

@@ -125,8 +125,6 @@ class PortariaViewModel(
         viewModelScope.launch { atualizarSelecionado() }
     }
 
-    // Comparação visual manual: apenas escolhe o que a tela mostra.
-
     fun conferir(visitaId: Long?) {
         estado = estado.copy(visitaEmConferencia = visitaId)
     }

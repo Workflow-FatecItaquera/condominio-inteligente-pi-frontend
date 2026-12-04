@@ -95,7 +95,6 @@ fun DetalhesDispositivoPortaria(dispositivo: DispositivoPortaria, modifier: Modi
     }
 }
 
-/** Última movimentação recebida, separando a hora do equipamento da hora de recebimento. */
 @Composable
 fun PainelMovimentacaoPortaria(movimentacao: MovimentacaoDetectada?, modifier: Modifier = Modifier) {
     Painel(modifier.fillMaxWidth()) {

@@ -27,7 +27,6 @@ class EdicaoDeFoto(private val imagens: RepositorioRemotoImagem) {
 
     val pendente get() = selecionada != null || remover
 
-    /** Começa a editar um registro cuja fotografia gravada é [referencia]. */
     fun abrir(referencia: String?) {
         gravada = referencia
         limpar()

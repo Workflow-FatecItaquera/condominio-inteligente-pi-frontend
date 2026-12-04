@@ -72,7 +72,6 @@ fun DialogoLume(
     )
 }
 
-/** Mensagem dentro da página, sem interromper o que a pessoa está fazendo. */
 @Composable
 fun Aviso(texto: String, tipo: TipoAviso = TipoAviso.INFORMACAO, modifier: Modifier = Modifier) {
     Row(
@@ -85,7 +84,6 @@ fun Aviso(texto: String, tipo: TipoAviso = TipoAviso.INFORMACAO, modifier: Modif
     }
 }
 
-/** Estado sem registros ou indisponível: explica a situação e, quando couber, oferece o próximo passo. */
 @Composable
 fun EstadoVazio(
     titulo: String,
@@ -113,7 +111,6 @@ fun Carregamento(texto: String = "Carregando…") {
     }
 }
 
-/** Confirmação discreta de uma ação concluída. */
 @Composable
 fun SnackbarLume(dados: SnackbarData) {
     Snackbar(Modifier.padding(16.dp).widthIn(max = 520.dp), shape = FormaCartao, containerColor = CorTexto, contentColor = CorFundo) {

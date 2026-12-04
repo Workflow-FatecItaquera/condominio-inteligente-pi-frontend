@@ -30,7 +30,6 @@ fun Paginador(pagina:Int,mais:Boolean,ir:(Int)->Unit) {
 fun SeletorRemoto(titulo:String,base:String,valor:String,alterar:(String)->Unit,limpar:Boolean=false,inicial:Pair<String,String> = "" to ""){
     var aberto by remember { mutableStateOf(false) };var escolhido by remember(base){mutableStateOf(inicial)}
     val etiqueta=escolhido.second.takeIf { escolhido.first==valor }.orEmpty()
-    // Mesma aparência dos demais campos de seleção; aqui as opções abrem numa busca paginada.
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         RotuloDoCampo(titulo)
         Row(Modifier.fillMaxWidth().superficieClicavel(FormaCampo,CorCampo,CorBordaCampo){aberto=true}.heightIn(min=48.dp).padding(horizontal=14.dp,vertical=10.dp),
@@ -101,7 +100,6 @@ fun DetalhePortal(d:Destino,ir:(Destino)->Unit,voltar:()->Unit){
     }}
 }
 
-/** Ações que o servidor oferece para o registro, além de editar e arquivar quando a tela pede. */
 @Composable
 fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arquivado:(()->Unit)?=null){
     val p=LocalPortal.current;val path=rota(k)+"/$id"
@@ -126,7 +124,6 @@ fun AcoesDoRegistro(k:String,id:Long?,obj:JsonObject,editar:(()->Unit)?=null,arq
     }
 }
 
-/** Para as telas de CRUD: busca no portal somente as ações de fluxo do registro. */
 @Composable
 fun AcoesDoServidor(k:String,id:Long){
     Remoto(rota(k)+"/$id"){v->Column(verticalArrangement=Arrangement.spacedBy(8.dp)){AcoesDoRegistro(k,id,v.jsonObject)}}

@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
-/** Botões comuns aos formulários de CRUD: Gravar, Limpar Campos e voltar à listagem. */
 @Composable
 fun AcoesDoFormulario(
     carregando: Boolean,
@@ -22,7 +21,6 @@ fun AcoesDoFormulario(
 ) {
     var confirmarSaida by remember { mutableStateOf(false) }
     val gravar = if (carregando) "Gravando…" else textoGravar
-    // Em formulários largos os dois botões ficam lado a lado; no celular, empilhados.
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         if (maxWidth >= 480.dp) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BotaoPrimario(gravar, aoGravar, !carregando, Modifier.weight(1f))

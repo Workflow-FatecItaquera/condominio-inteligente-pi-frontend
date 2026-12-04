@@ -42,7 +42,6 @@ fun ComparacaoVisualPortaria(estado: EstadoCentralPortaria, acoes: AcoesCentralP
                     Legenda("Fotografia cadastrada")
                     val quadro = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
                     if (visitante != null) FotoDoVisitante(visitante.foto, visitante.nome, quadro)
-                    // Empilhado, um quadro vazio só empurraria a câmera para fora da tela.
                     else Box(if (lado) quadro else Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                         EstadoVazio("Escolha um visitante.")
                     }

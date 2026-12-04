@@ -12,13 +12,11 @@ import org.example.condominio.util.dataHoraFormatada
 import org.example.condominio.util.paraDataHoraOuNull
 import org.example.condominio.util.paraTextoIso
 
-/** Instante ISO-8601 da API no fuso deste aparelho. */
 @OptIn(ExperimentalTime::class)
 internal fun String?.noFusoLocal(): LocalDateTime? = this
     ?.let { runCatching { Instant.parse(it) }.getOrNull() }
     ?.toLocalDateTime(TimeZone.currentSystemDefault())
 
-/** "dd/MM/aaaa HH:mm:ss" */
 internal fun LocalDateTime?.comSegundos(): String =
     if (this == null) "—" else dataHoraFormatada().take(10) + " " + paraTextoIso().substring(11, 19)
 

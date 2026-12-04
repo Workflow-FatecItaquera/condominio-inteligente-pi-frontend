@@ -23,7 +23,6 @@ import org.example.condominio.presentation.imagem.ImagemSelecionada
 import org.example.condominio.presentation.imagem.ResultadoSelecao
 import org.example.condominio.presentation.viewmodel.VisitanteViewModel
 
-/** Cliente das fotografias diante de um servidor falso em 127.0.0.1. */
 class FotografiasTest {
 
     private class Pedido(val linha: String, val autorizacao: String?, val tipo: String?, val corpo: String)
@@ -83,7 +82,6 @@ class FotografiasTest {
         assertEquals(1, pedidos.size)
         assertEquals("Bearer $token", pedidos.single().autorizacao)
         assertEquals("GET /api/condominios/1/visitantes/5/foto", pedidos.single().linha)
-        // Versão nova: outra busca.
         app.imagens.baixar("/api/condominios/1/visitantes/5/foto#v2")
         assertEquals(2, pedidos.size)
 

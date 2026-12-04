@@ -21,7 +21,6 @@ data class Ocorrencia(
     val podeGerenciar: Boolean = false
 ) : Entidade
 
-/** Quem enxerga a ocorrência além do autor e do síndico. */
 val VISIBILIDADES = listOf(
     "RESTRITA" to "Somente autor e síndico",
     "PORTARIA" to "Autor, síndico e portaria",
