@@ -1,4 +1,4 @@
-# Lume · Condomínio Inteligente
+# Projeto Integrador Final: Lume · Frontend
 
 **Grupo:** Workflow<br>
 **Repositório (Front):** [condominio-inteligente-pi-frontend](https://github.com/Workflow-FatecItaquera/condominio-inteligente-pi-frontend) <br>
@@ -277,7 +277,9 @@ Lume-frontend.zip
 
 Projeto desenvolvido pelo grupo **Workflow**:
 
-- **Kevyn Cavalcanti** — [@Kevyn-Cavalcanti](https://github.com/Kevyn-Cavalcanti) — Usuário, Condomínio e Apartamento.
-- **Trinitydevs** — [@trinitydevs](https://github.com/trinitydevs) — Visitante, Reserva e Área Comum.
-- **Pedro Fink** — [@finkDev](https://github.com/finkDev) — Pagamento Registrado, Cobrança Condominial e Despesa.
-- **Lucas Retanero** — [@Lucas-Retanero](https://github.com/Lucas-Retanero) — Ocorrência, Encomenda e criação inicial do repositório frontend.
+| Integrante | GitHub | Entidades e cadastros | Áreas de responsabilidade |
+| --- | --- | --- | --- |
+| **Kevyn Cavalcanti** | [@Kevyn-Cavalcanti](https://github.com/Kevyn-Cavalcanti) | Usuário, Condomínio e Apartamento | ESP32, firmware, MQTT, dispositivos, registro de movimentação e IoT |
+| **Trinitydevs** | [@trinitydevs](https://github.com/trinitydevs) | Visitante, Reserva e Área Comum | Visitas, telas complementares, formulários, componentes visuais e interface |
+| **Pedro Fink** | [@FinkDev](https://github.com/FinkDev) | Pagamento Registrado, Cobrança Condominial e Despesa | Integração front-back, Ktor, comunicação HTTP e tratamento de erros |
+| **Lucas Retanero** | [@Lucas-Retanero](https://github.com/Lucas-Retanero) | Ocorrência, Encomenda e criação inicial do repositório frontend | Entidades de vínculo, multi-condomínio, autorização, arquitetura e identidade visual |
